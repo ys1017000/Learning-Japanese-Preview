@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p2', d: [2026, 12, 19], icon: '🗾', link: 'manners.html',
+      title: 'More detail in all nine Japan culture topics', titleJa: '9つ の ジャンル の はなし を くわしく',
+      text: 'Added new topics on history, social security, group relationships, dating, workplace decisions, omiyage, Obon, local festivals and disaster preparation. Each topic explains its background, good points and challenges. The one-sentence summary now appears at the bottom of each category.',
+      textJa: 'れきし、 けいざい、 にんげん かんけい、 れんあい、 しごと、 マナー、 しゅうきょう、 でんとう、 げんだい の 9つ の ジャンル に、 あたらしい はなし を 追加 しました。 はいけい、 いい ところ、 かだい を しょうかい します。 「ひとこと で いう と」は、 それぞれ の ジャンル の いちばん した に あります。' },
     { id: 'v132-p1', d: [2026, 12, 19], icon: '🗾', link: 'manners.html',
       title: 'Japan culture: nine learning categories', titleJa: 'にほん の ぶんか を 9つ の ジャンル で まなぶ',
       text: 'Culture is now organized into nine areas: history and politics, economy and society, relationships, romance and family, work, manners and daily life, religion, traditions, and modern Japan. The separate “Things foreigners are surprised by” category has been removed; relevant everyday topics are now part of Manners and daily life.',
