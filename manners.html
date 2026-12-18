@@ -54,7 +54,7 @@
    「🔗 ここ から」 を タップ すると、タブ を またいで その 話 を ひらいて 移動 する。#safety など で タブ を 指定 できる */
 (function () {
   const M = window.CJ_MANNERS, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
-  const TABS = [['values', '💗', 'mn.tabV'], ['manners', '🙇', 'mn.tabM'], ['safety', '🛡️', 'mn.tabS'], ['sides', '🌗', 'mn.tabL'], ['wow', '😲', 'mn.tabW'], ['words', '🗝️', 'mn.tabK']];
+  const TABS = [['history','🏛️','History & politics','れきし・せいじ'],['economy','📈','Economy & society','けいざい・しゃかい'],['relationships','🤝','Relationships','にんげん かんけい'],['romance','❤️','Romance & family','れんあい・かぞく'],['work','💼','Work','しごと'],['manners','🙇','Manners & daily life','マナー・まいにち の くらし'],['religion','⛩️','Religion & beliefs','しゅうきょう・しんこう'],['traditions','🎎','Traditions & culture','でんとう・ぶんか'],['modern','🏙️','Modern Japan','いま の にほん']];
   let tab = TABS.some(x => x[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'values';
   const open = {};   // id → ひらいて いる か（描き直して も そのまま）
   const jpOn = {};   // 英語 の 画面 で「🇯🇵 日本語 で 読む」に した もの（id → true）
@@ -67,12 +67,13 @@
   // id → どの タブ の なに か
   const ALL = {};
   M.MANNERS.forEach(o => { ALL[o.id] = { o, tab: 'manners', title: o => o.en, titleJa: o => o.ja[0] }; });
-  M.ROOTS.forEach(o => { ALL[o.id] = { o, tab: 'manners' }; });
-  M.SAFETY.forEach(o => { ALL[o.id] = { o, tab: 'safety' }; });
-  M.SIDES.forEach(o => { ALL[o.id] = { o, tab: 'sides' }; });
-  M.SURPRISES.forEach(o => { ALL[o.id] = { o, tab: 'wow' }; });
-  M.VALUES.forEach(o => { ALL[o.id] = { o, tab: 'values' }; });
-  M.WORDS.forEach(o => { ALL[o.id] = { o, tab: 'words' }; });
+  M.ROOTS.forEach(o => { ALL[o.id] = { o, tab: 'history' }; });
+  M.SAFETY.forEach(o => { ALL[o.id] = { o, tab: 'modern' }; });
+  M.SIDES.forEach(o => { ALL[o.id] = { o, tab: 'relationships' }; });
+  M.SURPRISES.forEach(o => { ALL[o.id] = { o, tab: 'manners' }; });
+  M.VALUES.forEach(o => { ALL[o.id] = { o, tab: 'relationships' }; });
+  M.WORDS.forEach(o => { ALL[o.id] = { o, tab: 'traditions' }; });
+  M.CULTURE_TOPICS.forEach(o => { ALL[o.id] = { o, tab: o.category }; });
   const nameOf = id => { const x = ALL[id].o; return x.title ? CJ.tx(x, 'title') : (CJ.lang() === 'ja' ? CJ.jaText((x.ja || x.w)[0]) : x.en); };   // ことば タブ は w
 
   function wordBox(w, cls, label) {
@@ -100,15 +101,12 @@
 
   function mannersHtml() {
     return sec('mn.manners') + M.MANNERS.map(o => det(o.id, o.icon, '<b class="ja">' + CJ.jaHtml(o.ja) + '</b><span class="muted">' + esc(o.en) + '</span>',
-        '<div class="romaji">' + esc(o.ja[1]) + '</div>' + CJ.sayBtns(o.ja[0]) + fromHtml(o) + jpBtn(o.id) + '<p>' + F(o.id, o, 'why') + '</p>' +
-        (o.vs ? vsHtml(o.id, CJ.tx(o.vs, 't'), CJ.tx(o.vs, 'jpH'), F(o.id, o.vs, 'jp'), CJ.tx(o.vs, 'otH'), F(o.id, o.vs, 'other')) : '') + wordBox(o.say, 'ev-say', t('ev.say')))).join('') +
-      sec('mn.roots') + M.ROOTS.map((r, i) => det(r.id, r.icon, '<b>' + (i + 1) + '. ' + esc(CJ.tx(r, 'title')) + '</b>',
-        jpBtn(r.id) + '<p>' + F(r.id, r, 'text') + '</p>' + wordBox(r.word, 'mn-word', t('mn.word')))).join('') +
-      closeCard('mn.closeT', 'mn.close');
+      '<div class="romaji">' + esc(o.ja[1]) + '</div>' + CJ.sayBtns(o.ja[0]) + fromHtml(o) + jpBtn(o.id) + '<p>' + F(o.id, o, 'why') + '</p>' +
+      wordBox(o.say, 'ev-say', t('ev.say')))).join('') + closeCard('mn.closeT', 'mn.close');
   }
   function safetyHtml() {
     return '<p class="muted mn-lead">' + TJ('sf.intro', 'sf.intro') + '</p>' + jpBtn('sf.intro') + M.SAFETY.map((o, i) => det(o.id, o.icon, '<b>' + (i + 1) + '. ' + esc(CJ.tx(o, 'title')) + '</b>',
-        fromHtml(o) + jpBtn(o.id) + vsHtml(o.id, t('sf.vs'), t('sf.jp'), F(o.id, o, 'jp'), t('sf.other'), F(o.id, o, 'other'), 'sf.vsNote') + wordBox(o.word, 'mn-word', t('mn.word')))).join('') +
+        fromHtml(o) + jpBtn(o.id) + '<p>' + F(o.id, o, 'jp') + '</p>' + wordBox(o.word, 'mn-word', t('mn.word')))).join('') +
       '<div class="card" style="margin-top:1rem;"><b>' + esc(t('sf.realT')) + '</b><ul class="mn-ul">' + M.SAFETY_REAL.map(x => '<li>' + B('real', x[0], x[1]) + '</li>').join('') + '</ul>' + jpBtn('real') + '</div>' +
       closeCard('mn.closeT', 'sf.close');
   }
@@ -146,11 +144,41 @@
         '<div class="mn-bad"><b>🌙 ' + esc(t('sd.bad')) + '</b><p>' + F(o.id, o, 'bad') + '</p></div>' + wordBox(o.say, 'ev-say', t('ev.say')))).join('') +
       closeCard('mn.closeT', 'ws.close');
   }
+
+  function rootsHtml() {
+    return sec('mn.roots') + M.ROOTS.map((r, i) => det(r.id, r.icon, '<b>' + (i + 1) + '. ' + esc(CJ.tx(r, 'title')) + '</b>',
+      jpBtn(r.id) + '<p>' + F(r.id, r, 'text') + '</p>' + wordBox(r.word, 'mn-word', t('mn.word')))).join('');
+  }
+  function cultureCards(category) {
+    return M.CULTURE_TOPICS.filter(o => o.category === category).map(o =>
+      det(o.id, o.icon, '<b>' + esc(CJ.lang() === 'ja' ? CJ.jaText(o.titleJa) : o.title) + '</b>',
+        jpBtn(o.id) + '<p>' + F(o.id, o, 'text') + '</p>' +
+        '<div class="mn-good"><b>☀️ ' + esc(t('sd.good')) + '</b><p>' + F(o.id, o, 'good') + '</p></div>' +
+        '<div class="mn-bad"><b>🌙 ' + esc(t('sd.bad')) + '</b><p>' + F(o.id, o, 'bad') + '</p></div>')).join('');
+  }
+  function dailyCustomsHtml() {
+    return M.SURPRISES.map(o => det(o.id, o.icon, '<b class="ja">' + CJ.jaHtml(o.ja) + '</b><span class="muted">' + esc(o.en) + '</span>',
+      '<div class="romaji">' + esc(o.ja[1]) + '</div>' + CJ.sayBtns(o.ja[0]) + jpBtn(o.id) + '<p>' + F(o.id, o, 'what') + '</p>' +
+      '<div class="mn-good"><b>☀️ ' + esc(t('sd.good')) + '</b><p>' + F(o.id, o, 'good') + '</p></div>' +
+      '<div class="mn-bad"><b>🌙 ' + esc(t('sd.bad')) + '</b><p>' + F(o.id, o, 'bad') + '</p></div>' + wordBox(o.say, 'ev-say', t('ev.say')))).join('');
+  }
+
   function render() {
     $('topBox').innerHTML = '<h2>' + esc(t('mn.title')) + '</h2><p class="muted">' + TJ('intro', 'mn.intro') + '</p>' + jpBtn('intro') +
       '<div style="margin-top:0.6rem;">' + CJ.levelSegHtml() + '</div>';
-    $('tabs').innerHTML = TABS.map(x => '<button type="button" class="' + (x[0] === tab ? 'active' : '') + '" data-tab="' + x[0] + '"><span>' + x[1] + ' ' + esc(t(x[2])) + '</span></button>').join('');
-    $('body').innerHTML = tab === 'safety' ? safetyHtml() : tab === 'sides' ? sidesHtml() : tab === 'wow' ? wowHtml() : tab === 'values' ? valuesHtml() : tab === 'words' ? wordsHtml() : mannersHtml();
+    $('tabs').innerHTML = TABS.map(x => '<button type="button" class="' + (x[0] === tab ? 'active' : '') + '" data-tab="' + x[0] + '"><span>' + x[1] + ' ' + (CJ.lang() === 'ja' ? CJ.tapText(x[3]) : esc(x[2])) + '</span></button>').join('');
+    const pages = {
+      history: rootsHtml() + cultureCards('history'),
+      economy: cultureCards('economy'),
+      relationships: valuesHtml() + sidesHtml(),
+      romance: cultureCards('romance'),
+      work: cultureCards('work'),
+      manners: mannersHtml() + dailyCustomsHtml(),
+      religion: cultureCards('religion'),
+      traditions: wordsHtml(),
+      modern: safetyHtml() + cultureCards('modern')
+    };
+    $('body').innerHTML = pages[tab] || pages.history;
   }
   function setTab(k) { tab = k; try { history.replaceState(null, '', '#' + k); } catch (e) {} render(); }
   document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.id) open[d.dataset.id] = d.open; }, true);
