@@ -1,43 +1,51 @@
-name: Initialize preview from reviewed Japanese app
+name: Refresh preview from production
 
+# 本番（ys1017000/Learning-Japanese の main）の最新を、プレビューにコピーしなおす。
+# Claude が本番に取りこんだあと、手で動かす（Actions → Run workflow）。
+# プレビュー専用のもの（AGENTS.md・PREVIEW-CHANGES.md・.github）は残し、【Preview】の目じるし を つけなおす。
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/sync-preview.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  copy-reviewed-app:
+  refresh:
     runs-on: ubuntu-latest
     steps:
       - name: Check out preview repository
         uses: actions/checkout@v4
 
-      - name: Check out reviewed source
+      - name: Check out production
         uses: actions/checkout@v4
         with:
           repository: ys1017000/Learning-Japanese
-          ref: ffdb879294aa4cd7f5442d7105bd68e21d31f1d5
+          ref: main
           path: _source
 
-      - name: Copy the complete app
+      - name: Copy the app (keep preview-only files)
         run: |
-          rsync -a --delete --exclude='.git/' --exclude='_source/' --exclude='.github/workflows/sync-preview.yml' _source/ ./
-
-      - name: Commit and push the preview copy
-        run: |
-          # Remove the nested checkout so Git cannot record it as a submodule/gitlink.
+          rsync -a --delete \
+            --exclude='.git/' --exclude='_source/' --exclude='.github/' \
+            --exclude='AGENTS.md' --exclude='PREVIEW-CHANGES.md' \
+            _source/ ./
           rm -rf _source
+
+      - name: Put the preview marks back
+        run: |
+          sed -i 's#<title>マルちゃんのペースでいいよ</title>#<title>【Preview】マルちゃんのペースでいいよ</title>#' index.html
+          sed -i 's#content="マルちゃんのペース">#content="マルちゃんPreview">#' index.html
+          grep -q '>PREVIEW</span>' index.html || sed -i 's#data-no-kj>📚 N5</a>#data-no-kj>📚 N5</a><span style="font-size:.65rem;font-weight:700;color:\#fff;background:\#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span>#' index.html
+          sed -i 's#"name": "マルちゃんのペースでいいよ"#"name": "【Preview】マルちゃんのペースでいいよ"#; s#"short_name": "マルちゃんのペース"#"short_name": "マルちゃんPreview"#' manifest.webmanifest
+
+      - name: Commit and push
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Copy reviewed Japanese app into preview"
+            git commit -m "Refresh preview from production"
             git push origin HEAD:main
           else
-            echo "Preview already matches the reviewed source."
+            echo "Preview already matches production."
           fi
