@@ -98,14 +98,12 @@
   function safetyHtml() {
     return '<p class="muted mn-lead">' + TJ('sf.intro', 'sf.intro') + '</p>' + jpBtn('sf.intro') + M.SAFETY.map((o, i) => det(o.id, o.icon, '<b>' + (i + 1) + '. ' + esc(CJ.tx(o, 'title')) + '</b>',
         fromHtml(o) + jpBtn(o.id) + '<p>' + F(o.id, o, 'jp') + '</p>' + wordBox(o.word, 'mn-word', t('mn.word')))).join('') +
-      '<div class="card" style="margin-top:1rem;"><b>' + esc(t('sf.realT')) + '</b><ul class="mn-ul">' + M.SAFETY_REAL.map(x => '<li>' + B('real', x[0], x[1]) + '</li>').join('') + '</ul>' + jpBtn('real') + '</div>' +
-      closeCard('mn.closeT', 'sf.close');
+      '<div class="card" style="margin-top:1rem;"><b>' + esc(t('sf.realT')) + '</b><ul class="mn-ul">' + M.SAFETY_REAL.map(x => '<li>' + B('real', x[0], x[1]) + '</li>').join('') + '</ul>' + jpBtn('real') + '</div>';
   }
   function sidesHtml() {
     return '<p class="muted mn-lead">' + TJ('sd.intro', 'sd.intro') + '</p>' + jpBtn('sd.intro') + M.SIDES.map((o, i) => det(o.id, o.icon, '<b>' + (i + 1) + '. ' + esc(CJ.tx(o, 'title')) + '</b>',
         fromHtml(o) + jpBtn(o.id) + '<div class="mn-good"><b>☀️ ' + esc(t('sd.good')) + '</b><p>' + F(o.id, o, 'good') + '</p></div>' +
-        '<div class="mn-bad"><b>🌙 ' + esc(t('sd.bad')) + '</b><p>' + F(o.id, o, 'bad') + '</p></div>' + wordBox(o.word, 'mn-word', t('mn.word')))).join('') +
-      closeCard('mn.closeT', 'sd.close');
+        '<div class="mn-bad"><b>🌙 ' + esc(t('sd.bad')) + '</b><p>' + F(o.id, o, 'bad') + '</p></div>' + wordBox(o.word, 'mn-word', t('mn.word')))).join('');
   }
 
   // 💗 だいじ な こと：せつめい → 👀 たとえば（「：」の 前 を 太字）→ 💬 ひとこと
@@ -116,16 +114,14 @@
     return '<p class="muted mn-lead">' + TJ('vl.intro', 'vl.intro') + '</p>' + jpBtn('vl.intro') + M.VALUES.map((o, i) => det(o.id, o.icon, '<b>' + (i + 1) + '. ' + esc(CJ.tx(o, 'title')) + '</b>',
         fromHtml(o) + jpBtn(o.id) + '<p>' + F(o.id, o, 'text') + '</p>' +
         '<div class="omi-sub">' + esc(t('vl.ex')) + '</div><ul class="mn-ul mn-ex">' + o.ex.map(x => '<li>' + exLine(o.id, x) + '</li>').join('') + '</ul>' +
-        '<div class="mn-good"><b>' + esc(t('vl.tip')) + '</b><p>' + F(o.id, o, 'tip') + '</p></div>' + wordBox(o.word, 'mn-word', t('mn.word')))).join('') +
-      closeCard('mn.closeT', 'vl.close');
+        '<div class="mn-good"><b>' + esc(t('vl.tip')) + '</b><p>' + F(o.id, o, 'tip') + '</p></div>' + wordBox(o.word, 'mn-word', t('mn.word')))).join('');
   }
   // 🗝️ 日本語 に しか ない ことば：ことば（きく）→ いみ → なぜ 日本語 らしい？ → れいぶん（v102）
   function wordsHtml() {
     return '<p class="muted mn-lead">' + TJ('kt.intro', 'kt.intro') + '</p>' + jpBtn('kt.intro') + M.WORDS.map(o => det(o.id, o.icon, '<b class="ja">' + CJ.jaHtml(o.w) + '</b><span class="muted">' + esc(o.en) + '</span>',
         '<div class="romaji">' + esc(o.w[1]) + ' — ' + esc(o.w[3]) + '</div>' + CJ.sayBtns(o.w[0]) + fromHtml(o) + jpBtn(o.id) +
         '<div class="omi-sub">' + esc(t('kt.mean')) + '</div><p style="margin-top:0;">' + F(o.id, o, 'mean') + '</p>' +
-        '<div class="omi-sub">' + esc(t('kt.why')) + '</div><p style="margin-top:0;">' + F(o.id, o, 'why') + '</p>' + wordBox(o.ex, 'ev-say', t('ev.say')))).join('') +
-      closeCard('mn.closeT', 'kt.close');
+        '<div class="omi-sub">' + esc(t('kt.why')) + '</div><p style="margin-top:0;">' + F(o.id, o, 'why') + '</p>' + wordBox(o.ex, 'ev-say', t('ev.say')))).join('');
   }
 
   function rootsHtml() {
