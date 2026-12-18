@@ -22,6 +22,7 @@
   - `index.html` の `<title>`、`apple-mobile-web-app-title`、ヘッダーの「PREVIEW」バッジ
   - `manifest.webmanifest` の `name` と `short_name`
 - **`.github/workflows/` の中は変えない。**（本番からコピーしなおす しくみ）
+- **「Refresh preview from production」は動かさない。** 動かすと、本番に取りこまれていないプレビューの変更が消えます（押すのは Claude が取りこんだあと、ユーザーが押す）。
 - **変えたら `PREVIEW-CHANGES.md` に1件ずつ書く**（下の書き方）。Claude はこれを見て本番に取りこむ。
 - 大きな変更（画面の作りかえ、データの形を変える、ファイルを消す）は、先に ようちゃん に短く説明して OK をもらう。
 
