@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p6', d: [2026, 12, 19], icon: '🔤', link: 'manners.html',
+      title: 'Final kanji and reading corrections',
+      titleJa: 'かんじ と よみ の さいご の みなおし',
+      text: 'Corrected a few remaining kanji readings and context-dependent words, including merchants vs. approvals, machine vs. opportunity, and noodles vs. surface.',
+      textJa: 'かんじ の よみ と、 ばめん に よって いみ が かわる ことば を みなおしました。 しょうにん、 きかい、 めん など の まちがい を ふせぎます。' },
     { id: 'v132-p5', d: [2026, 12, 19], icon: '🔎', link: 'manners.html',
       title: 'Culture kanji checked and explanations expanded',
       titleJa: 'ぶんか の かんじ を みなおし、 せつめい を くわしく',
