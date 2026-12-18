@@ -162,7 +162,7 @@
   const VALUES = [
     { id: 'kizukai', icon: '🤲', title: 'Thinking ahead for others', titleJa: 'さきまわり の きづかい', from: ['air', 'crowded'],
       word: ['おもいやり', 'omoiyari', '{思|おも}いやり', 'consideration, kindness for others'],
-      text: 'At the root of Japanese politeness is sensing how the other person feels, or what\'s inconvenient for them, before they say it — and quietly fixing it. In many countries it\'s natural to say what you need yourself. In Japan, noticing before someone has to ask, and making a space where others feel comfortable, is a big virtue.',
+      text: 'One valued form of consideration is noticing what might trouble another person before they have to ask. People may quietly adjust a shared space, offer help or prepare something in advance. This can make daily interactions feel smooth, but it also depends on context and personal preference; not everyone wants others to guess their needs.',
       textJa: 'にほん の マナー で たいせつ に される きづかい の ひとつ は、 あいて が たのむ まえ に、 なに が ふべん か を かんがえる こと です。 たとえば、 きょうゆう の ばしょ を ととのえたり、 ひつよう な もの を じゅんび したり、 こまって いる ひと に こえ を かけたり します。 かいわ を スムーズ に する こと が あります が、 あいて が のぞんで いるか を たしかめる こと も たいせつ です。',
       ex: [['Umbrellas on rainy days: closing your umbrella and shaking off the drops, or putting it in an umbrella bag — so the next person or the shop floor doesn\'t get wet and nobody slips.', 'あめ の ひ の かさ：かさ を とじて しずく を はらう、 かさ ぶくろ に いれる。 つぎ に とおる ひと や みせ の ゆか を ぬらして、 だれか が すべったり いやな きもち に なったり しない ように。'],
            ['Paying: handing over bills all facing the same way — so staff can count them and put them in the register easily.', 'おかいけい：おさつ の むき を そろえて わたす。 てんいん さん が かぞえやすく、 レジ に いれやすい ように。'],
