@@ -395,7 +395,7 @@
      bad:"Customs can become obligations, and people may feel pressure to take part or pay for ceremonies.",badJa:"しゅうかん が ぎむ の ように なり、 さんか や ぎれい の ひよう を プレッシャー に かんじる ひと も います。"},
     {id:'modern-intro',category:'modern',icon:'🏙️',title:'A society in transition',titleJa:'かわりつづける にほん の しゃかい',
      text:"Japan faces an aging population, fewer children, regional depopulation and changes in work and family life. International communities are also becoming more visible. Some institutions still reflect older assumptions, while people question gender roles, career paths and ideas of family. Change is uneven across cities, rural areas and generations.",
-     textJa:"にほん は、 こうれいか、 しょうしか、 ちほう の じんこう げんしょう、 はたらきかた や かぞく の へんか など に ちょくめん しています。 がいこく に つながり の ある ひと たち も、 さまざま な ちいき で くらす ように なっています。 むかし の かんがえかた を のこす せいど が ある いっぽう、 せいべつ の やくわり や キャリア、 かぞく の ありかた を みなおす ひと も います。 へんか の はやさ は、 とし と ちほう、 せだい に よって ちがいます。",
+     textJa:"にほん は、 こうれいか、 しょうしか、 ちほう の じんこう げんしょう、 はたらきかた や かぞく の へんか など に ちょくめん しています。 がいこく に つながり の ある ひと たち も、 さまざま な ちいき で くらす ように なっています。 むかし の かんがえかた を のこす せいど が ある いっぽう、 せいべつ の やくわり や キャリア、 かぞく の ありかた を みなおす ひと も います。 へんか の はやさ は、 {都市|とし} と ちほう、 せだい に よって ちがいます。",
      good:"New ideas and diverse communities can create fresh opportunities and ways of living.",goodJa:"あたらしい かんがえ や、 さまざま な ひと が くらす こと は、 あたらしい きかい や せいかつ の かたち を うみだします。",
      bad:"Demographic change can put pressure on care services, local communities and public finances.",badJa:"じんこう の へんか が はやい と、 かいご、 ちいき の つながり、 こうきょう の おかね に ふたん が かかる こと も あります。"}
   ];
