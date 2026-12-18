@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p7', d: [2026, 12, 19], icon: '🔤', link: 'manners.html',
+      title: 'Context-specific kanji readings checked',
+      titleJa: 'ぶんみゃく に あわせた かんじ の よみ を かくにん',
+      text: 'Reviewed the remaining homophones in the culture page, including domain vs. half, earthquake vs. confidence, custom vs. week, and the readings for merchants, approvals and noodles.',
+      textJa: 'ぶんか ページ に のこって いた おなじ よみ の ことば を みなおしました。 はん、 じしん、 しゅうかん、 しょうにん、 めん など を ぶんみゃく に あわせて なおしました。' },
     { id: 'v132-p6', d: [2026, 12, 19], icon: '🔤', link: 'manners.html',
       title: 'Final kanji and reading corrections',
       titleJa: 'かんじ と よみ の さいご の みなおし',
