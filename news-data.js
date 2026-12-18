@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v134-p2', d: [2026, 12, 18], icon: '🛠️', link: 'manners.html',
+      title: 'Culture page display fixed', titleJa: 'ぶんか の ページ を しゅうせい',
+      text: 'Fixed an issue that prevented the Culture page from displaying.',
+      textJa: 'ぶんか の ページ が ひょうじ されない もんだい を なおしました。' },
     { id: 'v134-p1', d: [2026, 12, 18], icon: '🍵', link: 'manners.html',
       title: 'Culture notes: clearer explanations', titleJa: 'ぶんか の せつめい を わかりやすく',
       text: 'Some explanations in Culture have been updated to separate historical facts from possible interpretations and avoid broad generalizations.',
