@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v134-p1', d: [2026, 12, 18], icon: '🍵', link: 'manners.html',
+      title: 'Culture notes: clearer explanations', titleJa: 'ぶんか の せつめい を わかりやすく',
+      text: 'Some explanations in Culture have been updated to separate historical facts from possible interpretations and avoid broad generalizations.',
+      textJa: 'ぶんか の ページ の いくつか の せつめい を なおしました。 れきし の じじつ と「そう かもしれない」という かんがえ を わけ、 おおきく まとめすぎない ように しました。' },
     { id: 'v132', d: [2026, 12, 18], icon: '⚠️', link: 'strong.html',
       title: 'New in Culture: Words to know (never use)', titleJa: 'ぶんか に「しって おく ことば（つかわない）」',
       text: 'Insults and sexual-harassment words you may hear — with how strong they are and what they really mean, plus phrases to protect yourself (やめてください, 痴漢です!). Only to understand, never to use. Find it in 🍵 Culture → Know Japan.',
