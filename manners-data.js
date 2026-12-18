@@ -35,45 +35,22 @@
     { id: 'bow', icon: '🙇', ja: ['おじぎ', 'ojigi', 'お{辞儀|じぎ}'], en: 'Bowing', from: ['kata', 'crowded'],
       why: "Bowing is used in Japan for greetings, thanks, apologies and formal respect. A small nod may be enough between people who know each other, while a deeper and longer bow is common in more formal situations. In workplaces and ceremonies, people may learn particular forms by watching others or through training. The exact angle is less important in everyday life than the situation and the feeling being communicated. A popular story says that lowering the head showed peaceful intent, but this is not a confirmed single origin. Bowing has changed over time and now exists alongside handshakes and other greetings.",
       whyJa: "おじぎ は、 あいさつ、 おれい、 あやまり、 あらたまった けいい など を あらわす とき に つかわれます。 しりあい どうし なら、 かるく あたま を さげる だけ で じゅうぶん な こと も あります。 しごと や ぎょうじ など の あらたまった ばめん では、 もっと ふかく、 ながく おじぎ を する こと が あります。 しょくば や ぎょうじ では、 まわり の ひと を みたり、 れんしゅう したり して、 その ば の しかた を おぼえる こと も あります。 ふだん は、 かくど そのもの より、 ばめん と つたえたい きもち が たいせつ です。 あたま を さげる こと で「てき では ない」と しめした、 という はなし も あります が、 これ が たしか な はじまり だ と きまって いる わけ では ありません。",
-      vs: { t: 'Bowing vs. handshakes and hugs', tJa: 'おじぎ vs あくしゅ・ハグ',
-        jpH: "Japan: bowing is common in many formal settings", jpHJa: 'にほん：さわらない、 きょり を だいじ に',
-        otH: "Other settings: handshakes may be common", otHJa: 'おうべい：さわって しんらい を しめす',
-        jp: "In Japan, a bow is widely used for greetings, thanks and apologies, especially in formal or service situations. A handshake is also used in some international and business settings.",
-        jpJa: 'ちかづきすぎず、 すこし きょり を とった まま けいい を しめします。「てき じゃ ない」という サイン から はじまった と いわれ、 せまい ところ で あいて の スペース を まもる ちえ でも あります。',
-        other: "In many countries, handshakes are common in introductions, but customs vary by region, generation and relationship. Some people also bow, wave or avoid physical contact.",
-        otherJa: 'あくしゅ は、 ちゅうせい の ヨーロッパ で「ぶき を もって いない」と みせあった なごり と いわれます。 ちかづいて さわる こと で「あなた を うけいれて いる」「わたし は オープン」という したしさ や びょうどう を しめします。' },
+      
       say: ['よろしく おねがい します', 'yoroshiku onegai shimasu', 'よろしくお{願|ねが}いします', 'Nice to meet you. / Thanks in advance. (often said with a bow)'] },
     { id: 'shoes', icon: '👟', ja: ['くつ を ぬぐ', 'kutsu o nugu', '{靴|くつ}を{脱|ぬ}ぐ'], en: 'Taking off your shoes', from: ['wa'], plus: 'Rainy, humid weather', plusJa: 'あめ が おおくて むしあつい きこう',
       why: "Many Japanese homes have a genkan: a lower entrance area where outdoor shoes are removed before stepping onto the raised indoor floor. This boundary works well with traditional floor surfaces such as tatami, where people sit or sleep close to the floor. Raised floors also helped ventilation in humid conditions and protected living spaces from dirt and moisture. Slippers may be used in some rooms, while tatami rooms often require them to be removed. The custom is practical as well as symbolic, but it is not unique to Japan and practices differ among households and buildings.",
       whyJa: "おおく の にほん の いえ には「げんかん」が あります。 げんかん の ゆか は へや より ひくく、 そこで そと の くつ を ぬいで から、 たかい ほう の ゆか に あがります。 たたみ の へや では、 ゆか に すわったり、 ねたり する ので、 そと の どろ や みず を もちこまない こと が たいせつ でした。 ゆか を たかく する つくり は、 むしあつい きこう で かぜ を とおし、 しっけ や よごれ から くらし の ば を まもる こと にも やくだちました。 へや に よって は スリッパ を つかい、 たたみ の へや では ぬぐ こと が おおい です。 この しゅうかん には、 せいけつ という じつようてき な めん と、 うち と そと の さかいめ を たいせつ に する めん が あります。",
-      vs: { t: 'Shoes off vs. shoes on', tJa: 'くつ を ぬぐ vs くつ の まま',
-        jpH: "Many Japanese homes: shoes off at the genkan", jpHJa: 'にほん：うち と そと を はっきり わける',
-        otH: "Homes elsewhere: customs vary by household", otHJa: 'おうべい の おおく の いえ：じつようてき、 へや に やくわり',
-        jp: "In many Japanese homes, the genkan marks the change from outdoor shoes to the clean indoor floor. Tatami rooms and floor-based living make this boundary especially practical.",
-        jpJa: 'むしあつい きこう で いえ を ながもち させる ため と、 しんとう の「きよらかさ」が かさなって、 げんかん で せかい が きりかわります。 いえ の なか は、 ゆか に すわったり ねころんだり できる きれい な ばしょ です。',
-        other: "In other countries, some households keep shoes on, while many others ask guests to remove them. Climate, flooring, family habits and personal preference all matter.",
-        otherJa: 'かんそう した きこう や、 いし・レンガ の いえ が おおく、 つめたい ゆか から あし を まもる ため に くつ が ひつよう でした。 ろうか や リビング は「そと に ちかい みんな の ばしょ」で、 ベッド や ソファ の うえ だけ が「うち」という かんかく です。（もちろん ドイツ など ヨーロッパ でも、 いえ で くつ を ぬぐ ひと は たくさん います。）' },
+      
       say: ['おじゃま します', 'ojama shimasu', 'お{邪魔|じゃま}します', 'Excuse me for coming in. (when you enter someone\'s home)'] },
     { id: 'air', icon: '🌬️', ja: ['くうき を よむ', 'kuuki o yomu', '{空気|くうき}を{読|よ}む'], en: 'Reading the air', from: ['rice', 'crowded'],
       why: "Reading the air means noticing context as well as words: tone of voice, facial expressions, pauses, the relationship between speakers and what is happening around them. In a meeting, for example, someone may notice that a person wants to speak or that the group is running out of time. Paying attention can make cooperation smoother and help people avoid embarrassing one another. But hints are easy to misunderstand, and people do not all read the same situation in the same way. It is useful to check rather than guess when the matter is important. Direct questions and honest explanations are also forms of consideration.",
       whyJa: "「くうき を よむ」とは、 ことば だけ で なく、 こえ の トーン、 ひょうじょう、 はなす あいだ、 はなして いる ひと どうし の かんけい、 その ば の ようす にも ちゅうい する こと です。 たとえば、 かいぎ で、 だれか が はなしたそう だ と きづいたり、 じかん が なくなって きた と かんじたり する こと が あります。 まわり を よく みる こと は、 きょうりょく を スムーズ に し、 あいて を はずかしい きもち に させない ため に やくだつ こと が あります。 ただし、 ヒント は ごかい される こと も あり、 おなじ ばめん でも ひと に よって うけとりかた は ちがいます。 たいせつ な こと は、 そうぞう だけ で きめず、 たしかめる こと です。 はっきり しつもん したり、 せつめい したり する こと も おもいやり です。",
-      vs: { t: 'Reading the air vs. saying it clearly', tJa: 'くうき を よむ vs ことば で はっきり いう',
-        jpH: "Some settings: context and hints matter", jpHJa: 'にほん：ハイ・コンテクスト（さっする）',
-        otH: "Other settings: explicit words may be preferred", otHJa: 'おうべい：ロー・コンテクスト（つたえる）',
-        jp: "In some Japanese workplaces and groups, people pay close attention to context, pauses and indirect hints. This can help coordination, but it can also create misunderstandings.",
-        jpJa: 'おなじ れきし や かんがえかた を もつ ひと が おおかった ので、 ことば に しなくても ばめん や かお で つたわる という ぜんてい が あります。 はっきり いいすぎて ぶつかる の を さける ため、「{敢|あ}えて いわない」こと が おもいやり に なります。',
-        other: "In some workplaces and communities elsewhere, people prefer requests and opinions to be stated explicitly. This can make expectations clearer, though directness also depends on the person and situation.",
-        otherJa: 'ことば や しゅうきょう、 そだち が ちがう ひと が いっしょ に くらす ところ では「いわなくても わかる」は つうよう しません。 ごかい を ふせいで こうへい に わかりあう には、「はっきり ことば に する」こと が せいじつさ で あり、 おもいやり です。' },
+      
       say: ['ちょっと…', 'chotto…', 'ちょっと…', 'Well… (a soft "no" — the rest is left unsaid)'] },
     { id: 'line', icon: '🚶', ja: ['ならぶ', 'narabu', '{並|なら}ぶ'], en: 'Lining up', from: ['rice', 'haji'],
       why: "A queue gives people a visible order when they share a service or a limited space. In Japan, stations, clinics, shops and event venues often use floor marks, numbered tickets, barriers or signs to show where to wait. These systems make it easier to know whose turn comes next and reduce arguments, especially when staff cannot guide everyone individually. People also learn expectations through daily experience. Still, queueing is not followed perfectly in every situation, and the design of the place matters: some services use reservations or ticket numbers instead of a physical line.",
       whyJa: "れつ は、 みんな で サービス や かぎられた ばしょ を つかう とき、 じゅんばん を わかりやすく する しくみ です。 にほん の えき、 びょういん、 みせ、 イベント の かいじょう など では、 ゆか の しるし、 ばんごう の ついた けん、 ロープ、 あんない の ひょうじ など で、 どこ で まつ か を しめす こと が あります。 だれ の ばん か が わかりやすく なり、 スタッフ が ひとりずつ あんない できない とき も、 もめごと を へらせます。 まいにち の けいけん を とおして、 ひと も じゅんばん の まちかた を おぼえます。 ただし、 いつも ぜったい に まもられる わけ では ありません。 よやく や ばんごう で じゅんばん を きめる ばしょ も あります。",
-      vs: { t: 'Lining up vs. speaking up for your turn', tJa: 'ならぶ vs じぶん から じゅんばん を とる',
-        jpH: "Many public services: marked queues", jpHJa: 'にほん：ならんで まつ', otH: "Other services: several ways to take turns", otHJa: 'いちぶ の がいこく：こえ を だして まえ に でる',
-        jp: "Stations, shops and public services in Japan often make the waiting order visible with signs, barriers or numbered tickets. The design of the service helps people know what to do.",
-        jpJa: 'グループ の こうへいさ と こうりつ。 ばしょ や もの が かぎられて いる と、 けんか を さけて みんな が ルール どおり まつ の が、 いちばん スムーズ で あんぜん。「はじ」の きもち も ある ので、 だれ も みて いなくても じゅんばん が まもられます。',
-        other: "Places elsewhere may use a physical line, a ticket system, a reservation or staff calling the next person. There is no single way that all countries or cultures handle waiting.",
-        otherJa: 'じぶん の けんり と じこせきにん。 とくに むかし もの が たりなかった ところ や、 きょうそう が はげしい おおきな まち では、「まって いる だけ では じぶん の チャンス が なくなる」という けいけん から、 こえ を だしたり まえ に でたり して じゅんばん を とる の が ふつう に なります。' },
+      
       say: ['さいご は こちら です か？', 'saigo wa kochira desu ka?', '{最後|さいご}はこちらですか？', 'Is this the end of the line?'] }
   ];
 
@@ -83,32 +60,32 @@
       word: ['こうばん', 'kouban', '{交番|こうばん}', 'police box'],
       jp: "A koban is a small police post placed within a neighborhood. Officers are assigned to a local area, walk or cycle around it, visit homes and businesses, respond to emergencies, give directions and help with lost property. Because residents can visit a nearby post for everyday questions, the koban creates a familiar point of contact between the police and the community. The modern system developed from Japan's Meiji-era police organization, with an early Tokyo model established in 1874.",
       jpJa: "こうばん は、 ちいき の なか に ある ちいさな けいさつ の きょてん です。 けいさつかん は、 たんとう の ちいき を あるいたり、 じてんしゃ で まわったり しながら、 いえ や みせ を たずねます。 じけん や じこ への たいおう、 みちあんない、 おとしもの の そうだん など も おこないます。 ちかく に こうばん が ある ことで、 ちいき の ひと は ふだん の こまった こと も そうだん しやすく なります。 いま の しくみ の もと に なる こうばんじょ は、 めいじ じだい の 1874ねん に とうきょう で つくられました。",
-      other: "Police services are organized in different ways around the world. Some systems place officers in small local posts, while others organize more work through larger stations and patrol units. The koban model emphasizes having a familiar police contact within walking distance of the neighborhood.",
-      otherJa: "せかい の けいさつ は、 くに や ちいき に よって しくみ が ちがいます。 ちいさな きょてん に けいさつかん を おく しくみ も あれば、 おおきな けいさつしょ や パトロール を ちゅうしん に する しくみ も あります。 こうばん の しくみ では、 ちいき の ひと が あるいて いける きょり に、 ふだん から そうだん できる けいさつかん が いる こと を たいせつ に して います。" },
+      
+      },
     { id: 'eyes', icon: '👀', title: 'Shame and neighbors\' eyes', titleJa: 'はじ と まわり の {目|め}', from: ['haji', 'rice'],
       word: ['めいわく', 'meiwaku', '{迷惑|めいわく}', 'trouble or bother you cause others'],
       jp: "The idea of meiwaku — causing trouble or inconvenience for others — can shape everyday choices. People may keep noise down, take care not to block a shared path, return borrowed items promptly or think about how their actions affect family, colleagues and neighbors. In places where people meet repeatedly, reputation and mutual awareness can encourage considerate behavior. Local relationships can also make it easier to notice when someone needs help.",
       jpJa: "「めいわく」 は、 まわり の ひと に こまる こと や ふべん を あたえる、 という いみ です。 この かんがえ は、 まいにち の こうどう に えいきょう します。 おと を ひかえめ に する、 みんな が とおる みち を ふさがない、 かりた もの を はやめ に かえす、 かぞく や どうりょう、 ちいき の ひと への えいきょう を かんがえる。 こうした ふるまい は、 まわり の ひと と きもちよく くらす ため の きづかい に つながります。 なんど も かお を あわせる ちいき では、 たがい を しる こと が たすけあい にも やくだちます。",
-      other: "Societies differ in how people balance privacy and involvement in neighborhood life. Some communities have frequent contact among neighbors; others place more emphasis on keeping daily life private. These patterns influence how people offer help, share information and respond to local concerns.",
-      otherJa: "ちいき の くらし では、 プライバシー と となり の ひと と の かかわりかた の バランス が さまざま です。 ふだん から となり どうし で よく はなす ちいき も あれば、 それぞれ の せいかつ を たいせつ に する ちいき も あります。 そうした ちがい は、 たすけ の もとめかた、 じょうほう の つたえかた、 ちいき の もんだい への たいおう にも あらわれます。" },
+      
+      },
     { id: 'weapons', icon: '🗡️', title: "Strict controls on civilian weapons", titleJa: "いっぱん の ひと への ぶき の きびしい きせい", from: ['kata'],
       word: ['じゅうとうほう', 'juutouhou', '{銃刀法|じゅうとうほう}', 'the law on guns and swords'],
       jp: "Japan's approach to civilian weapons developed over several historical periods. In the late sixteenth century, sword hunts under rulers such as Toyotomi Hideyoshi restricted who could carry swords and other weapons. Later governments introduced further rules, and modern firearm controls became part of the postwar legal system. Today, owning a firearm requires meeting strict legal conditions and going through checks and procedures. This history helps explain why civilian gun ownership is uncommon and tightly regulated in Japan.",
       jpJa: "にほん で いっぱん の ひと が ぶき を もつ こと への きまり は、 いくつか の じだい を とおして つくられて きました。 16せいき の おわり には、 とよとみ ひでよし など の せいけん が「かたながり」を おこない、 だれ が かたな や ほか の ぶき を もてる か を せいげん しました。 その あと の せいふ も きまり を つくり、 せんご には げんだい の じゅう の きせい が せいび されました。 いま、 じゅう を もつ には、 ほうりつ で きめられた じょうけん を みたし、 しんさ や てつづき を うける ひつよう が あります。 こうした れきし が、 にほん で いっぱん の ひと の じゅう の しょゆう が すくなく、 きびしく かんり されて いる はいけい に なって います。",
-      other: "Countries have made different legal and cultural choices about civilian firearms. In the United States, for example, the constitutional right to keep and bear arms is an important part of the national debate, while federal and state rules shape how that right works in practice. Comparing these systems helps show how history and law influence everyday expectations about weapons.",
-      otherJa: "いっぱん の ひと が じゅう を もつ こと について、 くに ごと に ほうりつ と ぶんか の ちがい が あります。 たとえば アメリカ では、 じゅう を もつ けんり が けんぽう で みとめられて いる こと が、 おおきな しゃかい の テーマ に なって います。 その けんり の つかいかた は、 くに の ほうりつ と しゅう ごと の きまり に よって かたちづくられて います。 こうした しくみ を くらべる と、 れきし や ほうりつ が ふだん の かんかく に どう えいきょう する か が わかります。" },
+      
+      },
     { id: 'school', icon: '🧹', title: 'Smaller gaps and school life', titleJa: 'ちいさな かくさ と がっこう せいかつ', from: [],
       word: ['そうじ とうばん', 'souji touban', '{掃除|そうじ}{当番|とうばん}', 'cleaning duty (at school)'],
       jp: "In many Japanese elementary and junior-high schools, students take turns cleaning classrooms, corridors and other shared spaces. Some schools also have students serve lunch and tidy up afterward. These daily roles give children practical experience in looking after a place they use together: preparing tools, dividing tasks, finishing on time and leaving the room ready for the next group. Because students share these routines, school life can create a sense of common responsibility and shared experience.",
       jpJa: "にほん の おおく の しょうがっこう や ちゅうがっこう では、 こども たち が じゅんばん に きょうしつ や ろうか、 みんな で つかう ばしょ を そうじ します。 がっこう に よって は、 きゅうしょく を くばり、 あと かたづけ も こども たち が おこないます。 こうした まいにち の やくわり を とおして、 どうぐ を じゅんび する、 しごと を わける、 じかん まで に おえる、 つぎ の ひと が つかいやすい ように する など、 みんな で つかう ばしょ を たいせつ に する けいけん を します。 おなじ しゅうかん を きょうゆう する こと は、 がっこう で の きょうつう の けいけん や せきにんかん にも つながります。",
-      other: "Schools around the world organize cleaning and meals in different ways. In some places, custodial staff handle most cleaning; in others, students take part in classroom duties or shared meal routines. These arrangements reflect each school's educational aims and the way daily responsibilities are organized.",
-      otherJa: "せかい の がっこう では、 そうじ や しょくじ の じゅんび を いろいろ な かたち で おこないます。 せんもん の スタッフ が そうじ の おおく を たんとう する がっこう も あれば、 こども たち が きょうしつ の そうじ や しょくじ の じゅんび に さんか する がっこう も あります。 それぞれ の やりかた には、 がっこう の きょういく の もくてき や、 まいにち の やくわり の わけかた が あらわれます。" },
+      
+      },
     { id: 'trust', icon: '🥤', title: 'Built on trust', titleJa: 'しんじる こと が ぜんてい の まち', from: ['haji'],
       word: ['せいぜんせつ', 'seizensetsu', '{性善説|せいぜんせつ}', 'the idea that people are basically good'],
       jp: "Unattended vending machines and the habit of leaving a small item on a café table while ordering are familiar examples of everyday trust in Japan. They show how people use shared spaces with an expectation that others will respect what belongs to someone else. This trust is supported by social habits, clear store arrangements, payment systems and local conditions. It can make small everyday tasks feel simple: buying a drink on a quiet street or keeping a seat while briefly stepping away.",
       jpJa: "そと に ある じどうはんばいき や、 カフェ で ちいさな もの を おいて せき を とって おく こと は、 にほん の ふだん の しんらい が みえる れい です。 ほか の ひと も、 だれか の もの を たいせつ に あつかう だろう、 という きたい の もと で、 みんな が ばしょ を つかって います。 こうした しんらい は、 しゃかい の しゅうかん、 みせ の わかりやすい しくみ、 しはらい の ほうほう、 ちいき の じょうきょう に ささえられて います。 しずかな みち で のみもの を かう、 すこし せきを はずす あいだ せきを とって おく など、 ふだん の こうどう を かんたん に して くれます。",
-      other: "Public safety is supported by a combination of formal systems and everyday behavior. Cameras, locks and clear procedures can exist alongside trust between neighbors and customers. The balance between these elements reflects local design, public services and the way people use shared spaces.",
-      otherJa: "こうきょう の あんぜん は、 ほうりつ や せいど と、 ひとびと の ふだん の こうどう の りょうほう に ささえられて います。 カメラ、 かぎ、 わかりやすい てじゅん が ある まち でも、 となり の ひと や おきゃくさん どうし の しんらい は そだちます。 その バランス には、 まち の つくり、 こうてき な サービス、 みんな が ばしょ を どう つかう か が かかわって います。" }
+      
+      }
   ];
   // 🛡️ の「リアル な ほそく」
   const SAFETY_REAL = [
