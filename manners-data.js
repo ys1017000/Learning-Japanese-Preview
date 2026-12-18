@@ -378,7 +378,7 @@
      textJa:"せんご の にほん は、 ものづくり や ぼうえき、 とうし など に よって、 はやい けいざい せいちょう を けいけん しました。 おおきな かいしゃ では、 しゅうしん こよう や ねんこう じょれつ が、 せいき しゃいん の せいかつ を ささえた じき も あります。 ただし、 その しくみ が すべて の はたらく ひと に あった わけ では ありません。 いま は、 ちんぎん、 ぶっか、 ひせいき こよう、 ちいき かくさ、 こそだて の ひよう など が おおきな かだい です。",
      good:"Growth created jobs, infrastructure and a higher standard of living for many people.",goodJa:"けいざい の せいちょう は、 しごと や インフラ を ふやし、 おおく の ひと の せいかつ を ゆたか に しました。",
      bad:"Growth does not benefit everyone equally. Insecure work and rising living costs can make the future uncertain.",badJa:"せいちょう の めぐみ は、 だれ にも おなじ ように とどく わけ では ありません。 あんてい しない しごと や せいかつひ の じょうしょう が、 しょうらい への ふあん に つながる こと も あります。"},
-    {id:'romance-intro',category:'romance',icon:'❤️',title:'Dating, marriage and changing expectations',titleJa:'れんあい・けっこん・かぞく の かたち',
+    {id:'romance-intro',category:'romance',icon:'❤️',title:'Dating, marriage and changing expectations',titleJa:'れんあい ・ けっこん ・ かぞく の かたち',
      text:"Ideas about dating, marriage and family life are changing. People may marry later, remain single, live together without marrying, or not have children. At the same time, expectations about earning money, housework and childcare can remain traditional in some families. There is no single Japanese model of romance or family life.",
      textJa:"にほん では、 れんあい、 けっこん、 かぞく の かたち が かわって きています。 けっこん を おそく する ひと、 けっこん しない ひと、 こども を もたない ひと も います。 その いっぽう で、 おかね を かせぐ やくわり、 かじ、 こそだて の やくわり について、 むかし ながら の きたい が のこる かてい も あります。 れんあい や かぞく に、 ひとつ の「にほん らしい かたち」が ある わけ では ありません。",
      good:"More choices can help people build a life that fits their values and circumstances.",goodJa:"えらべる かたち が ふえる と、 じぶん の かちかん や じょうきょう に あった せいかつ を つくりやすく なります。",
