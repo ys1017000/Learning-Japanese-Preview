@@ -1,6 +1,6 @@
 {
-  "name": "マルちゃんのペースでいいよ",
-  "short_name": "マルちゃんのペース",
+  "name": "【Preview】マルちゃんのペースでいいよ",
+  "short_name": "マルちゃんPreview",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
