@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p5', d: [2026, 12, 19], icon: '🔎', link: 'manners.html',
+      title: 'Culture kanji checked and explanations expanded',
+      titleJa: 'ぶんか の かんじ を みなおし、 せつめい を くわしく',
+      text: 'Kanji mode has been reviewed for confusing readings and missing conversions. All 19 culture topics now include longer historical and social background explanations.',
+      textJa: 'かんじ モード の まちがった よみ や、 かんじ に ならない ことば を みなおしました。 19こ の ぶんか の テーマ に、 れきし や しゃかい の はいけい を くわしく ついか しました。' },
     { id: 'v132-p4', d: [2026, 12, 19], icon: '📚', link: 'manners.html',
       title: 'Deeper culture explanations + kanji review',
       titleJa: 'ぶんか の せつめい を くわしく・かんじ を みなおし',
