@@ -22,11 +22,11 @@ jobs:
         with:
           repository: ys1017000/Learning-Japanese
           ref: ffdb879294aa4cd7f5442d7105bd68e21d31f1d5
-          path: source
+          path: _source
 
       - name: Copy the complete app
         run: |
-          rsync -a --delete --exclude='.git/' --exclude='.github/workflows/sync-preview.yml' source/ ./
+          rsync -a --delete --exclude='.git/' --exclude='_source/' --exclude='.github/workflows/sync-preview.yml' _source/ ./
 
       - name: Commit and push the preview copy
         run: |
