@@ -1180,7 +1180,7 @@ Object.assign(window.CJ_I18N, { 'q.close': ['✕ Close', '✕ とじる'] });
 Object.assign(window.CJ_I18N, {
   'menu.manners': ['Japan: why is it like this?', 'にほん の なぜ'],
   'mn.title': ['🎌 Japan: why is it like this?', '🎌 にほん は どうして こう なの？'],
-  'mn.intro': ['Why are people so polite? Why is it so safe? And what\'s hard about it? Japan\'s manners and safety grew as wisdom for living together on a small, crowded island with many disasters — and that same system has a flip side. Tap a topic, then tap 🔗 to see how it connects.', 'どうして れいぎ ただしい の？ どうして あんぜん なの？ そして、 たいへん な ところ は？ にほん の マナー と あんぜん は、 せまくて ひと が おおく、 さいがい も おおい しまぐに で いっしょ に くらす ため の ちえ です。 そして おなじ しくみ には うら がわ も あります。 タップ して よんで、 🔗 で つながり も チェック して ね。'],
+  'mn.intro': ['Explore Japan through history, politics, the economy, relationships, romance, work, manners, religion and modern society. Each topic looks at its background, everyday life, benefits and problems. Tap a topic to read more. Tap 🔗 to see how it connects.', 'にほん を、 れきし、 せいじ、 けいざい、 にんげん かんけい、 れんあい、 しごと、 マナー、 しゅうきょう、 げんだい の しゃかい から まなびます。 それぞれ の はいけい、 ふだん の くらし、 いい めん、 もんだい を みて いきましょう。'],
   'mn.manners': ['🙇 Everyday manners — and why', '🙇 ふだん の マナー と その りゆう'],
   'mn.roots': ['🌱 5 roots of Japanese manners', '🌱 マナー の 5つ の ルーツ'],
   'mn.from': ['🔗 Comes from', '🔗 ここ から {来|き}て いる'],
@@ -2063,3 +2063,5 @@ Object.assign(window.CJ_JK, {
   つながります:'繋(つな)がります', とどきやすく:'届(とど)きやすく', みたり:'見(み)たり',
   むけ:'向(む)け', わかりやすい:'分(わ)かりやすい', わかりやすく:'分(わ)かりやすく'
 });
+
+Object.assign(window.CJ_JK, { げんだい:'現代(げんだい)', はいけい:'背景(はいけい)', めん:'面(めん)' });
