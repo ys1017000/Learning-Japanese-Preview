@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p8', d: [2026, 12, 19], icon: '🔤', link: 'manners.html',
+      title: 'More kanji added for culture vocabulary',
+      titleJa: 'ぶんか の ことば の かんじ を さらに ついか',
+      text: 'Added kanji for key historical, political and social terms that were still appearing in hiragana, and marked the remaining custom and noodle readings by context.',
+      textJa: 'れきし、 せいじ、 しゃかい の たいせつ な ことば で、 ひらがな の まま だった もの に かんじ を ついか しました。 のこって いた「しゅうかん」「めん」など も ぶんみゃく を してい しました。' },
     { id: 'v132-p7', d: [2026, 12, 19], icon: '🔤', link: 'manners.html',
       title: 'Context-specific kanji readings checked',
       titleJa: 'ぶんみゃく に あわせた かんじ の よみ を かくにん',
