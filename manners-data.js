@@ -365,5 +365,40 @@
   };
   [VALUES, MANNERS, ROOTS, SAFETY, SIDES, SURPRISES, WORDS].forEach(list => list.forEach(o => { const h = HITO[o.id]; if (h) { o.hito = h[0]; o.hitoJa = h[1]; } }));
 
-  window.CJ_MANNERS = { ROOTS, MANNERS, SAFETY, SAFETY_REAL, SIDES, SURPRISES, VALUES, WORDS };
+
+  // 🗾 文化を学ぶ9つの分野：各分野の入口となるテーマ
+  const CULTURE_TOPICS = [
+    {id:'politics-intro',category:'history',icon:'🏛️',title:'Politics and the changing state',titleJa:'せいじ と くに の しくみ',
+     text:"Japan's political system changed across different periods, from the imperial court and warrior governments to the modern state. Since the postwar period, Japan has been governed under a constitution with elected representatives. This history helps explain why debates about the emperor, the constitution, security and local government still matter today.",
+     textJa:"にほん の せいじ は、 じだい に よって おおきく かわりました。 てんのう の ちょうてい、 ぶし の せいけん、 そして きんだい の くに の しくみ など、 けんりょく を もつ そしき は かわって きました。 せんご は、 けんぽう と せんきょ に もとづく せいじ が おこなわれています。 この れきし を しる と、 てんのう、 けんぽう、 あんぜんほしょう、 ちほう じち など の ぎろん が、 なぜ いま も つづく のか が わかります。",
+     good:"Stable institutions can support public services and peaceful changes of government.",goodJa:"あんてい した せいど は、 こうきょう サービス や、 せいじ の へいわ な こうたい を ささえる こと が できます。",
+     bad:"Politics can feel distant, and some groups may feel that their voices are not heard enough.",badJa:"せいじ が じぶん の せいかつ から とおく かんじられたり、 じぶん たち の こえ が とどいて いない と かんじる ひと も います。"},
+    {id:'economy-intro',category:'economy',icon:'📈',title:'Growth, work and economic security',titleJa:'けいざい の せいちょう と せいかつ',
+     text:"After the Second World War, Japan experienced rapid economic growth through manufacturing, trade and investment. Long-term employment and seniority-based pay supported some regular workers, but never covered everyone. Today, wages, prices, non-regular work, regional gaps and the cost of raising children are major issues.",
+     textJa:"せんご の にほん は、 ものづくり や ぼうえき、 とうし など に よって、 はやい けいざい せいちょう を けいけん しました。 おおきな かいしゃ では、 しゅうしん こよう や ねんこう じょれつ が、 せいき しゃいん の せいかつ を ささえた じき も あります。 ただし、 その しくみ が すべて の はたらく ひと に あった わけ では ありません。 いま は、 ちんぎん、 ぶっか、 ひせいき こよう、 ちいき かくさ、 こそだて の ひよう など が おおきな かだい です。",
+     good:"Growth created jobs, infrastructure and a higher standard of living for many people.",goodJa:"けいざい の せいちょう は、 しごと や インフラ を ふやし、 おおく の ひと の せいかつ を ゆたか に しました。",
+     bad:"Growth does not benefit everyone equally. Insecure work and rising living costs can make the future uncertain.",badJa:"せいちょう の めぐみ は、 だれ にも おなじ ように とどく わけ では ありません。 あんてい しない しごと や せいかつひ の じょうしょう が、 しょうらい への ふあん に つながる こと も あります。"},
+    {id:'romance-intro',category:'romance',icon:'❤️',title:'Dating, marriage and changing expectations',titleJa:'れんあい・けっこん・かぞく の かたち',
+     text:"Ideas about dating, marriage and family life are changing. People may marry later, remain single, live together without marrying, or not have children. At the same time, expectations about earning money, housework and childcare can remain traditional in some families. There is no single Japanese model of romance or family life.",
+     textJa:"にほん では、 れんあい、 けっこん、 かぞく の かたち が かわって きています。 けっこん を おそく する ひと、 けっこん しない ひと、 こども を もたない ひと も います。 その いっぽう で、 おかね を かせぐ やくわり、 かじ、 こそだて の やくわり について、 むかし ながら の きたい が のこる かてい も あります。 れんあい や かぞく に、 ひとつ の「にほん らしい かたち」が ある わけ では ありません。",
+     good:"More choices can help people build a life that fits their values and circumstances.",goodJa:"えらべる かたち が ふえる と、 じぶん の かちかん や じょうきょう に あった せいかつ を つくりやすく なります。",
+     bad:"Social expectations can still create pressure around marriage, gender roles and having children.",badJa:"けっこん、 せいべつ に よる やくわり、 こども を もつ こと について、 まわり から プレッシャー を うける こと も あります。"},
+    {id:'work-intro',category:'work',icon:'💼',title:'The workplace: teamwork and hierarchy',titleJa:'しょくば の チームワーク と じょうげ かんけい',
+     text:"Many workplaces value punctuality, careful handovers, teamwork and consultation before decisions. These practices can prevent mistakes, but they can also slow decisions or make it difficult to disagree with a manager. Overtime and pressure to stay late remain concerns in some workplaces. Conditions differ widely by industry and company.",
+     textJa:"にほん の しょくば では、 じかん を まもる こと、 ほうこく・れんらく・そうだん、 チーム で すすめる こと が たいせつ に される ばあい が あります。 そしき に よって は、 ねんれい や やくしょく、 みんな の ごうい が、 しごと の すすめかた に おおきく えいきょう します。 これは ミス を ふせぎ、 チーム の きょうりょく に やくだつ こと が あります。 しかし、 はんだん が おそく なったり、 じょうし に はんたい しにくかったり、 のこって はたらく プレッシャー に なったり する こと も あります。 しょくば に よる ちがい は おおきい です。",
+     good:"Shared procedures and mutual support can make complex work more reliable.",goodJa:"きょうつう の てじゅん と たがい の サポート は、 むずかしい しごと を あんてい して すすめる たすけ に なります。",
+     bad:"Excessive overtime, rigid hierarchy and pressure to agree can harm workers and reduce new ideas.",badJa:"ながすぎる ざんぎょう、 かたすぎる じょうげ かんけい、 さんせい を もとめる くうき は、 はたらく ひと を つかれさせ、 あたらしい かんがえ を へらす こと が あります。"},
+    {id:'religion-intro',category:'religion',icon:'⛩️',title:'Religion in everyday life',titleJa:'まいにち の くらし と しゅうきょう',
+     text:"Shinto shrines and Buddhist temples both have visible roles in Japanese life. Some people visit a shrine for the New Year and a temple for a funeral, while taking part in seasonal events without describing themselves as strongly religious. Personal beliefs vary, so customs should not be treated as proof of what an individual believes.",
+     textJa:"にほん の くらし には、 じんじゃ と おてら の りょうほう が みられます。 はつもうで は じんじゃ に いき、 そうしき は おてら で おこなう ひと も います。 しゅうきょう を つよく しんじて いる と かんがえて いなくても、 きせつ の ぎょうじ に さんか する ひと は います。 しんとう と ぶっきょう は、 ながい れきし の なか で えいきょう しあって きました。 ただし、 ひとりひとり の しんこう は ちがう ので、 しゅうかん だけ で その ひと の しんじかた を きめつける こと は できません。",
+     good:"Shared rituals can connect families and communities across generations.",goodJa:"みんな で おこなう ぎれい や ぎょうじ は、 かぞく や ちいき の つながり を せだい を こえて ささえる こと が あります。",
+     bad:"Customs can become obligations, and people may feel pressure to take part or pay for ceremonies.",badJa:"しゅうかん が ぎむ の ように なり、 さんか や ぎれい の ひよう を プレッシャー に かんじる ひと も います。"},
+    {id:'modern-intro',category:'modern',icon:'🏙️',title:'A society in transition',titleJa:'かわりつづける にほん の しゃかい',
+     text:"Japan faces an aging population, fewer children, regional depopulation and changes in work and family life. International communities are also becoming more visible. Some institutions still reflect older assumptions, while people question gender roles, career paths and ideas of family. Change is uneven across cities, rural areas and generations.",
+     textJa:"にほん は、 こうれいか、 しょうしか、 ちほう の じんこう げんしょう、 はたらきかた や かぞく の へんか など に ちょくめん しています。 がいこく に つながり の ある ひと たち も、 さまざま な ちいき で くらす ように なっています。 むかし の かんがえかた を のこす せいど が ある いっぽう、 せいべつ の やくわり や キャリア、 かぞく の ありかた を みなおす ひと も います。 へんか の はやさ は、 とし と ちほう、 せだい に よって ちがいます。",
+     good:"New ideas and diverse communities can create fresh opportunities and ways of living.",goodJa:"あたらしい かんがえ や、 さまざま な ひと が くらす こと は、 あたらしい きかい や せいかつ の かたち を うみだします。",
+     bad:"Demographic change can put pressure on care services, local communities and public finances.",badJa:"じんこう の へんか が はやい と、 かいご、 ちいき の つながり、 こうきょう の おかね に ふたん が かかる こと も あります。"}
+  ];
+
+  window.CJ_MANNERS = { ROOTS, MANNERS, SAFETY, SAFETY_REAL, SIDES, SURPRISES, VALUES, WORDS, CULTURE_TOPICS };
 })();
