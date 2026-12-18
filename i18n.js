@@ -1215,11 +1215,7 @@ Object.assign(window.CJ_I18N, {
   'mn.word': ['🔑 Key word', '🔑 キーワード'],
   'mn.vsNote': ['Neither is "right" — each fits the place it grew up in. And of course it differs from person to person.', 'どちら が ただしい という わけ では なく、 それぞれ の ばしょ に {合|あ}った やりかた です。 もちろん ひと に よって も ちがいます。'],
   'mn.closeT': ['💡 In one sentence', '💡 ひとこと で いう と'],
-  'mn.close': ['Japanese manners aren\'t rules to tie people up. They\'re a "kindness system" — a social lubricant — so everyone can live comfortably and safely in a small space. Most of them help you and everyone else at the same time.', 'にほん の マナー は、 ひと を しばる ルール では ありません。 せまい ところ で みんな が {気持|きも}ちよく、 あんぜん に くらす ため の「おもいやり の システム」です。 じぶん の ため でも あり、 みんな の ため でも ある の です。']
-});
-/* v99：🆕 おしらせ */
-Object.assign(window.CJ_I18N, {
-  'menu.news': ['What\'s new', 'おしらせ'],
+  'mn.close': ['Everyday manners help people share spaces smoothly. But a rule is useful only when it fits the situation and leaves room for individual needs.', 'まいにち の マナー は、 みんな で ばしょ を きもちよく つかう たすけ に なります。 ただし、 ルール が ばめん に あわなかったり、 ひとり ひとり の じょうきょう を みなく なったり すると、 ふたん に なる こと も あります。'],
   'nw.title': ['🆕 What\'s new', '🆕 おしらせ'],
   'nw.intro': ['New things in the app, newest first.', 'アプリ に あたらしく なった こと。 あたらしい じゅん です。'],
   'nw.open': ['Open', 'ひらく'],
