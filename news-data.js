@@ -4,6 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p1', d: [2026, 12, 19], icon: '🗾', link: 'manners.html',
+      title: 'Japan culture: nine learning categories', titleJa: 'にほん の ぶんか を 9つ の ジャンル で まなぶ',
+      text: 'Culture is now organized into nine areas: history and politics, economy and society, relationships, romance and family, work, manners and daily life, religion, traditions, and modern Japan. The separate “Things foreigners are surprised by” category has been removed; relevant everyday topics are now part of Manners and daily life.',
+      textJa: 'れきし・せいじ、 けいざい・しゃかい、 にんげん かんけい、 れんあい・かぞく、 しごと、 マナー、 しゅうきょう、 でんとう、 いま の にほん の 9つ に わけました。 「がいこく の ひと が おどろく こと」は べつ の ジャンル から なくし、 まいにち の くらし に かかわる はなし は マナー に まとめました。' },
     { id: 'v134-p5', d: [2026, 12, 18], icon: '🍵', link: 'manners.html',
       title: 'Deeper explanations of everyday Japanese culture', titleJa: 'にほん の ぶんか を もっと くわしく',
       text: 'Expanded explanations of neighborhood life, school routines, shared expectations and everyday customs, with more detail about their background and how they work in daily life.',
