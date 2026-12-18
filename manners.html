@@ -54,7 +54,7 @@
    「🔗 ここ から」 を タップ すると、タブ を またいで その 話 を ひらいて 移動 する。#safety など で タブ を 指定 できる */
 (function () {
   const M = window.CJ_MANNERS, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
-  const TABS = [['history','🏛️','History & politics','れきし・せいじ'],['economy','📈','Economy & society','けいざい・しゃかい'],['relationships','🤝','Relationships','にんげん かんけい'],['romance','❤️','Romance & family','れんあい・かぞく'],['work','💼','Work','しごと'],['manners','🙇','Manners & daily life','マナー・まいにち の くらし'],['religion','⛩️','Religion & beliefs','しゅうきょう・しんこう'],['traditions','🎎','Traditions & culture','でんとう・ぶんか'],['modern','🏙️','Modern Japan','いま の にほん']];
+  const TABS = [['history','🏛️','History & politics','れきし ・ せいじ'],['economy','📈','Economy & society','けいざい ・ しゃかい'],['relationships','🤝','Relationships','にんげん かんけい'],['romance','❤️','Romance & family','れんあい ・ かぞく'],['work','💼','Work','しごと'],['manners','🙇','Manners & daily life','マナー ・ まいにち の くらし'],['religion','⛩️','Religion & beliefs','しゅうきょう ・ しんこう'],['traditions','🎎','Traditions & culture','でんとう ・ ぶんか'],['modern','🏙️','Modern Japan','いま の にほん']];
   let tab = TABS.some(x => x[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'values';
   const open = {};   // id → ひらいて いる か（描き直して も そのまま）
   const jpOn = {};   // 英語 の 画面 で「🇯🇵 日本語 で 読む」に した もの（id → true）
