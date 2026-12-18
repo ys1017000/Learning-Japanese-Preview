@@ -88,7 +88,7 @@
   const det = (id, icon, head, body) => '<details class="gr hol" id="x-' + id + '" data-id="' + id + '"' + (open[id] ? ' open' : '') + '><summary><span class="hol-ic">' + icon + '</span>' +
     '<span class="hol-name">' + head + '</span></summary><div class="hol-body">' + hitoHtml(id) + body + '</div></details>';
   const sec = k => '<div class="mn-sec">' + esc(t(k)) + '</div>';
-  const closeCard = (tk, k) => '<div class="card mn-close" style="margin-top:1rem;"><b>' + esc(t(tk)) + '</b><p style="margin:0.4rem 0 0;">' + TJ('close-' + k, k) + '</p>' + jpBtn('close-' + k) + '</div>';
+  const closeCard = (tk, k) => '<div class="card mn-close" style="margin-top:1rem;"><b>' + esc(t(tk)) + '</b><p style="margin:0.4rem 0 0;">' + TJ(k, k) + '</p>' + jpBtn(k) + '</div>';
 
   function mannersHtml() {
     return sec('mn.manners') + M.MANNERS.map(o => det(o.id, o.icon, '<b class="ja">' + CJ.jaHtml(o.ja) + '</b><span class="muted">' + esc(o.en) + '</span>',
@@ -158,15 +158,15 @@
       modern: safetyHtml() + cultureCards('modern')
     };
     const summaries = {
-      history: closeCard('mn.closeT', 'history'),
-      economy: closeCard('mn.closeT', 'economy'),
-      relationships: closeCard('mn.closeT', 'relationships'),
-      romance: closeCard('mn.closeT', 'romance'),
-      work: closeCard('mn.closeT', 'work'),
+      history: closeCard('mn.closeT', 'close-history'),
+      economy: closeCard('mn.closeT', 'close-economy'),
+      relationships: closeCard('mn.closeT', 'close-relationships'),
+      romance: closeCard('mn.closeT', 'close-romance'),
+      work: closeCard('mn.closeT', 'close-work'),
       manners: closeCard('mn.closeT', 'mn.close'),
-      religion: closeCard('mn.closeT', 'religion'),
-      traditions: closeCard('mn.closeT', 'traditions'),
-      modern: closeCard('mn.closeT', 'modern')
+      religion: closeCard('mn.closeT', 'close-religion'),
+      traditions: closeCard('mn.closeT', 'close-traditions'),
+      modern: closeCard('mn.closeT', 'close-modern')
     };
     $('body').innerHTML = (pages[tab] || pages.history) + (summaries[tab] || summaries.history);
   }
