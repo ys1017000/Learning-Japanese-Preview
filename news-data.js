@@ -4,10 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
-    { id: 'v134-p4', d: [2026, 12, 18], icon: '🍵', link: 'manners.html',
-      title: 'More context for Japanese culture', titleJa: 'にほん の ぶんか を もっと くわしく',
-      text: 'Updated explanations of community safety, group pressure, everyday customs and public manners. The new notes add context and avoid treating one experience as true for everyone.',
-      textJa: 'ちいき の あんぜん、 グループ の プレッシャー、 ふだん の しゅうかん など の せつめい を くわしく しました。 その はいけい を くわえ、 ひとつ の けいけん が みんな に あてはまる ような かきかた を なおしました。' },
+    { id: 'v134-p5', d: [2026, 12, 18], icon: '🍵', link: 'manners.html',
+      title: 'Deeper explanations of everyday Japanese culture', titleJa: 'にほん の ぶんか を もっと くわしく',
+      text: 'Expanded explanations of neighborhood life, school routines, shared expectations and everyday customs, with more detail about their background and how they work in daily life.',
+      textJa: 'ちいき の くらし、 がっこう の しゅうかん、 みんな で まもる きたい、 ふだん の マナー など に ついて、 うまれた はいけい や まいにち の なか での はたらき を くわしく せつめい しました。' },
     { id: 'v134-p2', d: [2026, 12, 18], icon: '🛠️', link: 'manners.html',
       title: 'Culture page display fixed', titleJa: 'ぶんか の ページ を しゅうせい',
       text: 'Fixed an issue that prevented the Culture page from displaying.',
