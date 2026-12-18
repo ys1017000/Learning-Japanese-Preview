@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="マルちゃんのペース">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo lv-chip" id="lvChip" href="stats.html" data-no-kj>📚 N5</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div id="homeNews"></div>
+  <!-- v125：ホーム の まん中 は 1まい の カード。みぎ の タブ で きりかえ（📚 コース ／ 🗣️ はなす ／ 🎧 きく ／ 🧩 ぶんぽう ／ 🎯 れんしゅう ／ 🍵 ぶんか ／ ⚙️）。
+       どの タブ も おなじ かたち：大きい ふぅ・タイトル・リング・大きい ボタン・まるい タイル（hubHtml） -->
+  <div class="hub" id="hub">
+    <div class="hub-main">
+      <div class="hub-panel" data-pane="course" id="homeStart"></div>
+      <div class="hub-panel" data-pane="speak" id="homeSpeak" hidden></div>
+      <div class="hub-panel" data-pane="listen" id="homeListen" hidden></div>
+      <div class="hub-panel" data-pane="gram" id="homeGram" hidden></div>
+      <div class="hub-panel" data-pane="free" id="homeFree" hidden></div>
+      <div class="hub-panel" data-pane="cult" id="homeCult" hidden></div>
+    </div>
+    <div class="hub-tabs" role="tablist" aria-label="Home">
+      <button type="button" role="tab" class="hub-tab" data-tab="course" style="--tc:#a78bfa"><span>📚</span><small data-i18n="hub.course"></small></button>
+      <button type="button" role="tab" class="hub-tab" data-tab="speak" style="--tc:#f59e0b"><span>🗣️</span><small data-i18n="hub.speak"></small></button>
+      <button type="button" role="tab" class="hub-tab" data-tab="listen" style="--tc:#38bdf8"><span>🎧</span><small data-i18n="hub.listen"></small></button>
+      <button type="button" role="tab" class="hub-tab" data-tab="gram" style="--tc:#f472b6"><span>🧩</span><small data-i18n="hub.gram"></small></button>
+      <button type="button" role="tab" class="hub-tab" data-tab="free" style="--tc:#60a5fa"><span>🎯</span><small data-i18n="hub.free"></small></button>
+      <button type="button" role="tab" class="hub-tab" data-tab="cult" style="--tc:#34d399"><span>🍵</span><small data-i18n="hub.cult"></small></button>
+      <a class="hub-tab hub-gear" href="settings.html" aria-label="Settings" style="--tc:#94a3b8"><span>⚙️</span></a>
+    </div>
+  </div>
+  <div id="homeLvUp"></div>
+
+  <p class="muted home-note" data-i18n="home.notPerfect"></p>
+
+
+</main>
+
+
+<script src="i18n.js"></script>
+<script src="news-data.js"></script>
+<script src="manners-data.js"></script>
+<script src="level-data.js"></script>
+<script src="level-cards-n5.js"></script>
+<script src="level-cards-n4.js"></script>
+<script src="level-cards-n3.js"></script>
+<script src="data.js"></script>
+<script src="kanji-data.js"></script>
+<script src="words-data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="course-data.js"></script>
+<script src="course-data2.js"></script>
+<script src="course-data3.js"></script>
+<script src="course-data4.js"></script>
+<script src="speak-data.js"></script>
+<script src="speak-data2.js"></script>
+<script src="speak-data3.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const D = window.CJ_DATA, K = window.CJ_KANJI, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
+  // 🧭 カテゴリ → 練習（☰ メニュー と 同じ 分け方）
+
+  // v122：タブ ごと の なかみ は おなじ かたち ― 大きい ふぅ（＋ ひとこと）、タイトル、せつめい、リング、大きい ボタン
+  const R = 34, L2 = 2 * Math.PI * R;
+  const ring = (pct, label) => '<svg class="hub-ring" viewBox="0 0 80 80" aria-label="' + esc(label || pct + '%') + '"><circle cx="40" cy="40" r="' + R + '" class="hub-ring-bg"/>' +
+    '<circle cx="40" cy="40" r="' + R + '" class="hub-ring-fg" stroke-dasharray="' + (L2 * Math.max(0, Math.min(100, pct)) / 100).toFixed(1) + ' ' + L2.toFixed(1) + '" transform="rotate(-90 40 40)"/>' +
+    '<text x="40" y="45" text-anchor="middle">' + esc(label || pct + '%') + '</text></svg>';
+  function heroHtml(o) {
+    return '<div class="hub-fuu">' + CJ.fuu(o.face || 'normal', 112) + (o.say ? '<div class="hub-say">' + o.say + '</div>' : '') + '</div>' +
+      (o.sub ? '<div class="hub-sub">' + o.sub + '</div>' : '') +
+      '<div class="hub-row"><div class="hub-txt"><h2 class="hub-title">' + o.title + '</h2>' + (o.desc ? '<p class="muted hub-desc">' + o.desc + '</p>' : '') + '</div>' + (o.ring != null ? ring(o.ring, o.ringLabel) : '') + '</div>' +
+      (o.btn || '') + (o.extra || '');
+  }
+  // まるい タイル（コース の 地図 の ような）。[リンク, 絵文字, ラベル の キー]。ラベル の 先頭 の 絵文字 は とる
+  const lab = k => String(t(k)).replace(/^[^\p{L}\p{N}]+\s/u, '');
+  const tilesHtml = (list, head) => (head ? '<div class="hub-th">' + esc(head) + '</div>' : '') + '<div class="hub-tiles">' + list.map(x => '<a class="hub-tile" href="' + x[0] + '"><span class="hub-tic">' + x[1] + '</span><span class="hub-tl">' + esc(lab(x[2])) + '</span></a>').join('') + '</div>';
+  // いま の レベル（えらんだ レベル。えらんで いない とき は コース の いま の ユニット の レベル）と すすみぐあい
+  function curLv() {
+    let lv = CJ.studyLevel();
+    if (lv === 'all') { const C = window.CJ_COURSE, r = CJ.courseRec(); const u = C && C.UNITS.find(u => u.lessons.some(l => !l.opt && !r[u.id + '.' + l.id]) || !r[u.id + '.t']); lv = u ? u.lv : 'n5'; }
+    const L = CJ.LEVELS.find(x => x.id === lv) || CJ.LEVELS[0], pg = CJ.levelProgress(L.id);
+    return { id: L.id, name: L.jlpt, pct: Math.round(pg.pct * 100) };
+  }
+  function renderChip() {
+    const el = $('lvChip'); if (!el) return; const L = curLv();
+    el.innerHTML = '<b>' + L.name + '</b><span>' + L.pct + '%</span>'; el.setAttribute('aria-label', t('hub.lvAria', { l: L.name, p: L.pct }));
+  }
+  // 🗣️ はなす（v127）：大きい ボタン ＝ スピーキング の ユニット の つづき。下 に「きょう の ふくしゅう」（今日の練習）
+  function renderSpeak() {
+    const S = window.CJ_SPEAK, r = CJ.courseRec(), L = curLv();
+    const v = CJ.getData().daily[CJ.dateKey()] || {};
+    const lunch = !!(v.lunch && v.lunch.s), night = !!((v.night && v.night.s) || (v.pat && v.pat.s));
+    const nextSl = !lunch ? 'lunch' : !night ? 'night' : null;
+    let all = 0, dn = 0, nx = null;
+    if (S) S.UNITS.forEach((u, i) => u.lessons.forEach(l => { all++; if (r[S.key(u, l)]) dn++; else if (!nx) nx = [u, l]; }));
+    const nm = o => CJ.lang() === 'en' ? o.t : CJ.jaText(o.tJa), pct = all ? Math.round(dn / all * 100) : 0;
+    $('homeSpeak').innerHTML = heroHtml({ face: 'happy', say: helloMsg(),
+      sub: '🎚️ ' + L.name + ' · ' + esc(t('co.done', { a: dn, b: all })),
+      title: '🗣️ ' + esc(t('hub.speakT')), desc: esc(nx ? nm(nx[0]) + ' · ' + nm(nx[1]) : t('sp.allDone')), ring: pct,
+      btn: '<a class="btn hub-btn" href="speak.html' + (nx ? '#go=' + nx[0].id + '|' + nx[1].id : '') + '">▶ ' + esc(dn ? t('co.contShort') : t('hub.spStart')) + '</a>' +
+        '<a class="btn btn-secondary hub-btn2" href="speak.html">🗺️ ' + esc(t('sp.units')) + '</a>' +
+        '<a class="btn btn-secondary hub-btn2" href="practice.html' + (nextSl ? '#sl-' + nextSl : '') + '">🔥 ' + esc(t('sp.review')) + (nextSl ? ' · ' + esc(String(t('slot.' + nextSl)).replace(/^[^\p{L}]+\s/u, '')) : ' ✅') + '</a>',
+      extra: tilesHtml([['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read']]) });
+  }
+  // 🎧 きく ／ 🧩 ぶんぽう ／ 🎯 れんしゅう：リング は いま の レベル の すすみぐあい
+  function renderSimple(id, o) {
+    const L = curLv();
+    $(id).innerHTML = heroHtml({ face: 'happy', sub: '🎚️ ' + esc(t('hub.lvOnly', { l: L.name })), title: o.icon + ' ' + esc(t(o.title)), desc: esc(t(o.desc)), ring: L.pct, ringLabel: L.name,
+      btn: '<a class="btn hub-btn" href="' + o.go[0] + '">▶ ' + esc(lab(o.go[1])) + '</a>', extra: tilesHtml(o.tiles) });
+  }
+  function renderListen() { renderSimple('homeListen', { icon: '🎧', title: 'hub.listenT', desc: 'hub.listenD', go: ['listen.html', 'menu.listen'],
+    tiles: [['listen.html', '🎧', 'menu.listen'], ['quiz.html?mode=sounds', '👂', 'mode.sounds'], ['quiz.html?mode=who', '👥', 'mode.who']] }); }
+  function renderGram() { renderSimple('homeGram', { icon: '🧩', title: 'hub.gramT', desc: 'hub.gramD', go: ['quiz.html?mode=particles', 'mode.particles'],
+    tiles: [['grammar.html', '📖', 'home.m.grammar'], ['endings.html', '💬', 'nav.endings'], ['quiz.html?mode=particles', '🧷', 'hub.pQ'], ['quiz.html?mode=fill', '✏️', 'mode.fill'], ['quiz.html?mode=endings', '🗨️', 'hub.eQ'], ['quiz.html?mode=nuance', '🎨', 'mode.nuance']] }); }
+  function renderFree() { renderSimple('homeFree', { icon: '🎯', title: 'hub.freeT', desc: 'hub.freeD', go: ['quiz.html?mode=lvmean', 'mode.lvmean'],
+    tiles: [['words.html', '📝', 'home.m.words'], ['mywords.html', '💬', 'menu.mywords'], ['kanji.html', '✍️', 'home.m.kanji'], ['quiz.html?mode=words', '🔤', 'hub.wQ'], ['quiz.html?mode=kanji', '🈶', 'hub.kQ'], ['quiz.html?mode=onkun', '🔡', 'mode.onkun'], ['quiz.html?mode=mistakes', '🎯', 'nav.mistakes']] }); }
+  // 🆕 まだ 見て いない おしらせ（news-data.js）。タップ で news.html、✕ で 見た こと に する
+  function renderNews() {
+    const list = CJ.newsUnseen(), box = $('homeNews'); if (!box) return;
+    if (!list.length) { box.innerHTML = ''; return; }
+    // v125：おしらせ は 細い 1行（タップ で news.html、✕ で 見た こと に する）
+    box.innerHTML = '<div class="home-news1"><a href="news.html"><span>🆕</span><b>' + esc(CJ.tx(list[0], 'title')) + '</b>' + (list.length > 1 ? '<small>+' + (list.length - 1) + '</small>' : '') + '<i>›</i></a>' +
+      '<button type="button" id="newsX" aria-label="' + esc(t('nw.close')) + '">✕</button></div>';
+    $('newsX').addEventListener('click', () => { CJ.markNewsSeen(); renderNews(); });
+  }
+  // 🍵 きょう の 1ぷん カルチャー：「にほん の なぜ」から 1日 1つ。よむ だけ（タップ で くわしく）。v103
+  function renderCult() {
+    const M = window.CJ_MANNERS, box = $('homeCult'); if (!M || !box) return;
+    const TAB = { values: 'mn.tabV', manners: 'mn.tabM', safety: 'mn.tabS', sides: 'mn.tabL', wow: 'mn.tabW', words: 'mn.tabK' };
+    const list = [];
+    [['values', M.VALUES], ['manners', M.MANNERS], ['manners', M.ROOTS], ['safety', M.SAFETY], ['sides', M.SIDES], ['wow', M.SURPRISES], ['words', M.WORDS]].forEach(x => x[1].forEach(o => { if (o.hito) list.push({ o, tab: x[0] }); }));
+    if (!list.length) { box.style.display = 'none'; return; }
+    const day = Math.floor(Date.parse(CJ.dateKey() + 'T12:00:00Z') / 86400000);
+    let step = 7; while (list.length % step === 0 || step % list.length === 0) step++;   // いろいろ な タブ から じゅんばん に
+    const x = list[((day * step) % list.length + list.length) % list.length], o = x.o, ja = CJ.lang() === 'ja';
+    const name = o.title ? esc(CJ.tx(o, 'title')) : '<span class="ja">' + CJ.jaHtml(o.ja || o.w) + '</span>' + (ja ? '' : ' <span class="muted" style="font-weight:400;">· ' + esc(o.en) + '</span>');
+    box.innerHTML = heroHtml({ face: 'happy', sub: esc(t(TAB[x.tab])), title: esc(t('home.cult')),
+      desc: '<span class="home-cult-name">' + o.icon + ' ' + name + '</span><br>' + (ja ? CJ.tapText(o.hitoJa) : esc(o.hito)),
+      btn: '<a class="btn hub-btn" href="manners.html?open=' + encodeURIComponent(o.id) + '">📖 ' + esc(t('home.cultMore')) + '</a>',
+      extra: tilesHtml([['guide.html', '💡', 'home.m.guide'], ['basics.html', '🧱', 'home.m.basics']], t('hub.learn')) +
+        tilesHtml([['manners.html', '🙇', 'menu.manners'], ['holidays.html', '🎌', 'menu.holidays'], ['events.html', '🎉', 'menu.events'], ['map.html', '🗾', 'home.m.map'], ['strong.html', '⚠️', 'home.m.strong']], t('hub.know')) });
+  }
+  // 🌼 ふぅ の お出迎え（v109）：じかん の あいさつ ＋ きょう の れんしゅう の ようす ＋ 連続 の ふしめ ＋ 夜 は ねむい かお
+  function helloMsg() {
+    const h = new Date().getHours(), d = CJ.getData(), v = d.daily[CJ.dateKey()] || {};
+    const lunch = !!(v.lunch && v.lunch.s), night = !!((v.night && v.night.s) || (v.pat && v.pat.s));
+    const sl = h < 16 ? 'lunch' : 'night', slDone = sl === 'lunch' ? lunch : night;
+    let msg = esc(t(h < 5 ? 'fh.late' : h < 11 ? 'fh.morning' : h < 18 ? 'fh.day' : 'fh.evening'));
+    if (lunch && night) msg += '<br>' + esc(t('fh.done'));
+    else if (!slDone && h >= 5) msg += '<br>' + esc(t('fh.left', { s: t('slot.' + sl) }));
+    return msg;
+  }
+  // 🌱 はじめの一歩（v116）：おわる まで ホーム の 上 に。おわったら「N5 に する？」、N5 など の 8わり で「つぎ の レベル へ？」
+  // 📚 コース（v117）：ホーム の いちばん 上。🌱 はじめの一歩 は コース の 中 に まとめた
+  function renderStart() {
+    const box = $('homeStart'); if (!box) return;
+    const C = window.CJ_COURSE, r = CJ.courseRec();
+    if (C) {
+      const all = C.UNITS.reduce((n, u) => n + u.lessons.filter(l => !l.opt).length + 1, 0), done = C.UNITS.reduce((n, u) => n + u.lessons.filter(l => !l.opt && r[u.id + '.' + l.id]).length + (r[u.id + '.t'] ? 1 : 0), 0);
+      const starN = Object.keys(r).filter(k => k.indexOf('sp:') !== 0).reduce((n, k) => n + r[k].s, 0);
+      // つぎ に やる レッスン（コース の 地図 と おなじ 考え方：ならび順 に 見て、まだ の いちばん 最初）
+      let next = null;
+      C.UNITS.some(u => { const l = u.lessons.find(x => !x.opt && !r[u.id + '.' + x.id]); if (l) { next = [u, l]; return true; } if (!r[u.id + '.t']) { next = [u, null]; return true; } return false; });
+      const nm = o => CJ.lang() === 'en' ? o.t : CJ.jaText(o.tJa), pct = Math.round(done / all * 100);
+      box.innerHTML = heroHtml({ face: done ? 'cheer' : 'happy', say: helloMsg(), sub: '⭐ ' + starN + ' · ' + esc(t('co.done', { a: done, b: all })), title: '📚 ' + esc(t('co.title')),
+        desc: esc(next ? nm(next[0]) + (next[1] ? ' · ' + nm(next[1]) : ' · ' + t('co.test')) : t('co.allDone')), ring: pct }) +
+        '<a class="btn hub-btn" href="course.html' + (next ? '#go=' + next[0].id + '|' + (next[1] ? next[1].id : 'test') : '') + '">' + (next ? '▶ ' + esc(done ? t('co.contShort') : t('co.start')) : '📚 ' + esc(t('co.title'))) + '</a>' +
+        '<a class="btn btn-secondary hub-btn2" href="course.html">🗺️ ' + esc(t('co.units')) + '</a>';
+      $('homeLvUp').innerHTML = CJ.levelUpHtml();
+      return;
+    }
+    if (!CJ.startActive()) { box.innerHTML = CJ.levelUpHtml(); return; }
+    const d = CJ.startDone(), next = [1, 2, 3, 4].find(n => !d.includes(n));
+    box.innerHTML = '<div class="card home-start"><h2>🌱 ' + esc(t('st0.title')) + ' <span class="muted" style="font-weight:700;">' + d.length + ' / 4</span></h2>' +
+      '<p class="muted">' + esc(t('st0.homeDesc')) + '</p><div class="progress"><div style="width:' + (d.length * 25) + '%"></div></div>' +
+      '<a class="btn" href="start.html#s' + next + '">' + esc(t('st0.cont', { n: next, s: t('st0.' + ['kana', 'basic', 'words', 'sent'][next - 1]) })) + '</a>' +
+      '<button type="button" class="tiny-btn" data-start-skip style="display:block; margin:0.6rem auto 0;">' + esc(t('st0.skip')) + '</button></div>';
+  }
+  // タブ（えらんだ タブ は 設定 に のこす。バックアップ には 入らない）
+  const TABS = ['course', 'speak', 'listen', 'gram', 'free', 'cult'];
+  function setTab(tb) {
+    if (tb === 'today') tb = 'speak';   // v125：🔥 きょう は 🗣️ はなす に まとめた
+    if (!TABS.includes(tb)) tb = 'course';
+    document.querySelectorAll('.hub-panel').forEach(el => { el.hidden = el.dataset.pane !== tb; });
+    document.querySelectorAll('.hub-tab[data-tab]').forEach(b => { const on = b.dataset.tab === tb; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    $('hub').dataset.tab = tb;
+  }
+  document.querySelector('.hub-tabs').addEventListener('click', e => { const b = e.target.closest('.hub-tab[data-tab]'); if (!b) return; CJ.setPref('homeTab', b.dataset.tab); setTab(b.dataset.tab); });
+  function renderAll() { renderChip(); renderNews(); renderStart(); renderSpeak(); renderListen(); renderGram(); renderFree(); renderCult(); setTab(CJ.getPrefs().homeTab); }
+  document.addEventListener('cj:lang', renderAll);
+  document.addEventListener('cj:level', renderAll);
+  renderAll();
+})();
+</script>
+</body>
+</html>

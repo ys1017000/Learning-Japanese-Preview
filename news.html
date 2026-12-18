@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>What's new – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="common.css">
+<style>
+  .nw-item { margin-top: 0.8rem; }
+  .nw-date { font-size: 0.78rem; color:var(--text-muted); font-weight: 700; }
+  .nw-new { display: inline-block; font-size: 0.68rem; font-weight: 800; background:var(--t-bg-e0517a, #e0517a); color:var(--t-fg-ffffff, #ffffff); border-radius:6px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+  .nw-item h3 { margin: 0.2rem 0 0.3rem; font-size: 1rem; }
+  .nw-item p { margin: 0 0 0.5rem; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div class="card" id="topBox"></div>
+  <div id="list"></div>
+</main>
+
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script src="news-data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="common.js"></script>
+<script>
+/* 🆕 おしらせ の 一覧。開いたら「見た」に する（ホーム の おしらせ が きえる）。見る 前 に あたらしかった もの には NEW */
+(function () {
+  const N = window.CJ_NEWS || [], $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
+  const seenBefore = CJ.newsSeen();
+  CJ.markNewsSeen();
+  const MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  const dateOf = d => CJ.lang() !== 'ja' ? MON[d[1] - 1] + ' ' + d[2] + ', ' + d[0] : (CJ.jaStyle() === 'kanji' ? d[1] + '月' + d[2] + '日' : d[1] + 'がつ ' + d[2] + 'にち');
+  function render() {
+    $('topBox').innerHTML = '<h2>' + esc(t('nw.title')) + '</h2><p class="muted">' + esc(t('nw.intro')) + '</p>';
+    const idx = N.findIndex(n => n.id === seenBefore);
+    $('list').innerHTML = N.map((n, i) => '<div class="card nw-item"><div class="nw-date">' + esc(dateOf(n.d)) + (idx < 0 || i < idx ? '<span class="nw-new">NEW</span>' : '') + '</div>' +
+      '<h3>' + n.icon + ' ' + esc(CJ.tx(n, 'title')) + '</h3><p>' + (CJ.lang() === 'ja' ? CJ.tapText(n.textJa) : esc(n.text)) + '</p>' +
+      (n.link ? '<a class="chip" href="' + esc(n.link) + '">' + esc(t('nw.open')) + ' →</a>' : '') + '</div>').join('');
+  }
+  document.addEventListener('cj:lang', render);
+  document.addEventListener('cj:kanji', render);
+  render();
+})();
+</script>
+</body>
+</html>

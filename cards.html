@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Polite ⇔ Casual – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <select class="pick" id="filterSel" aria-label="Category"></select>
+  <div id="lvLine"></div>
+  <div class="tool-row">
+    <label class="kj-toggle"><input type="checkbox" data-kanji-toggle> <span data-i18n="rd.kanji"></span></label>
+    <button class="chip" id="dirBtn"></button>
+    <button class="chip" id="shuffleBtn" data-i18n="cards.shuffle"></button>
+  </div>
+
+  <div class="counter"><span class="muted" id="counter"></span><span class="learned-mark" id="learnedMark"></span></div>
+  <div class="progress"><div id="progFill"></div></div>
+
+  <div class="card flash" id="flash"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" id="prevBtn" data-i18n-aria="cards.prev">←</button>
+    <button class="btn btn-ok" id="learnBtn" style="flex:3;"></button>
+    <button class="btn btn-secondary" id="nextBtn" data-i18n-aria="cards.next">→</button>
+  </div>
+  <p class="muted" style="text-align:center; margin-top:0.8rem;" data-i18n="cards.sayit"></p>
+</main>
+
+
+<script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="level-cards-n5.js"></script>
+<script src="level-cards-n4.js"></script>
+<script src="level-cards-n3.js"></script>
+<script src="data.js"></script>
+<script src="grammar-data.js"></script>
+<script src="read-data.js"></script>
+<script src="examples-data.js"></script>
+<script src="kanji-data.js"></script>
+<script src="words-data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="nuance-data.js"></script>
+<script src="common.js"></script>
+<script src="slang-data.js"></script>
+<script src="packs-data.js"></script>
+<script src="bank.js"></script>
+<script>
+(function () {
+  const D = window.CJ_DATA, B = window.CJ_BANK, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
+  const SIDE = { p: { cls: 'polite', reg: 'reg.polite', who: 'who.polite' }, c: { cls: 'casual', reg: 'reg.casual', who: 'who.casual' }, s: { cls: 'slang', reg: 'reg.slang', who: 'who.s' } };
+  // 🔥 スラング（slang-data.js）。ていねい だけ の カード には ない
+  const slangOf = c => { const s = c.only !== 'p' && window.CJ_SLANG && window.CJ_SLANG[c.c[0]]; return s ? { f: [s[0], s[1], s[2]], note: s[3] || '' } : null; };
+  let filter = 'all', dir = 'pc', deck = [], i = 0, shown = false;
+  const rflip = {};   // こたえかた の 表示（false ふつう ／ true ていねい ／ 's' スラング）
+
+  const lvOf = c => (B.byKey['card:' + c.id] || {}).lv || 'n5';
+  function buildDeck(keepId) {
+    const learned = new Set(CJ.getData().learned);
+    deck = CJ.levelFirst(D.CARDS.filter(c => filter === 'all' ? true : filter === 'todo' ? !learned.has(c.id) : c.s === filter), lvOf);   // 📚 えらんだ レベル を さき に（かくさない。v97）
+    i = 0;
+    if (keepId) { const k = deck.findIndex(c => c.id === keepId); if (k >= 0) i = k; }
+    shown = false;
+  }
+
+  // カテゴリーは「えらぶ」（セレクト）にする
+  function renderFilters() {
+    const learned = new Set(CJ.getData().learned);
+    const todo = D.CARDS.filter(c => !learned.has(c.id)).length;
+    const list = [['all', t('cards.all', { n: D.CARDS.length })], ['todo', t('cards.todo', { n: todo })]].concat(D.SCENES.map(s => [s.id, CJ.tx(s, 'label') + '（' + D.CARDS.filter(c => c.s === s.id).length + '）']));
+    $('filterSel').innerHTML = list.map(f => '<option value="' + f[0] + '"' + (f[0] === filter ? ' selected' : '') + '>' + esc(f[1]) + '</option>').join('');
+    $('dirBtn').textContent = t(dir === 'pc' ? 'cards.dirPC' : 'cards.dirCP');
+  }
+
+  function sideHtml(c, k) {
+    const sl = k === 's' ? slangOf(c) : null;
+    const s = SIDE[k], v = sl ? sl.f : c[k], who = k === 's' ? t(s.who) : c.only ? t(c.only === 'p' ? 'tap.onlyP' : 'tap.onlyC') : t(s.who);   // only = 片方だけ の言い方
+    return '<div class="side"><span class="reg ' + s.cls + '">' + t(s.reg) + '</span><span class="reg-who">' + esc(who) + '</span>' +
+      '<div class="big-ja ja">' + CJ.jaTapHtml(v) + '</div><div class="romaji">' + esc(v[1]) + '</div>' +
+      (sl && sl.note ? '<div class="slang-note">🔥 ' + esc(sl.note) + '</div>' : '') +
+      '<div>' + CJ.sayBtns(v[0]) + '</div></div>';
+  }
+
+  function render() {
+    renderFilters();
+    $('lvLine').innerHTML = CJ.levelLineIf();
+    const box = $('flash');
+    if (!deck.length) {
+      box.innerHTML = '<p>' + esc(t(filter === 'todo' ? 'cards.allDone' : 'cards.none')) + '</p>' +
+        (filter === 'todo' ? '<a class="btn" href="quiz.html" style="margin-top:1rem;">' + esc(t('cards.toQuiz')) + '</a>' : '');
+      $('counter').textContent = ''; $('learnedMark').textContent = ''; $('progFill').style.width = '0%';
+      ['prevBtn', 'nextBtn', 'learnBtn'].forEach(id => $(id).disabled = true);
+      $('learnBtn').textContent = t('cards.know');
+      return;
+    }
+    ['prevBtn', 'nextBtn', 'learnBtn'].forEach(id => $(id).disabled = false);
+    const c = deck[i], a = c.only || (dir === 'pc' ? 'p' : 'c'), b = dir === 'pc' ? 'c' : 'p';
+    const learned = CJ.isLearned(c.id);
+    $('counter').textContent = (i + 1) + ' / ' + deck.length;
+    $('learnedMark').textContent = learned ? t('cards.learnedMark') : '';
+    $('progFill').style.width = ((i + 1) / deck.length * 100) + '%';
+    $('learnBtn').textContent = t(learned ? 'cards.unknow' : 'cards.know');
+    $('learnBtn').className = 'btn ' + (learned ? 'btn-secondary' : 'btn-ok');
+
+    let html = '<div class="en">“' + esc(c.en) + '”' + CJ.levelBadge(lvOf(c)) + '</div>' + sideHtml(c, a);
+    if (!shown && !c.only) {
+      html += '<button class="btn reveal-btn" id="revealBtn">' + esc(t(b === 'c' ? 'cards.showCasual' : 'cards.showPolite')) + '</button>';
+    } else {
+      if (!c.only) html += sideHtml(c, b);
+      if (slangOf(c)) html += sideHtml(c, 's');   // 🔥 友だち どうし の もっと くだけた 言い方
+      const note = CJ.tx(c, 'note');
+      if (note) html += '<div class="note">💡 ' + esc(note) + '</div>';
+      html += CJ.nuanceHtml('card:' + c.id);
+      if (c.r && c.r.length) {
+        // こたえかた も タップ で 切り替え（ふつう → 🔥 スラング → ていねい）。ほか の ページ と 同じ カード
+        html += '<div class="replies"><div class="t">' + esc(t('cards.howAnswer')) + '</div>' + c.r.map((r, ri) => {
+          const key = 'rp:' + c.id + ':' + ri, it = B.byKey[key];
+          return it ? CJ.flipHtml(key, it, rflip[key]) : '';
+        }).join('') + '</div>';
+      }
+      // この文の漢字・単語へのリンク、ネイティブの使い方、質問
+      const it = B.byKey['card:' + c.id];
+      html += '<div style="text-align:left;">' + B.linksHtml(it) + CJ.extLinks(c.c) +
+        '<div style="text-align:right;">' + CJ.askLink(c.c[0] + ' / ' + c.p[0] + ' (' + c.en + ')') + '</div></div>';
+    }
+    box.innerHTML = html;
+    // こたえかた の カード を タップ → 次 の 言い方
+    box.querySelectorAll('.replies [data-flip]').forEach(el => el.addEventListener('click', e => {
+      if (e.target.closest('[data-say], a')) return;
+      rflip[el.dataset.flip] = CJ.nextFlip(el, rflip[el.dataset.flip]); render();
+    }));
+    const rb = $('revealBtn');
+    if (rb) rb.addEventListener('click', reveal);
+  }
+
+  function reveal() {
+    if (!deck.length) return;
+    shown = true; render();
+    const c = deck[i];
+    CJ.autoSpeak((dir === 'pc' ? c.c : c.p)[0]);
+    CJ.markStudied();
+  }
+  function move(n) { if (!deck.length) return; i = (i + n + deck.length) % deck.length; shown = false; render(); }
+
+  $('filterSel').addEventListener('change', e => { filter = e.target.value; buildDeck(); render(); });
+  $('dirBtn').addEventListener('click', () => { dir = dir === 'pc' ? 'cp' : 'pc'; shown = false; render(); });
+  $('shuffleBtn').addEventListener('click', () => { deck = CJ.shuffle(deck); i = 0; shown = false; render(); CJ.toast(t('toast.shuffled')); });
+  $('prevBtn').addEventListener('click', () => move(-1));
+  $('nextBtn').addEventListener('click', () => move(1));
+  $('learnBtn').addEventListener('click', () => {
+    const c = deck[i]; if (!c) return;
+    const on = CJ.toggleLearned(c.id);
+    CJ.toast(t(on ? 'toast.learned' : 'toast.unlearned'));
+    if (filter === 'todo' && on) { deck.splice(i, 1); if (i >= deck.length) i = 0; shown = false; render(); }
+    else if (on) move(1); else render();
+  });
+  document.addEventListener('cj:lang', render);
+  document.addEventListener('cj:kanji', render);
+  document.addEventListener('cj:level', () => { const c = deck[i]; buildDeck(c && c.id); render(); });
+
+  // ?card=ID で特定のカードを開く
+  const want = new URLSearchParams(location.search).get('card');
+  buildDeck(want); render();
+})();
+</script>
+</body>
+</html>

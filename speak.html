@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Speaking – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="マルちゃんのペース">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div id="spBox"></div>
+</main>
+
+<script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="speak-data.js"></script>
+<script src="speak-data2.js"></script>
+<script src="speak-data3.js"></script>
+<script src="data.js"></script>
+<script src="grammar-data.js"></script>
+<script src="kanji-data.js"></script>
+<script src="words-data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="common.js"></script>
+<script src="pattern-data.js"></script>
+<script src="slang-data.js"></script>
+<script src="nuance-data.js"></script>
+<script src="hints-data.js"></script>
+<script src="cardtips-data.js"></script>
+<script src="kata-data.js"></script>
+<script>
+/* 🗣️ スピーキング（v127〜）：場面 の ユニット → レッスン（5文）→ ⚡ ユニット テスト。
+   1レッスン の ながれ：① きいて まねして 言う → ② 英語 を 見て 日本語 で 言う → ③ ていねい ⇔ ふつう を 言いかえる。
+   問題 の 数（cj_prefs.spN）：15 ＝ ①②③／10 ＝ ①②／5 ＝ ② だけ。
+   ② と ③ は「言えた／まだ」で じぶん で きめる（🎙️ が つかえる 端末 では 声 で チェック も できる）。★ は 言えた わりあい。
+   ⚡ テスト（v128）：ユニット の 文 から ② と ③。8わり で 合格。ロック の ユニット でも うけられて、合格 すれば ひらく（🚀 とびきゅう）。
+   きろく は cj_data.course['sp:s1.l1'] ／ テスト は 'sp:s1.t'（コース と おなじ 入れもの）。🔍 くわしく ＝ 💡まめちしき・🔄言いかえ ＋ ふだん の くわしく */
+(function () {
+  const S = window.CJ_SPEAK, F = window.CJ_LV.form, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t, TIPS = window.CJ_TIPS;
+  const PASS = 0.8;
+  const nameOf = o => CJ.lang() === 'en' ? o.t : CJ.jaText(o.tJa);
+  const rec = () => CJ.courseRec();
+  const done = (u, l) => !!rec()[S.key(u, l)];
+  const testDone = u => !!rec()['sp:' + u.id + '.t'];
+  const unitDone = u => testDone(u) || u.lessons.every(l => done(u, l));
+  const started = u => u.lessons.some(l => done(u, l));
+  const unitOpen = i => i === 0 || !!S.UNITS[i].bonus || unitDone(S.UNITS[i - 1]) || started(S.UNITS[i]) || testDone(S.UNITS[i]);   // 💥 おまけ ユニット は いつでも
+  const lessonOpen = (u, j) => j === 0 || done(u, u.lessons[j - 1]) || done(u, u.lessons[j]);
+  const spN = () => { const n = Number(CJ.getPrefs().spN); return [5, 10, 15].includes(n) ? n : 15; };
+  // 文 の かたち：[ひらがな, ローマ字, 漢字 の 書き方]。読み上げ は 漢字 で（ひらがな だけ だと まちがえて 読む ことが ある）
+  const fp = x => x._p || (x._p = F(x.p)), fc = x => x.c ? (x._c || (x._c = F(x.c))) : fp(x);
+  // 🎬 場面（ていねい だけ の 文）：その 文 か レッスン の SCENE
+  S.UNITS.forEach(u => u.lessons.forEach(l => l.s.forEach(x => { CJ.speakKj(fp(x)[0], x.p); if (x.c) CJ.speakKj(fc(x)[0], x.c); if (!x.c) x.sc = (S.SCENE || {})[x.p] || (S.SCENE || {})[u.id + '.' + l.id] || null; })));
+  CJ.sentRuby(true);   // v129：「ひらがな」の 設定 でも、問題 と 答え の 文 は 漢字＋ふりがな
+  const sceneTxt = x => x.sc ? (CJ.lang() === 'ja' ? CJ.tapText(x.sc[1]) : esc(x.sc[0])) : '';
+  const sceneBox = x => x.sc ? '<div class="sp-scene">🎬 ' + sceneTxt(x) + '</div>' : '';
+  // 📖 レッスン の ポイント（v130）：文 → その レッスン の POINT
+  S.UNITS.forEach(u => u.lessons.forEach(l => l.s.forEach(x => { x.pt = (S.POINT || {})[u.id + '.' + l.id] || null; })));
+  const pointTxt = x => x.pt ? (CJ.lang() === 'ja' ? CJ.tapText(x.pt[1]) : esc(x.pt[0])) : '';
+  const pointBox = x => x.pt ? '<div class="sp-point"><b>📖 ' + esc(t('sp.point')) + '</b><div>' + pointTxt(x) + '</div></div>' : '';
+  // 🔥 スラング の 目じるし（v131）：👨 主に 男性・👩 女性 が おおい・🧑 若者・🧸 幼く 見える・⚠️ 強い／下品
+  const TAG_IC = { m: '👨', f: '👩', y: '🧑', kid: '🧸', rude: '⚠️' };
+  const tagsTxt = tg => String(tg || '').split(/\s+/).filter(k => TAG_IC[k]).map(k => TAG_IC[k] + ' ' + t('sl.t.' + k)).join(' · ');
+  const tagChips = tg => String(tg || '').split(/\s+/).filter(k => TAG_IC[k]).map(k => '<span class="sp-tagc t-' + k + '">' + TAG_IC[k] + ' ' + esc(t('sl.t.' + k)) + '</span>').join('');
+  // 🔥 スラング（v130）：SLANG（この ページ の 文）か、アプリ の スラング 辞書（CJ_SLANG、ふつう の 文 が キー）
+  function slangOf(x) {
+    if (!x.c) return null;
+    const a = (S.SLANG || {})[x.p]; if (a) { const g = F(a[0]); return { s: g, note: a[1], tags: a[2] || '' }; }
+    const b = (window.CJ_SLANG || {})[fc(x)[0]]; return b ? { s: [b[0], b[1], b[2]], note: b[3] || '' } : null;
+  }
+  const cardItem = x => { const sl = slangOf(x); return Object.assign({ en: x.en, c: fc(x), p: fp(x), only: x.c ? undefined : 'p' }, sl ? { s: sl.s, sNote: (sl.tags ? tagsTxt(sl.tags) + ' — ' : '') + sl.note } : {}); };
+  // 💡 ヒント：さいしょ の かたまり だけ 見せて、のこり は ＿
+  const hintHtml = x => { const tk = x.p.split(/\s+/); return '<div class="sp-hintbox ja">' + CJ.ruby(tk[0]) + ' ' + tk.slice(1).map(() => '<i>＿</i>').join(' ') + '</div>'; };
+  let L = null, openUnit = null, micTok = 0;
+
+  // ---- 地図 ----
+  function nextLesson() {
+    let nx = null;
+    S.UNITS.some((u, i) => { if (u.bonus) return false; if (!unitOpen(i)) return true; const l = u.lessons.find(l => !done(u, l)); if (l) { nx = [u, l]; return true; } if (!unitDone(u)) { nx = [u, 'test']; return true; } return false; });
+    return nx;
+  }
+  const nodeHtml = (u, l, ok, dn1, s, label, name) => '<button type="button" class="co-node' + (dn1 ? ' done' : ok ? ' open' : ' locked') + (l === 'test' ? ' test' : '') + '"' + (ok || dn1 ? ' data-start="' + u.id + '|' + (l === 'test' ? 'test' : l.id) + '"' : ' disabled') + '>' +
+    '<span class="co-circle">' + esc(label) + (dn1 || ok ? '' : '<i class="co-lock">🔒</i>') + '</span><span class="co-nn">' + esc(name) + '</span>' +
+    '<span class="co-stars">' + (dn1 ? '★★★'.slice(0, s) + '<i>' + '★★★'.slice(s) + '</i>' : '&nbsp;') + '</span></button>';
+  function mapHtml() {
+    const all = S.UNITS.reduce((n, u) => n + u.lessons.length, 0), dn = S.UNITS.reduce((n, u) => n + u.lessons.filter(l => done(u, l)).length, 0);
+    const starN = Object.keys(rec()).filter(k => k.indexOf('sp:') === 0).reduce((n, k) => n + rec()[k].s, 0);
+    const nx = nextLesson();
+    let h = '<div class="card co-head"><div class="co-gauge"><b>' + starN + ' ★</b><span>' + esc(t('co.done', { a: dn, b: all })) + '</span></div>' +
+      '<div class="progress"><div style="width:' + Math.round(dn / all * 100) + '%"></div></div>' +
+      (nx ? '<button class="btn" data-start="' + nx[0].id + '|' + (nx[1] === 'test' ? 'test' : nx[1].id) + '">▶ ' + esc(t('co.cont', { u: nameOf(nx[0]), l: nx[1] === 'test' ? t('co.test') : nameOf(nx[1]) })) + '</button>' : '<p style="text-align:center; margin:0;">🎉 ' + esc(t('sp.allDone')) + '</p>') +
+      '<div class="sp-nrow"><span>' + esc(t('sp.nQ')) + '</span><span class="seg seg-sm" id="spNSeg">' + [5, 10, 15].map(n => '<button type="button" data-spn="' + n + '" class="' + (n === spN() ? 'active' : '') + '">' + n + '</button>').join('') + '</span></div>' +
+      '<p class="muted co-note">' + esc(t('sp.nNote.' + spN())) + '</p><a class="tiny-btn co-canlink" href="practice.html">🔥 ' + esc(t('sp.review')) + ' →</a></div>';
+    if (openUnit === null) openUnit = nx ? nx[0].id : S.UNITS[0].id;
+    S.UNITS.forEach((u, i) => {
+      const open = unitOpen(i), nd = u.lessons.filter(l => done(u, l)).length + (testDone(u) ? 1 : 0), isOpen = openUnit === u.id;
+      h += '<section class="card co-unit' + (open ? '' : ' locked') + (unitDone(u) ? ' done' : '') + '">' +
+        '<button type="button" class="co-uhead" data-unit="' + u.id + '" aria-expanded="' + isOpen + '"><span class="co-uic">' + (open ? u.icon : '🔒') + '</span>' +
+        '<span class="co-ut"><small><i class="co-lv">' + u.lv.toUpperCase() + '</i> ' + esc(u.bonus ? t('sp.bonus') : t('co.unit', { n: i + 1 })) + '</small><b>' + esc(nameOf(u)) + '</b></span><span class="co-un">' + nd + '/' + (u.lessons.length + 1) + ' ' + (isOpen ? '▴' : '▾') + '</span></button>';
+      if (isOpen) {
+        h += '<p class="muted co-ud">' + esc(CJ.lang() === 'en' ? u.d : CJ.jaText(u.dJa)) + '</p>';
+        if (!open) h += '<div class="co-skip"><p>' + esc(t('sp.lockedMsg')) + '</p><button class="btn" data-start="' + u.id + '|test">🚀 ' + esc(t('co.skipBtn')) + '</button></div>';
+        h += '<div class="co-grid">' + u.lessons.map((l, j) => nodeHtml(u, l, open && lessonOpen(u, j), done(u, l), done(u, l) ? rec()[S.key(u, l)].s : 0, l.ic, nameOf(l))).join('') + '</div>' +
+          '<div class="co-testrow">' + nodeHtml(u, 'test', open, testDone(u), testDone(u) ? rec()['sp:' + u.id + '.t'].s : 0, '⚡', t('co.test')) + '</div>';
+      }
+      h += '</section>';
+    });
+    return h;
+  }
+  function toUnit(id) {
+    openUnit = id; render();
+    const b = document.querySelector('[data-unit="' + id + '"]'); if (!b) { window.scrollTo({ top: 0 }); return; }
+    const hd = document.querySelector('header');
+    window.scrollTo({ top: Math.max(0, b.getBoundingClientRect().top + window.scrollY - (hd ? hd.offsetHeight : 0) - 12) });
+  }
+
+  // ---- レッスン ／ テスト ----
+  function start(uid, lid) {
+    const ui = S.UNITS.findIndex(x => x.id === uid), u = S.UNITS[ui]; if (!u) return;
+    let steps, l = null, mode = 'lesson';
+    if (lid === 'test') {
+      mode = unitOpen(ui) ? 'test' : 'skip';
+      const all = CJ.shuffle(u.lessons.reduce((a, x) => a.concat(x.s), []));
+      const n = Math.max(5, spN() === 15 ? 12 : spN() === 10 ? 10 : 6), sw = all.filter(x => x.c).slice(0, Math.round(n / 3));
+      steps = CJ.shuffle(all.filter(x => !sw.includes(x)).slice(0, n - sw.length).map(x => ({ k: 'say', x })).concat(sw.map(x => ({ k: 'switch', x }))));
+    } else {
+      l = u.lessons.find(x => x.id === lid); if (!l) return;
+      const n = spN();
+      steps = (n >= 10 ? l.s.map(x => ({ k: 'shadow', x })) : [])
+        .concat(CJ.shuffle(l.s).map(x => ({ k: 'say', x })))
+        .concat(n >= 15 ? CJ.shuffle(l.s.filter(x => x.c)).map(x => ({ k: 'switch', x })) : []);
+    }
+    L = { u, l, mode, steps, i: 0, ok: 0, n: 0, show: false, judged: null, heard: null, mic: false, end: false };
+    render(); window.scrollTo({ top: 0 }); autoPlay();
+  }
+  const cur = () => L.steps[L.i];
+  function autoPlay() { const st = L && !L.end && cur(); if (st && st.k === 'shadow') setTimeout(() => CJ.speak(fp(st.x)[0]), 350); }
+  const ins = (icon, key) => '<div class="co-ins"><span class="co-ins-ic">' + icon + '</span><span>' + esc(t(key)) + '</span></div>';
+  const bigJa = f => '<div class="sp-ja ja">' + CJ.jaTapHtml(f) + '</div><div class="romaji sp-ro">' + esc(f[1]) + '</div>';
+  const micBtn = () => CJ.recognitionSupported ? '<button type="button" class="btn btn-secondary sp-mic' + (L.mic ? ' on' : '') + '" data-mic>' + (L.mic ? '⏹ ' + esc(t('sp.listening')) : '🎙️ ' + esc(t('sp.mic'))) + '</button>' : '';
+  // きこえた 文 は 自動 で 漢字 に しない（「うん」が「運」に なる などの まちがい を ふせぐ）
+  const heardHtml = () => L.heard ? '<div class="sp-heard ' + (L.heard.ok ? 'ok' : 'ng') + '" data-no-kj>' + (L.heard.ok ? '⭕ ' : '🔸 ') + esc(t(L.heard.ok ? 'sp.good' : 'sp.close')) + ' <span>（' + esc(t('sp.heard', { h: L.heard.h })) + '）</span></div>' : '';
+  // 🔍 くわしく：💡 まめちしき ＋ 🔄 ほか の 言いかた（speak-data の NOTES）＋ いつも の くわしく（ニュアンス・文法・発音 など）
+  const noteOf = x => (S.NOTES || {})[x.p] || null;
+  function moreSecs(x, f) {
+    const nt = noteOf(x), ja = CJ.lang() === 'ja', secs = [];
+    if (nt && nt.tip) secs.push({ id: 'tri', head: t('sp.tip'), body: '<div class="sp-tipb">' + (ja ? CJ.tapText(nt.tip[1]) : esc(nt.tip[0])) + '</div>' });
+    const item = { key: 'sp:' + x.p, c: fc(x), p: fp(x), en: x.en, only: x.c ? undefined : 'p' };
+    const base = TIPS && TIPS.moreSecs ? TIPS.moreSecs(item, f) : [];
+    const altExtra = nt && nt.a ? '<div class="sp-alts">' + nt.a.map(a => { const g = F(a[0]); return '<div class="sp-alt"><div class="ja">' + CJ.jaTapHtml(g) + ' ' + CJ.sayBtns(g[0]) + '</div><div class="muted">' + esc(a[1]) + '</div></div>'; }).join('') + '</div>' : '';
+    // ていねい ⇔ ふつう：いま 見て いない ほう も かならず 出す（v129）
+    const regRow = (lab, g, on) => '<div class="sp-reg' + (on ? ' on' : '') + '"><b>' + esc(lab) + '</b><div class="ja">' + CJ.jaTapHtml(g) + ' ' + CJ.sayBtns(g[0]) + '</div></div>';
+    const regs = x.c ? regRow(t('sp.polite'), fp(x), f[0] === fp(x)[0]) + regRow(t('sp.casual'), fc(x), f[0] === fc(x)[0]) : sceneBox(x);
+    base.forEach(z => { if (z.id !== 'alt') return; const d = document.createElement('div'); d.innerHTML = z.body; d.querySelectorAll('.po-note').forEach(e => e.remove()); z.body = d.innerHTML; });   // ふだん の「🙇 ていねい」は 上 と かさなる ので けす
+    const bAlt = base.find(z => z.id === 'alt');
+    const sl = slangOf(x);
+    const slRow = sl ? '<div class="sp-reg sl"><b>' + esc(String(t('reg.slang')).replace(/<[^>]+>/g, '')) + '</b><div class="ja">' + CJ.jaTapHtml(sl.s) + ' ' + CJ.sayBtns(sl.s[0]) + '</div>' + (sl.tags ? '<div class="sp-tags">' + tagChips(sl.tags) + '</div>' : '') + (sl.note ? '<div class="muted">' + esc(sl.note) + '</div>' : '') + '</div>' : '';
+    if (sl) base.forEach(z => { if (z.id !== 'alt') return; const d = document.createElement('div'); d.innerHTML = z.body; d.querySelectorAll('.sl-note').forEach(e => e.remove()); z.body = d.innerHTML; });
+    const altAll = regs + slRow + altExtra;
+    if (altAll) { if (bAlt) bAlt.body = altAll + bAlt.body; else secs.push({ id: 'alt', head: t('mo.alt'), body: altAll }); }
+    // 📖 文法：この レッスン の ポイント を いちばん 上 に（v132：箱 に 入れず、ほか の 文法 と おなじ 見せ方）。🔁 型（どの 文 にも おなじ もの が 出て いた）は 出さない
+    const out = secs.concat(base.filter(z => z.id !== 'kata'));
+    if (x.pt) { const g = out.find(z => z.id === 'gr'), body = '<div class="mo-gr-item"><b>📖 ' + esc(t('sp.point')) + '</b><div>' + pointTxt(x) + '</div></div>'; if (g) g.body = body + g.body; else out.splice(Math.min(out.length, secs.length + 1), 0, { id: 'gr', head: t('mo.gr'), body }); }
+    return out;
+  }
+  const moreBtn = (x, f) => '<button type="button" class="btn btn-secondary sp-more" data-more>🔍 ' + esc(t('ex.btn')) + (noteOf(x) && noteOf(x).tip ? ' · 💡' : '') + '</button>';
+  function stepHtml() {
+    const st = cur(), x = st.x, pf = fp(x), cf = fc(x);
+    let h = CJ.drillTop(L.i, L.steps.length, 'data-quit') + (L.mode !== 'lesson' ? '<div class="muted dr-sub">⚡ ' + esc(t(L.mode === 'skip' ? 'sp.skipT' : 'co.test')) + ' · ' + esc(nameOf(L.u)) + '</div>' : '');
+    if (st.k === 'shadow') {
+      h += ins('🔁', 'sp.q.shadow') + '<div class="card sp-card"><div class="co-qrow">' + '<button type="button" class="co-play" data-say="' + esc(pf[0]) + '" aria-label="' + esc(t('say.play')) + '">▶</button>' +
+        '<button type="button" class="tiny-btn" data-say="' + esc(pf[0]) + '" data-slow="1" aria-label="' + esc(t('say.slow')) + '">🐢</button></div>' +
+        bigJa(pf) + '<div class="sp-en">' + esc(x.en) + '</div></div>' + heardHtml() +
+        micBtn() + moreBtn(x, pf) + '<button type="button" class="btn sp-next" data-next>' + esc(t('sp.next')) + ' →</button>';
+      return h;
+    }
+    // ② 英語 → 日本語（ていねい で も ふつう で も OK）／ ③ ていねい → ふつう
+    if (st.k === 'say') h += ins('🗣️', 'sp.q.say') + '<div class="card sp-card"><div class="sp-enbig">' + esc(x.en) + '</div>' + (x.c ? '<div class="muted sp-hint">' + esc(t('sp.either')) + '</div>' : '<div class="sp-hint sp-pol">🙇 ' + esc(t('sp.politeHere')) + '</div>' + sceneBox(x)) + '</div>';
+    else h += ins('🔄', 'sp.q.switch') + '<div class="card sp-card"><span class="sp-tag p">' + esc(t('sp.polite')) + '</span>' + bigJa(pf) + '<div class="sp-en">' + esc(x.en) + '</div></div>';
+    h += heardHtml();
+    if (!L.show) return h + (st.k === 'say' ? (L.hint ? hintHtml(x) : '<button type="button" class="tiny-btn sp-hintbtn" data-hint>💡 ' + esc(t('sp.hint')) + '</button>') : '') + micBtn() + '<button type="button" class="btn sp-next" data-show>👀 ' + esc(t('sp.show')) + '</button>';
+    // 答え：ていねい ⇔ ふつう は カード を タップ で 切りかえ
+    h += '<div class="co-after">' + CJ.answerCard(cardItem(x), st.k === 'say') + '</div>' + moreBtn(x, st.k === 'say' ? pf : cf);
+    h += L.judged == null
+      ? '<div class="judge-row sp-judge"><button class="btn judge-ok" data-judge="1">' + esc(t('sp.ok')) + '</button><button class="btn judge-ng" data-judge="0">' + esc(t('sp.ng')) + '</button></div>'
+      : (L.judged === false ? pointBox(x) : '') + '<button type="button" class="btn sp-next" data-next>' + esc(t('sp.next')) + ' →</button>';
+    return h;
+  }
+  // 点：まねする 問題 は 言えた こと に して、ぜんぶ の 問題 の うち いくつ か（画面 の 1/15 と 数 を そろえる）
+  const total = () => L.steps.length, got = () => L.steps.filter(s => s.k === 'shadow').length + L.ok;
+  const starsOf = () => { const p = L.n ? L.ok / L.n : 1; return p >= 0.9 ? 3 : p >= 0.7 ? 2 : 1; };
+  const passed = () => L.mode === 'lesson' || (L.n ? L.ok / L.n : 1) >= PASS;
+  function endHtml() {
+    const s = starsOf(), pass = passed();
+    return '<div class="card co-end">' + CJ.fuu(pass ? 'cheer' : 'oops', 96) + '<div class="co-endstars">' + (pass ? '★★★'.slice(0, s) + '<i>' + '★★★'.slice(s) + '</i>' : '') + '</div>' +
+      '<div class="score-big">' + got() + ' / ' + total() + '</div><p style="text-align:center;">' + esc(t(!pass ? 'sp.testNg' : L.mode === 'lesson' ? 'sp.endOk' : L.mode === 'skip' ? 'sp.skipOk' : 'sp.testOk')) + '</p>' +
+      '<button class="btn" data-map>' + esc(t('sp.toMap')) + '</button><button class="btn btn-secondary" data-again style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button></div>';
+  }
+  function finish() {
+    L.end = true;
+    const s = starsOf();
+    if (L.mode === 'lesson') CJ.courseSave(S.key(L.u, L.l), s);
+    else if (passed()) {
+      CJ.courseSave('sp:' + L.u.id + '.t', s);
+      if (L.mode === 'skip') L.u.lessons.forEach(l => { if (!done(L.u, l)) CJ.courseSave(S.key(L.u, l), 1); });
+    }
+    if (passed()) CJ.cheer('done');
+    render(); window.scrollTo({ top: 0 });
+  }
+  function next() {
+    L.i++; L.show = false; L.judged = null; L.heard = null; L.hint = false;
+    if (L.i >= L.steps.length) finish(); else { render(); window.scrollTo({ top: 0 }); autoPlay(); }
+  }
+  function render() {
+    const box = $('spBox');
+    CJ.drillFocus(!!(L && !L.end));
+    if (!L) { box.innerHTML = mapHtml(); return; }
+    box.innerHTML = L.end ? endHtml() : '<div class="co-q sp-q">' + stepHtml() + '</div>';
+  }
+  // 🎙️ 声 で チェック（音声 認識 が ある 端末 だけ）。ていねい・ふつう どちら で も 合格。
+  // ⏹ を おしたら、そこ まで の 声 で きめる（stop）。おわった あと に とどいた「はじまった」は むし する（micTok）
+  function mic() {
+    if (L.mic) { micTok++; L.mic = false; CJ.stopListen(); render(); return; }
+    const st = cur(), x = st.x, targets = st.k === 'switch' ? [x.c] : [x.p].concat(x.c ? [x.c] : []), tok = ++micTok;
+    L.mic = true; render();
+    CJ.listen({
+      onFinal: alts => { if (!L || L.end) return; const r = CJ.scoreJa(targets, alts); L.heard = { ok: r.score >= CJ.PASS_SCORE, h: alts[0] || '' }; if (st.k !== 'shadow') L.show = true; if (L.heard.ok) CJ.cheer('ok'); render(); },
+      onError: msg => { CJ.toast(msg); },
+      onState: on => { if (!L) return; if (on && tok !== micTok) return; L.mic = on && tok === micTok; if (!on) render(); }
+    });
+  }
+
+  document.addEventListener('click', e => {
+    const T = s => e.target.closest(s); let el;
+    if ((el = T('[data-spn]'))) { CJ.setPref('spN', Number(el.dataset.spn)); render(); return; }
+    if ((el = T('[data-unit]'))) { openUnit = openUnit === el.dataset.unit ? '' : el.dataset.unit; render(); return; }
+    if ((el = T('[data-start]'))) { const [u, l] = el.dataset.start.split('|'); start(u, l); return; }
+    if (!L) return;
+    if (T('[data-quit]')) { if (confirm(t('co.quitQ'))) { const u = L.u; micTok++; CJ.abortListen(); L = null; toUnit(u.id); } return; }
+    if (T('[data-map]')) { const u = L.u; L = null; toUnit(u.id); return; }
+    if (T('[data-again]')) { start(L.u.id, L.l ? L.l.id : 'test'); return; }
+    if (L.end) return;
+    if (T('[data-more]')) { const st = cur(); CJ.explain(moreSecs(st.x, st.k === 'switch' ? fc(st.x) : fp(st.x))); return; }
+    if (T('[data-mic]')) { mic(); return; }
+    if (T('[data-show]')) { L.show = true; render(); return; }
+    if (T('[data-hint]')) { L.hint = true; render(); return; }
+    if ((el = T('[data-judge]'))) { const ok = el.dataset.judge === '1'; L.judged = ok; L.n++; if (ok) { L.ok++; CJ.cheer('ok'); } else CJ.cheer('oops'); render(); return; }
+    if (T('[data-next]')) { micTok++; CJ.abortListen(); next(); return; }
+  });
+  // ホーム から：speak.html#go=s1|l1 で すぐ はじめる
+  function fromHash() {
+    const m = /^#go=([^|]+)\|(.+)$/.exec(location.hash);
+    if (m) { history.replaceState(null, '', location.pathname); start(m[1], m[2]); return true; }
+    return false;
+  }
+  document.addEventListener('cj:lang', () => render());
+  document.addEventListener('cj:level', () => render());
+  if (!fromHash()) render();
+})();
+</script>
+</body>
+</html>

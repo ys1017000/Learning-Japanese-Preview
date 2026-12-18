@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>How to use – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="common.css">
+<style>
+  .tu-dots { display: flex; justify-content: center; gap: 6px; margin: 0.2rem 0 0.8rem; flex-wrap: wrap; }
+  .tu-dots button { width: 9px; height: 9px; border-radius:50%; border:none; padding: 0; background:var(--t-bg-f1d5dd, #f1d5dd); cursor: pointer; }
+  .tu-dots button.on { background:var(--primary); width: 22px; border-radius:999px; }
+  .tu-icon { font-size: 3rem; text-align: center; line-height: 1.2; }
+  .tu-title { font-size: 1.3rem; font-weight: 800; text-align: center; margin: 0.3rem 0 0.8rem; }
+  .tu-list { margin: 0; padding-left: 1.2rem; line-height: 1.65; }
+  .tu-list li { margin-bottom: 0.45rem; }
+  .tu-go { margin-top: 0.9rem; }
+  .tu-nav { display: flex; gap: 0.6rem; margin-top: 1rem; }
+  .tu-nav .btn { flex: 1; }
+  .tu-dot-g { display: inline-block; width: 8px; height: 8px; border-radius:50%; background:var(--t-bg-22c55e, #22c55e); vertical-align: middle; }
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div class="card">
+    <div class="counter"><span class="muted" id="tuCount"></span><a class="tiny-btn" href="index.html" id="tuSkip"></a></div>
+    <div class="tu-dots" id="tuDots"></div>
+    <div id="tuBody"></div>
+    <div class="tu-nav">
+      <button class="btn btn-secondary" id="tuBack"></button>
+      <button class="btn" id="tuNext"></button>
+    </div>
+  </div>
+</main>
+
+
+<script src="i18n.js"></script>
+<script src="wt-dict.js"></script>
+<script src="common.js"></script>
+<script>
+/* つかいかた（チュートリアル）：1まい ずつ めくって、アプリ の きのう を しょうかい する。
+   ことば は このページ の 中 に 英語／ひらがな で 書く（L(英語, ひらがな)） */
+(function () {
+  const $ = id => document.getElementById(id), t = CJ.t;
+  const L = (en, jp) => CJ.lang() === 'ja' ? CJ.jaText(jp) : en;
+  const P = '<span class="reg polite">' , C = '<span class="reg casual">';
+
+  const STEPS = [
+    () => ({ icon: '🌸', title: L('Welcome!', 'ようこそ！'), go: null, items: [
+      L('This app is for <b>speaking</b> natural Japanese — with friends, at work, and in shops.', 'この アプリ は、しぜん な にほんご を <b>はなす</b> ため の もの。ともだち と、しごと で、おみせ で。'),
+      L('You learn words, phrases, grammar, kanji and real conversations — a little every day.', 'ことば、フレーズ、ぶんぽう、かんじ、ほんとう の かいわ を、まいにち すこし ずつ。'),
+      L('Three ways to speak: ' + P + 'POLITE</span> ' + C + 'CASUAL</span> <span class="reg slang">🔥 SLANG</span> — and you learn when to use each.', 'いいかた は 3つ：' + P + 'ていねい</span> ' + C + 'ふつう</span> <span class="reg slang">🔥 スラング</span>。いつ どれ を つかう か も まなべます。'),
+      L('The name says it all: <b>at your own pace</b> 🌸', 'アプリ の なまえ の とおり、<b>じぶん の ペース で いいよ</b> 🌸'),
+      L('📊 This app counts visits anonymously (how many people, which pages). No names, no personal data, no cookies. Your study records stay only on your phone.', '📊 この アプリ は、ほうもん の かず を とくめい で かぞえて います（なんにん か、どの ページ か）。なまえ や こじん の じょうほう は あつめません。べんきょう の きろく は あなた の スマホ の なか だけ です。'),
+      L('🙏 <b>This app is not perfect.</b> Some explanations, translations or the computer voice can be wrong or a little unnatural. If something feels strange, ask with ✉️ — real conversations always come first.', '🙏 <b>この アプリ は かんぺき では ありません。</b> せつめい・やく・きかい の こえ が まちがって いたり、すこし ふしぜん な こと も あります。へん だな と おもったら ✉️ で きいて ね。ほんとう の かいわ が いちばん！')
+    ] }),
+    () => ({ icon: '🔥', title: L('Today\'s practice', 'きょう の れんしゅう'), go: 'practice.html', items: [
+      L('Two short sets every day: ☀️ <b>Lunch</b> and 🌙 <b>Night</b>. The cards change every day.', 'まいにち 2かい：☀️ <b>ひる</b> と 🌙 <b>よる</b>。カード は まいにち かわります。'),
+      L('See the English → <b>say it in Japanese out loud</b> within a few seconds → check the answer.', 'えいご を みる → すうびょう で <b>こえ に だして にほんご で いう</b> → こたえ を みる。'),
+      L('Tap the answer to switch: polite → casual → slang 🔥.', 'こたえ を タップ すると：ていねい → ふつう → スラング 🔥 と かわります。'),
+      L('Under the answer: 💡 a hint, 🎨 <b>Nuance</b> (how it feels, similar words) and 🔥 <b>In slang</b> (マジで？・ガチ？…).', 'こたえ の した に：💡 ヒント、🎨 <b>ニュアンス</b>（きもち・にた ことば）、🔥 <b>スラング だと</b>（マジで？・ガチ？…）。')
+    ] }),
+    () => ({ icon: '🃏', title: L('Polite, casual & slang', 'ていねい・ふつう・スラング'), go: 'cards.html', items: [
+      L(P + 'POLITE</span> = work, shops, people you just met. ' + C + 'CASUAL</span> = friends, family. <span class="reg slang">🔥 SLANG</span> = your best friend only.', P + 'ていねい</span> ＝ しごと、おみせ、はじめて の ひと。' + C + 'ふつう</span> ＝ ともだち、かぞく。<span class="reg slang">🔥 スラング</span> ＝ しんゆう だけ。'),
+      L('<b>Tap a card</b> to switch between them.', '<b>カード を タップ</b> すると きりかわります。'),
+      L('Some sentences have only one way — like a self-introduction (always polite).', 'かたほう だけ の 文 も あります。じこしょうかい（いつも ていねい）など。'),
+      L('💡 <b>Polite vs Casual</b> in ☰ explains the differences and tips.', '💡 ☰ の <b>ていねい と ふつう</b> に、ちがい と コツ が あります。')
+    ] }),
+    () => ({ icon: '🔄', title: L('Switch it', 'いいかえ れんしゅう'), go: 'switch.html', items: [
+      L('Change a sentence so it fits the person: casual → polite, polite → casual, casual → slang 🔥, slang → casual.', 'あいて に あわせて 文 を いいかえる：ふつう → ていねい、ていねい → ふつう、ふつう → スラング 🔥、スラング → ふつう。'),
+      L('You see <b>who</b> you are talking to and the <b>scene</b> 🎬 (for example: a coworker, inviting to lunch).', '<b>だれ</b> と はなす か と <b>ばめん</b> 🎬 が でます（れい：しょくば の ひと、ランチ に さそう）。'),
+      L('Say it out loud 🗣️, or choose 👆 from options. After answering you see the meaning 📖 and why each option fits or not.', 'こえ で いう 🗣️ か、えらぶ 👆。こたえ の あと、いみ 📖 と、それぞれ の えらびし が なぜ あう／あわない か が でます。')
+    ] }),
+    () => ({ icon: '👆', title: L('Tap a word', 'ことば を タップ'), go: null, items: [
+      L('Tap any Japanese word in a sentence to see its <b>meaning</b>.', '文 の 中 の ことば を タップ すると <b>いみ</b> が でます。'),
+      L('You also see the <b>part of speech</b> (verb, い-adjective…) and the form (past, ます, て-form…).', '<b>ひんし</b>（どうし、いけいようし…）と かたち（かこ、ます、て…）も でます。'),
+      L('🧩 Idioms and set phrases appear too — like 長い目で見る = "in the long run".', '🧩 かんようく・きまり もんく も でます。れい：ながい め で みる ＝ "in the long run"。')
+    ] }),
+    () => ({ icon: '💬', title: L('Maru-chan\'s words', 'マルちゃん の ことば'), go: 'mywords.html', items: [
+      L('Words and phrases you often use in English (comfortable, take for granted, in the long run…) — in Japanese.', 'えいご で よく つかう ことば（comfortable、take for granted、in the long run…）を にほんご で。'),
+      L('📖 List with example sentences · 🃏 Cards: see the English, say it in Japanese · ❓ Quiz.', '📖 れい の 文 つき いちらん ・ 🃏 カード：えいご を みて にほんご で いう ・ ❓ クイズ。')
+    ] }),
+    () => ({ icon: '🔊', title: L('Listening & voices', 'きく・こえ'), go: 'listen.html', items: [
+      L('🔊 = listen. 🐢 = listen slowly.', '🔊 ＝ きく。🐢 ＝ ゆっくり きく。'),
+      L('A <span class="tu-dot-g"></span> green dot means <b>it was recorded with a real voice</b> — the best model for intonation! Home shows how many sentences have one.', '<span class="tu-dot-g"></span> みどり の てん ＝ <b>ほんもの の こえ で ろくおん した</b> 文。イントネーション の おてほん に いちばん！ ホーム に その かず が でます。'),
+      L('Other sentences use the computer voice. Its intonation can be a little off sometimes.', 'ほか の 文 は きかい の こえ。イントネーション が すこし へん な とき も あります。'),
+      L('🎧 <b>Listening</b>: catch words, and follow long stories.', '🎧 <b>リスニング</b>：ことば を ききとる、ながい はなし を きく。')
+    ] }),
+    () => ({ icon: '📚', title: L('Learn', 'まなぶ'), go: 'grammar.html', items: [
+      L('🧩 <b>Grammar</b>: past, plans, "want to", comparing… step by step with short examples.', '🧩 <b>ぶんぽう</b>：かこ、よてい、「〜たい」、くらべる…。みじかい れい で 1ステップ ずつ。'),
+      L('🔁 <b>Patterns</b>: one fixed frame (〜てもいい？, 〜たい…) — learn it once, say many sentences.', '🔁 <b>かた</b>：ぶん の わく は おなじ、ことば を かえる だけ。1つ おぼえて たくさん いえる！'),
+      L('💬 <b>Endings</b> よ・ね・かな… and 🧱 <b>Basics</b> (particles, numbers, sounds).', '💬 <b>ごび</b> よ・ね・かな… と 🧱 <b>きほん</b>（じょし、かず、おと）。')
+    ] }),
+    () => ({ icon: '✍️', title: L('Kanji & words', 'かんじ と たんご'), go: 'kanji.html', items: [
+      L('Don\'t memorize lists of readings. <b>Learn words</b> — the reading comes with the word.', 'よみかた の リスト は おぼえなくて いい。<b>ことば で おぼえよう</b>。'),
+      L('Kanji pages help you <b>recognize the meaning</b> (signs, menus) and show words and sentences that use it.', 'かんじ の ページ は、<b>いみ が わかる</b> ように なる ため（かんばん、メニュー）。その かんじ を つかう ことば と 文 も みられます。'),
+      L('📝 <b>Words</b>: everyday words by topic. 🗾 <b>Japan map</b>: prefectures and areas.', '📝 <b>たんご</b>：テーマ べつ の まいにち の ことば。🗾 <b>にほん の ちず</b>：とどうふけん と ちいき。')
+    ] }),
+    () => ({ icon: '🗣️', title: L('Read aloud', 'こえ に だして よむ'), go: 'read.html', items: [
+      L('Short scenes: café, dinner, illuminations, going out, messages…', 'みじかい ばめん：カフェ、ごはん、イルミネーション、おでかけ、メッセージ…'),
+      L('Tap 🎤, read the sentence, and the app shows how close you were.', '🎤 を タップ して 文 を よむ と、どれ くらい ちかい か が でます。'),
+      L('Different words with the <b>same meaning</b> count too (少し = ちょっと 👍).', 'ことば が ちがって も <b>いみ が おなじ</b> なら OK（すこし ＝ ちょっと 👍）。')
+    ] }),
+    () => ({ icon: '❓', title: L('Quiz', 'クイズ'), go: 'quiz.html', items: [
+      L('Who are you talking to? Endings, particles, sounds, kanji, words, 音 or 訓…', 'だれ と はなしてる？ ごび、じょし、おと、かんじ、たんご、音？訓？…'),
+      L('🎨 <b>Nuance</b>: same meaning, different feeling. ⭐ = best fit, ⭕ = also OK.', '🎨 <b>ニュアンス</b>：いみ は おなじ、きもち が ちがう。⭐ ＝ いちばん ぴったり、⭕ ＝ これ も OK。'),
+      L('Mistakes are saved. 🎯 <b>My mistakes</b> lets you practice only those.', 'まちがえた もんだい は のこります。🎯 <b>まちがい</b> で それ だけ れんしゅう できます。')
+    ] }),
+    () => ({ icon: '🈁', title: L('Hiragana or kanji?', 'ひらがな？ かんじ？'), go: null, items: [
+      L('Choose how Japanese is shown: <b>Hiragana</b> / <b>Kanji + furigana</b> / <b>Kanji only</b>. The switch is on many pages.', 'にほんご の みせかた を えらべます：<b>ひらがな</b> ／ <b>かんじ＋ふりがな</b> ／ <b>かんじ だけ</b>。いろいろ な ページ に きりかえ が あります。'),
+      L('🌐 (top right) also sets it: あ = hiragana, 漢 = kanji + furigana.', '🌐（みぎ うえ）でも かわります：あ ＝ ひらがな、漢 ＝ かんじ＋ふりがな。'),
+      L('Sound quizzes always keep furigana, so you can hear and see the difference.', 'おと の クイズ は いつも ふりがな つき。きいて、みて、ちがい が わかります。')
+    ] }),
+    () => ({ icon: '✉️', title: L('Ask a question', 'しつもん する'), go: 'ask.html', items: [
+      L('Not sure about something? Tap ✉️ <b>Ask a question</b>. Your question is copied, then Instagram DM opens — just paste and send.', 'わからない こと が あったら ✉️ <b>しつもん する</b>。しつもん が コピー されて インスタ の DM が ひらく ので、はりつけて おくる だけ。'),
+      L('🎧 Links to YouGlish let you hear how real people say a word.', '🎧 YouGlish の リンク で、ほんとう の ひと の いいかた を きけます。')
+    ] }),
+    () => ({ icon: '⚙️', title: L('Settings & tips', 'せってい と コツ'), go: null, items: [
+      L('☰ (top left) opens the menu — every page is there.', '☰（ひだり うえ）で メニュー が ひらきます。ぜんぶ の ページ に いけます。'),
+      L('☰ → ⚙️ Settings: romaji on/off, auto play, speed, voice (recorded or computer), colors…', '☰ → ⚙️ せってい：ローマじ、じどう さいせい、はやさ、こえ（ろくおん か きかい）、いろ…'),
+      L('Your progress is saved on this phone. Add the app to your home screen for easy access (Safari → Share → Add to Home Screen).', 'きろく は この スマホ に のこります。ホーム がめん に ついか すると べんり（Safari → きょうゆう → ホーム画面に追加）。'),
+      L('You can open this guide again anytime from 📘 in ☰.', 'この せつめい は、☰ の 📘 から いつ でも みられます。')
+    ] })
+  ];
+
+  let i = Math.max(0, Math.min(STEPS.length - 1, Number((location.hash || '').replace('#', '')) || 0));
+  try { localStorage.setItem('cj_helpSeen', '1'); } catch (e) {}
+
+  function render() {
+    const s = STEPS[i]();
+    $('tuCount').textContent = (i + 1) + ' / ' + STEPS.length;
+    $('tuSkip').textContent = L('Close ✕', 'とじる ✕');
+    $('tuDots').innerHTML = STEPS.map((x, k) => '<button class="' + (k === i ? 'on' : '') + '" data-k="' + k + '" aria-label="' + (k + 1) + '"></button>').join('');
+    $('tuBody').innerHTML = '<div class="tu-icon">' + s.icon + '</div><div class="tu-title">' + s.title + '</div>' +
+      '<ul class="tu-list">' + s.items.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      (s.go ? '<a class="btn btn-secondary tu-go" href="' + s.go + '">' + L('Open it →', 'ひらいて みる →') + '</a>' : '');
+    $('tuBack').style.visibility = i === 0 ? 'hidden' : '';
+    $('tuBack').textContent = L('← Back', '← もどる');
+    $('tuNext').textContent = i === STEPS.length - 1 ? L('🔥 Start today\'s practice', '🔥 きょう の れんしゅう を はじめる') : L('Next →', 'つぎ →');
+    history.replaceState(null, '', '#' + i);
+  }
+  $('tuBack').addEventListener('click', () => { if (i > 0) { i--; render(); window.scrollTo(0, 0); } });
+  $('tuNext').addEventListener('click', () => {
+    if (i === STEPS.length - 1) { location.href = 'practice.html'; return; }
+    i++; render(); window.scrollTo(0, 0);
+  });
+  $('tuDots').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { i = Number(b.dataset.k); render(); } });
+  // 左右 スワイプ でも めくれる
+  let x0 = null;
+  $('tuBody').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  $('tuBody').addEventListener('touchend', e => {
+    if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (dx < -60 && i < STEPS.length - 1) { i++; render(); } else if (dx > 60 && i > 0) { i--; render(); }
+  });
+  document.addEventListener('cj:lang', render);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Today's practice – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div id="menu">
+    <div class="card">
+      <h2 data-i18n="pr.title"></h2>
+      <p id="introText"></p><div id="lvLine"></div>
+      <p class="muted" style="margin-top:0.4rem;" data-i18n="pr.tapPolite"></p>
+    </div>
+    <div id="dayHead"></div>
+    <div class="card" id="pathBox" style="padding-bottom:0.4rem;"></div>
+    <div id="focusBox"></div>
+    <div class="slot-row" id="slots"></div>
+    <a class="btn btn-secondary" href="pattern.html" style="margin-top:0.6rem;"><span data-i18n="sub.patterns"></span></a>
+    <div id="dayRev"></div>
+    <div class="card" id="dueBox" style="margin-top:1rem;"></div>
+    <div class="card" id="freeBox" style="margin-top:1rem;"></div>
+    <div id="restBox"></div>
+    <div class="card" style="margin-top:1rem;">
+      <h2 data-i18n="pr.week"></h2>
+      <p class="muted" style="font-size:0.8rem;" data-i18n="pr.weekHint"></p>
+      <div class="rm-days" id="week"></div>
+    </div>
+  </div>
+  <div class="card" id="drill" style="display:none;"></div>
+</main>
+
+
+<script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="level-cards-n5.js"></script>
+<script src="level-cards-n4.js"></script>
+<script src="level-cards-n3.js"></script>
+<script src="data.js"></script>
+<script src="grammar-data.js"></script>
+<script src="read-data.js"></script>
+<script src="examples-data.js"></script>
+<script src="kanji-data.js"></script>
+<script src="words-data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="common.js"></script>
+<script src="pattern-data.js"></script>
+<script src="slang-data.js"></script>
+<script src="packs-data.js"></script>
+<script src="speak-data.js"></script>
+<script src="speak-data2.js"></script>
+<script src="speak-data3.js"></script>
+<script src="bank.js"></script>
+<script src="nuance-data.js"></script>
+<script src="hints-data.js"></script>
+<script src="cardtips-data.js"></script>
+<script src="kata-data.js"></script>
+<script>
+(function () {
+  const D = window.CJ_DATA, G = window.CJ_GRAMMAR.GRAMMAR, R = window.CJ_READ.PASSAGES;
+  const $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
+  const N = CJ.dailyN(), MAX_ROUND = 3, CIRC = ['', '①', '②', '③'];
+
+  /* ---------- 練習カードの山 = 文の倉庫（カード・文法・よむ・例文）のすべての文 ----------
+     答えは「ふつう」。タップすると「ていねい」に切り替わる */
+  const B = window.CJ_BANK, POOL = B.items.filter(x => CJ.inLevel(x.lv));   // 📚 えらんだ レベル 以下 だけ（v89）
+  // 型（かた）の文も、練習カードとして使えるようにする（文の倉庫とは別にしておく）
+  const PT = window.CJ_PATTERNS;
+  const byKey = Object.assign({}, B.byKey);
+  const ptBy = {};   // 🔁 型 の 練習 は pattern.html に うつした（v34）
+
+  /* ---------- 日付で決まる乱数（同じ日は同じカード） ---------- */
+  function seedRand(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    let a = h >>> 0;
+    return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  }
+  function seededShuffle(arr, rnd) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+
+  /* ---------- ひる／よる の山を作る ----------
+     ひる：前に出なかった文 2 枚 ＋ まだ練習していない文（日替わりの順番）
+     よる：きょう出なかった文（ひるの まちがい） ＋ 前に出なかった文 ＋ ひるに出ていない新しい文 */
+  /* 型 の よる：2つ の 型 × 4枚。まだ言えていない文が多い型を先に。同じ日は同じ型 */
+  function buildSlot(date, slot) {
+    if (slot === 'pat') return { k: [], r: [], s: null };   // 型 は pattern.html で 練習（結果 だけ ここ に 記録）
+    const d = CJ.getData(), prac = d.prac, rnd = seedRand(date + ':' + slot);
+    const today = d.daily[date] || {};
+    const lunchKeys = new Set(today.lunch ? today.lunch.k : []);
+    const rest = new Set(d.rest);   // 💤 おやすみ の カード は 出さない
+    const order0 = CJ.levelMix(seededShuffle(POOL.filter(x => !rest.has(x.key)), rnd), x => x.lv);   // レベル：7わり ＋ 下 の レベル 3わり
+    // v127：🗣️ スピーキング で おえた レッスン の 文 を さき に（まいにち の ふくしゅう）。まだ やって いない レッスン の 文 は 出さない
+    const cr = CJ.courseRec(), spOk = x => x.src !== 'sp' || !!cr[x.sp];
+    const order = order0.filter(x => x.src === 'sp' && spOk(x)).concat(order0.filter(x => x.src !== 'sp'));
+    const fresh = order.filter(x => !prac[x.key]);
+    const old = order.filter(x => prac[x.key] && prac[x.key].l === 'ok').sort((a, b) => (prac[a.key].d < prac[b.key].d ? -1 : 1));
+    const weakToday = order.filter(x => prac[x.key] && prac[x.key].l === 'ng' && prac[x.key].d === date);
+    const weakOld = order.filter(x => prac[x.key] && prac[x.key].l === 'ng' && prac[x.key].d !== date);
+    let pick = [];
+    const add = list => list.forEach(x => { if (pick.length < N && !pick.includes(x)) pick.push(x); });
+    if (slot === 'lunch') { add(weakOld.slice(0, 2)); add(fresh); add(old); }
+    else { add(weakToday); add(weakOld.slice(0, 3)); add(fresh.filter(x => !lunchKeys.has(x.key))); add(old.filter(x => !lunchKeys.has(x.key))); add(fresh); }
+    pick = seededShuffle(pick, rnd);
+    return { k: pick.map(x => x.key), r: pick.map(() => 'c'), s: null, lv: CJ.levelKey() };
+  }
+  function getSlot(date, slot) {
+    const d = CJ.getData(), cur = d.daily[date] && d.daily[date][slot];
+    // まだ やって いない セット は、レベル を かえたら 作りなおす（v94）。やった セット は そのまま
+    if (cur && cur.k.every(k => byKey[k]) && (cur.s || cur.lv === CJ.levelKey())) return cur;
+    const v = buildSlot(date, slot);
+    CJ.saveDailySlot(date, slot, v);
+    return v;
+  }
+
+  /* ---------- メニュー（ひる／よる・こんしゅう） ---------- */
+  // selDate：えらんだ日（ふだん は きょう）。こんしゅう の 日 を タップ すると、その日 の ひる／よる を あとから やりなおせる
+  let selDate = CJ.dateKey();
+  function renderMenu() {
+    CJ.drillFocus(false);
+    $('menu').style.display = ''; $('drill').style.display = 'none';
+    $('introText').textContent = t('pr.intro', { s: CJ.drillSecs() });
+    $('lvLine').innerHTML = CJ.levelLine();
+    const today = CJ.dateKey(), d = CJ.getData(), day = d.daily[selDate] || {}, past = selDate !== today;
+    const sd = new Date(selDate + 'T00:00:00');
+    $('dayHead').innerHTML = past ? '<div class="past-head">📅 ' + esc(t('pr.pastDay', { d: (sd.getMonth() + 1) + '/' + sd.getDate() })) + ' <button class="tiny-btn" data-today="1">' + esc(t('pr.backToday')) + '</button></div>' : '';
+    const nowSlot = past ? '' : new Date().getHours() < 16 ? 'lunch' : 'night';
+    const fm = CJ.focusOf(selDate);
+    $('focusBox').innerHTML = CJ.focusChips(selDate) + '<div class="muted" style="font-size:0.78rem;">' + esc(t('focus.note')) + '</div>';
+    // ひる：1つ。よる：「よる の カード」 か 「型 の れんしゅう」 を えらぶ（どちらか おわれば よる は できた）
+    const lv = day.lunch, ldone = lv && lv.s, nv = day.night, pv = day.pat;
+    const ndone = (nv && nv.s) || (pv && pv.s);
+    $('slots').innerHTML =
+      '<div class="slot' + (ldone ? ' done' : '') + (nowSlot === 'lunch' && !ldone ? ' now' : '') + '" id="sl-lunch">' +
+        '<div class="nm">' + esc(t('slot.lunch')) + ' ' + CJ.FOCUS_ICON[fm] + '</div>' +
+        '<div class="st">' + esc(ldone ? t('slot.done', { s: lv.s[0], t: lv.s[1] }) : t('focus.desc.' + fm) + ' · ' + t('slot.todo', { n: N })) + '</div>' +
+        '<button class="btn' + (ldone ? ' btn-secondary' : '') + '" data-slot="lunch">' + esc(t(ldone ? 'slot.redo' : 'slot.start')) + '</button></div>' +
+      '<div class="slot' + (ndone ? ' done' : '') + (nowSlot === 'night' && !ndone ? ' now' : '') + '" id="sl-night">' +
+        '<div class="nm">' + esc(t('slot.night')) + '</div>' +
+        '<div class="st">' + esc(t('slot.nightPick')) + '</div>' +
+        '<button class="btn' + (nv && nv.s ? ' btn-secondary' : '') + '" data-slot="night" style="margin-bottom:6px;">' + esc(t('slot.nightCards')) + (nv && nv.s ? ' ✓ ' + nv.s[0] + '/' + nv.s[1] : '') + '</button>' +
+        '<button class="btn' + (pv && pv.s ? ' btn-secondary' : '') + '" data-slot="pat">' + esc(t('slot.pat')) + (pv && pv.s ? ' ✓ ' + pv.s[0] + '/' + pv.s[1] : '') + '</button></div>';
+    // 🗺 みちのり（v110）：丸 を タップ → 下 の その わく まで スクロール して ひからせる
+    $('pathBox').innerHTML = CJ.roadPath(CJ.dayPathNodes(day, !past, k => '#sl-' + (k === 'goal' ? 'night' : k)));
+    // こんしゅう：7日分の ☀️ / 🌙
+    const days = [];
+    for (let i = 13; i >= 0; i--) { const x = new Date(); x.setDate(x.getDate() - i); days.push(x); }
+    $('week').innerHTML = days.map(x => {
+      const k = CJ.dateKey(x), v = d.daily[k] || {};
+      const l = v.lunch && v.lunch.s, n = (v.night && v.night.s) || (v.pat && v.pat.s);
+      return '<button class="rm-day' + (k === today ? ' today' : '') + (k === selDate ? ' sel' : '') + '" data-day="' + k + '">' + (x.getMonth() + 1) + '/' + x.getDate() +
+        '<b>' + (l ? '☀️' : '・') + (n ? '🌙' : '・') + '</b></button>';
+    }).join('');
+    renderDayRev(day, sd); renderDue(); renderFree(); renderRest();
+  }
+  /* ---------- 📋 その日 の ふりかえり ◎△✕（ひる／よる の カード ごと） ---------- */
+  const MARK = { o: '◎', a: '△', n: '✕' };
+  function renderDayRev(day) {
+    const rows = [];
+    ['lunch', 'night'].forEach(sl => { const v = day[sl]; if (v && v.x) v.k.forEach(k => { if (byKey[k] && v.x[k]) rows.push({ k, m: v.x[k], sl }); }); });
+    if (!rows.length) { $('dayRev').innerHTML = ''; return; }
+    const redo = rows.filter(r => r.m !== 'o').map(r => r.k);
+    $('dayRev').innerHTML = '<details class="card dayrev" style="margin-top:1rem;"><summary><b>' + esc(t('pr.dayRev')) + '</b> <span class="muted">◎' + rows.filter(r => r.m === 'o').length + ' △' + rows.filter(r => r.m === 'a').length + ' ✕' + rows.filter(r => r.m === 'n').length + '</span></summary>' +
+      '<p class="muted" style="font-size:0.78rem;">' + esc(t('pr.dayRevHint')) + '</p>' +
+      rows.map(r => { const x = byKey[r.k]; return '<div class="dr-row"><span class="dr-m m-' + r.m + '">' + MARK[r.m] + '</span><div style="flex:1;"><div class="ja">' + CJ.jaHtml(x.c) + '</div><div class="muted" style="font-size:0.8rem;">' + esc(x.en) + '</div></div>' + CJ.sayBtns(x.c[0]) + '</div>'; }).join('') +
+      (redo.length ? '<button class="btn" data-redo="' + esc(redo.join(',')) + '" style="margin-top:0.5rem;">' + esc(t('pr.dayRevGo', { n: redo.length })) + '</button>' : '') + '</details>';
+  }
+  /* ---------- ⏰ すきま 復習：きょう まで が 期限 の カード（最大 10） ---------- */
+  const dueList = () => CJ.dueKeys(k => !!byKey[k]);
+  function renderDue() {
+    const n = dueList().length;
+    $('dueBox').innerHTML = '<h2>' + esc(t('pr.due')) + '</h2><p class="muted" style="font-size:0.85rem;">' + esc(n ? t('pr.dueDesc', { n }) : t('pr.dueNone')) + '</p>' +
+      (n ? '<button class="btn" data-due="1">' + esc(t('pr.dueStart', { n: Math.min(10, n) })) + '</button>' : '');
+  }
+  function startDue() { const ks = dueList().slice(0, 10); if (ks.length) startDrill(t('pr.due'), CJ.shuffle(ks), null, null); }
+  /* ---------- 🎯 自由 練習：ジャンル・まいすう・どの カード を プルダウン で ---------- */
+  const isYours = x => x.src === 'ex' && /^ex:e(\d+)$/.test(x.key) && Number(x.key.slice(4)) >= 91;
+  const GENRES = [['all', () => true], ['card', x => x.src === 'card'], ['rp', x => x.src === 'rp'], ['gr', x => x.src === 'gr'], ['rd', x => x.src === 'rd'],
+    ['lv', x => x.src === 'lv'], ['ex', x => x.src === 'ex' && !isYours(x)], ['yours', isYours], ['slang', x => !!x.s], ['my', x => x.src === 'my'], ['pk', x => x.src === 'pk']];
+  const FILTERS = ['all', 'fav', 'weak', 'due', 'new'];
+  const freePref = () => { const p = CJ.getPrefs(); return { g: p.frG || 'all', n: p.frN || '10', f: p.frF || 'all' }; };
+  function freePool(fp) {
+    const d = CJ.getData(), rest = new Set(d.rest), fav = new Set(d.fav), today = CJ.dateKey(), gf = (GENRES.find(g => g[0] === fp.g) || GENRES[0])[1];
+    return POOL.filter(x => !rest.has(x.key) && gf(x) && (fp.f === 'all' || (fp.f === 'fav' && fav.has(x.key)) || (fp.f === 'weak' && d.prac[x.key] && d.prac[x.key].l === 'ng') ||
+      (fp.f === 'due' && d.srs[x.key] && d.srs[x.key].due <= today) || (fp.f === 'new' && !d.prac[x.key])));
+  }
+  function renderFree() {
+    const fp = freePref(), n = freePool(fp).length, cnt = fp.n === 'all' ? n : Math.min(n, Number(fp.n));
+    const gs = GENRES.filter(g => g[0] === 'all' || POOL.some(g[1]));   // カード が ない ジャンル は 出さない
+    const sel = (id, opts, cur) => '<select class="pick" style="margin:0.2rem 0 0;" id="' + id + '">' + opts.map(o => '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
+    $('freeBox').innerHTML = '<h2>' + esc(t('pr.free')) + '</h2><p class="muted" style="font-size:0.85rem;">' + esc(t('pr.freeDesc')) + '</p>' +
+      '<div class="sel-grid"><label>' + esc(t('pr.genre')) + sel('frG', gs.map(g => [g[0], t('g.' + g[0])]), fp.g) + '</label>' +
+      '<label>' + esc(t('pr.filter')) + sel('frF', FILTERS.map(f => [f, t('f.' + f)]), fp.f) + '</label>' +
+      '<label>' + esc(t('pr.count')) + sel('frN', [['10', '10'], ['20', '20'], ['all', t('pr.all')]], fp.n) + '</label></div>' +
+      (cnt ? '<button class="btn" data-free="1" style="margin-top:0.6rem;">' + esc(t('pr.fStart', { n: cnt })) + '</button>' : '<p class="muted">' + esc(t('pr.fNone')) + '</p>');
+  }
+  function startFree() {
+    const fp = freePref(), pool = CJ.shuffle(freePool(fp)), ks = (fp.n === 'all' ? pool : pool.slice(0, Number(fp.n))).map(x => x.key);
+    if (ks.length) startDrill(t('pr.freeT') + ' · ' + t('g.' + fp.g), ks, null, null);
+  }
+  /* ---------- 💤 おやすみ ちゅう の カード（もどせる） ---------- */
+  function renderRest() {
+    const ks = CJ.getData().rest.filter(k => byKey[k]);
+    $('restBox').innerHTML = ks.length ? '<details class="card" style="margin-top:1rem;"><summary><b>' + esc(t('pr.restList', { n: ks.length })) + '</b></summary>' +
+      ks.map(k => { const x = byKey[k]; return '<div class="dr-row"><div style="flex:1;"><div class="ja">' + CJ.jaHtml(x.c) + '</div><div class="muted" style="font-size:0.8rem;">' + esc(x.en) + '</div></div><button class="tiny-btn" data-unrest="' + esc(k) + '">' + esc(t('pr.restBack')) + '</button></div>'; }).join('') + '</details>' : '';
+  }
+
+  /* ---------- 声に出すカード ----------
+     英語を見る → N 秒以内に日本語で言う → 答えを見る → 言えた／出なかった。2回目以降は出なかった文だけ（最大3回） */
+  let st = null;
+  // 答えは基本「ふつう」。答えのカードをタップすると「ていねい」（st.pol = true）
+  function startDrill(title, keys, regs, slot, date) {
+    const seen = new Set();
+    const items = keys.map(k => ({ x: byKey[k], reg: 'c' })).filter(o => o.x && !seen.has(o.x.key) && seen.add(o.x.key));
+    const dt = date || CJ.dateKey();
+    st = { marks: {}, title, slot, date: dt, focus: slot === 'lunch' ? CJ.focusOf(dt) : 'speak', items, round: 1, queue: CJ.shuffle(items), i: 0, res: [], hist: [], phase: 'card', shown: false, pol: false };
+    $('menu').style.display = 'none'; $('drill').style.display = '';
+    renderDrill(); window.scrollTo({ top: 0 });
+  }
+  function itemKey(o) { return o.x.key + ':' + o.reg; }
+  /* ---------- 型 の 練習：［A］に入る言葉を、選択肢からタップして選ぶ ----------
+     英語を見る → 型の［A］に入る言葉を 4つ の中から選ぶ → 文が完成して読み上げ → つぎへ */
+  /* 👂 聞く ／ 📖 読む：意味 を 4つ から えらぶ（自動 で ⭕❌）
+     聞く：文字 は 出さず 音 だけ（録音 の 声 が あれば それ）。読む：日本語 を 見せて、ローマ字 は 答え の あと */
+  function meanOpts(o) {
+    if (o.mopts) return o.mopts;
+    const en = o.x.en, others = CJ.shuffle(POOL.filter(y => y.en && y.en !== en && y.key !== o.x.key)).slice(0, 3);
+    o.mopts = CJ.shuffle([{ en, ok: true }].concat(others.map(y => ({ en: y.en }))));
+    return o.mopts;
+  }
+  function renderUnderstand() {
+    const box = $('drill'), o = st.queue[st.i], x = o.x, opts = meanOpts(o), listen = st.focus === 'listen';
+    st.pol = CJ.regState(x, st.pol); const f = CJ.regForm(x, st.pol);
+    const picked = st.mpick != null ? opts[st.mpick] : null;
+    CJ.drillFocus(true);
+    let h = CJ.drillTop(st.i, st.queue.length, 'data-a="quit"') + '<div class="muted dr-sub">' + CJ.FOCUS_ICON[st.focus] + ' ' + esc(st.title) + ' · ' + esc(t('pr.round', { r: st.round })) + CJ.levelBadge(st.queue[st.i].x.lv) + '</div>' + (picked ? sceneHtml(x) : '');   // 場面 は 答え の あと（先 に 出すと ヒント に なりすぎる）
+    if (listen && !picked) {
+      h += '<div class="u-listen"><button class="u-play" data-say="' + esc(f[0]) + '" aria-label="' + esc(t('u.play')) + '">🔊</button>' +
+        '<button class="tiny-btn" data-say="' + esc(f[0]) + '" data-slow="1" title="' + esc(t('vc.slow')) + '" aria-label="' + esc(t('vc.slow')) + '">🐢</button>' + ttsBtn(f[0]) + '</div>' +
+        '<div class="muted" style="text-align:center;">' + esc(t('u.listen')) + '</div>';
+    } else {
+      // 読む・聞く：ひらがな ／ 漢字＋ふりがな ／ 漢字だけ（設定 は どのページ とも 共通。答え の あと も その まま）
+      // v114：答え の あと は「話す」と 同じ カード ― ことば を タップ で 意味、カード を タップ で ふつう ⇔ スラング ⇔ ていねい
+      const lv = CJ.jaLevel();
+      h += CJ.levelSegHtml();
+      if (!picked) {
+        const jaShow = lv === 'kana' ? esc(f[0]) : lv === 'kanji' ? esc(CJ.plain(f[2] || f[0])) : CJ.ruby(f[2] || f[0]);
+        h += '<div class="u-ja ja">' + jaShow + '</div><div class="muted" style="text-align:center;">' + esc(t('u.read')) + '</div>';
+      } else {
+        const same = x.c[0] === x.p[0];
+        h += '<div class="flip u-flip ' + CJ.regCls(st.pol) + '" data-a="pol">' +
+          '<div class="flip-top" style="justify-content:center; gap:6px;">' + CJ.regTop(x.only, st.pol, same, !!x.s) + '</div>' +
+          '<div class="u-ja ja">' + CJ.jaTapHtml(f) + '</div><div class="romaji" style="text-align:center;">' + esc(f[1]) + '</div>' +
+          (st.pol === 's' && x.sNote ? '<div class="slang-note">🔥 ' + esc(x.sNote) + '</div>' : '') + '</div>' +
+          '<div style="text-align:center;">' + CJ.sayBtns(f[0]) + '</div>';
+      }
+    }
+    if (!picked) {
+      h += '<div class="q-text" style="text-align:center; margin-top:0.6rem;">' + esc(t('u.mean')) + '</div><div class="options">' +
+        opts.map((z, k) => '<button class="option-btn" data-mpick="' + k + '">' + esc(z.en) + '</button>').join('') + '</div>';
+    } else {
+      h += '<div class="feedback ' + (picked.ok ? 'correct' : 'wrong') + '" style="display:block;"><b>' + esc(picked.ok ? t('u.ok') : t('u.ng')) + '</b> ' + esc(x.en) +
+        '</div>' + noteHtml(x) + toolsHtml(x) +
+        // v122：答え の あと は「🔍 くわしく」と「つぎ へ」だけ。くわしく は べつ の 画面 で タブ ごと に 見る
+        '<div class="ex-row">' + (TIPS.moreSecs(x, f).length ? '<button class="btn btn-secondary" data-a="explain">🔍 ' + esc(t('ex.btn')) + '</button>' : '') + '<button class="btn" data-a="mnext">' + esc(t('q.next')) + '</button></div>';
+    }
+    box.innerHTML = h;
+    if (listen && !picked && !st.played) { st.played = true; setTimeout(() => CJ.speak(f[0]), 300); }
+  }
+  function renderDrill() {
+    if (st.phase === 'card' && st.focus && st.focus !== 'speak') { renderUnderstand(); return; }
+    const box = $('drill'), secs = CJ.drillSecs();
+    if (st.phase !== 'card') return renderRoundEnd();
+    const o = st.queue[st.i], x = o.x;
+    st.pol = CJ.regState(x, st.pol);   // 片方だけ の文（じこしょうかい は ていねい、など）。's' ＝ スラング
+    const ans = CJ.regForm(x, st.pol), same = x.c[0] === x.p[0];
+    CJ.drillFocus(true);
+    box.innerHTML = CJ.drillTop(st.i, st.queue.length, 'data-a="quit"') + '<div class="muted dr-sub">' + esc(st.title) + ' · ' + esc(t('pr.round', { r: st.round })) + CJ.levelBadge(st.queue[st.i].x.lv) + '</div>' +
+      '<div style="text-align:center;"><label class="kj-toggle"><input type="checkbox" data-kanji-toggle' + (CJ.showKanji() ? ' checked' : '') + '> ' + esc(t('rd.kanji')) + '</label></div>' +
+      sceneHtml(x) +
+      '<div class="dr-en">“' + esc(x.en) + '”</div>' +
+      (x.pid && ptBy[x.pid] ? '<div class="pt-hint ja">' + esc(t('pr.patHint')) + ' ' + ptHint(ptBy[x.pid]) + '</div>' : '') +
+      '<div class="dr-timer"><div id="tfill"></div></div>' +
+      '<p class="muted" style="text-align:center;">' + esc(t(x.only === 'p' ? 'pr.sayPolite' : 'pr.sayCasual')) + '</p>' +
+      (st.shown
+        ? '<div class="dr-ans"><div class="ans-card"><div class="flip ' + CJ.regCls(st.pol) + '" data-a="pol" style="border-radius:12px; padding:0.5rem; border:1px solid var(--border);">' +
+            '<div class="flip-top" style="justify-content:center; gap:6px;">' + CJ.regTop(x.only, st.pol, same, !!x.s) + '</div>' +
+            '<div class="k ja">' + CJ.jaTapHtml(ans) + '</div><div class="romaji">' + esc(ans[1]) + '</div>' + (st.pol === 's' && x.sNote ? '<div class="slang-note">🔥 ' + esc(x.sNote) + '</div>' : '') + '</div>' +
+          '<div class="vc-tools">' +
+            '<button class="tiny-btn" data-say="' + esc(ans[0]) + '" title="' + esc(t('vc.model')) + '" aria-label="' + esc(t('vc.model')) + '">🔊</button>' +
+            '<button class="tiny-btn" data-say="' + esc(ans[0]) + '" data-slow="1" title="' + esc(t('vc.slow')) + '" aria-label="' + esc(t('vc.slow')) + '">🐢</button>' + ttsBtn(ans[0]) +
+            (CJ.recognitionSupported ? '<button class="tiny-btn" data-a="vcheck" id="vcBtn" title="' + esc(t('vc.again')) + '" aria-label="' + esc(t('vc.again')) + '">🎙️</button>' : '') +
+            (CJ.recSupported ? '<button class="tiny-btn' + (st.recOn ? ' rec-on' : '') + '" data-a="rec">' + (st.recOn ? '⏹ ' + esc(t('vc.stop')) : '🔴 ' + esc(t('vc.rec'))) + '</button>' +
+              '<button class="tiny-btn" data-a="mine"' + (st.recUrl ? '' : ' disabled') + '>👂 ' + esc(t('vc.mine')) + '</button>' : '') +
+          '</div></div>' +
+          (same && !x.s ? '' : '<div class="muted" style="font-size:0.78rem; margin-top:0.2rem;">' + esc(t(x.s ? 'pr.tapSlang' : 'pr.tapPolite')) + '</div>') +
+          (x.tag ? '<div style="margin-top:0.3rem;"><span class="gr-tag">🧩 ' + esc(x.tag) + '</span></div>' : '') +
+          noteHtml(x) + toolsHtml(x) +   // 💡 こうも いえる・🎨・🙇・🔥・📖・🔄 は 下 の「🔍 くわしく」に まとめた（v106）
+          '<div id="drRes">' + voiceResHtml(st.vres) + '</div>' +
+          // 答え の あと：🔊 お手本 ／ 🎙️ もう一回 チェック ／ 🔴 録音 ／ 👂 自分の声（入らない とき は 折り返す）
+          '<div style="text-align:left;">' + B.linksHtml(x, 6) + CJ.extLinks(ans) + '<div style="text-align:right;">' + CJ.askLink(ans[0] + ' (' + x.en + ')') + '</div></div>' +
+          // 🔍 くわしく は ⭕／❌ の あと の シート の ボタン から（v122）
+          '<div class="judge-row"><button class="btn judge-ok" data-a="ok">' + esc(t('pr.ok')) + '</button><button class="btn judge-ng" data-a="ng">' + esc(t('pr.ng')) + '</button></div></div>'
+        : '<div id="drRes">' + voiceResHtml(st.vres) + '</div>' +
+          '<button class="btn" data-a="show" style="margin-top:0.6rem;">' + esc(t('pr.show')) + '</button>' +
+          // 答える 前：声 で 答える（タイマー を 止めて 聞き取る → 自動 で 答え を 出す）
+          (CJ.recognitionSupported
+            ? '<button class="btn btn-secondary" data-a="vanswer" id="vaBtn" style="margin-top:0.5rem;">🎙️ ' + esc(t('vc.answer')) + '</button>'
+            : '<button class="btn btn-secondary" disabled style="margin-top:0.5rem;">🎙️ ' + esc(t('vc.answer')) + '</button><div class="muted" style="font-size:0.78rem; text-align:center;">' + esc(t('vc.noSupport')) + '</div>'));
+    const f = $('tfill');
+    if (st.frozen != null && !st.shown) { f.style.transition = 'none'; f.style.width = st.frozen + 'px'; }
+    else if (!st.shown) { f.style.transition = 'none'; f.style.width = '100%'; void f.offsetWidth; f.style.transition = 'width ' + secs + 's linear'; f.style.width = '0%'; }
+    else f.style.width = '0%';
+  }
+  // 場面（問題 の 上）と 言いかえ ヒント（答え の 下）
+  const HN = window.CJ_HINTS;
+  const sceneHtml = x => { const h = HN && HN.get(x.key, x.pid); return h ? '<div class="dr-scene">📍 ' + esc(h[0]) + '</div>' : ''; };
+  const hintHtml = x => { const h = HN && HN.get(x.key, x.pid); return h ? '<div class="dr-hint">💡 ' + esc(h[1]) + '</div>' : ''; };
+  const TIPS = window.CJ_TIPS;
+  // ✏️ じぶん の メモ（見る ／ なおす）
+  function noteHtml(x) {
+    const n = CJ.noteOfKey(x.key);
+    if (st && st.noteEdit) return '<div class="ct-note"><textarea id="noteTa" rows="2" maxlength="300" placeholder="' + esc(t('ct.notePh')) + '">' + esc(n) + '</textarea>' +
+      '<button class="tiny-btn" data-a="noteSave">' + esc(t('ct.noteSave')) + '</button></div>';
+    return n ? '<div class="ct-note" data-a="noteEdit">✏️ ' + esc(n) + '</div>' : '';
+  }
+  // v87：ボタン は アイコン だけ（なまえ は 長押し・読み上げ 用 の title／aria-label に）
+  const iconBtn = (a, ic, key, on) => '<button class="tiny-btn icon-only' + (on ? ' on' : '') + '" data-a="' + a + '" title="' + esc(t(key).replace(/^\S+\s/, '')) + '" aria-label="' + esc(t(key).replace(/^\S+\s/, '')) + '">' + ic + '</button>';
+  // 🤖 機械 の 声（録音 の 声 が ある とき だけ 見える。common.js が 出し入れ）
+  const ttsBtn = k => '<button class="tiny-btn" data-say="' + esc(k) + '" data-tts="1" title="' + esc(t('say.tts')) + '" aria-label="' + esc(t('say.tts')) + '" hidden>🤖</button>';
+  // 🔁 もう一回 ／ ☆ おきにいり ／ 💤 おやすみ ／ ✏️ メモ
+  function toolsHtml(x) {
+    const fav = CJ.isFav(x.key), rest = CJ.isResting(x.key);
+    return '<div class="ct-tools">' +
+      iconBtn('retry', '🔁', 'ct.retry') + iconBtn('fav', fav ? '★' : '☆', fav ? 'ct.faved' : 'ct.fav', fav) +
+      iconBtn('rest', '💤', rest ? 'ct.resting' : 'ct.rest', rest) + iconBtn('noteEdit', '✏️', 'ct.note') + '</div>' +
+      '';   // v86：ボタン の 説明文 は 出さない（じょうちょう なので）
+  }
+  // 声 の 採点 結果：点数・聞き取った 文・文字ごと の 〇×
+  function voiceResHtml(v) {
+    if (!v) return '';
+    if (v.err) return '<div class="rd-result show">' + esc(v.err) + '</div>';
+    const ok = v.score >= CJ.PASS_SCORE;
+    return '<div class="rd-result show"><span class="sc ' + (ok ? 'ok' : 'ng') + '">' + esc(t(ok ? 'rd.pass' : 'rd.retry', { s: v.score })) + '</span>' +
+      '<div class="muted">' + esc(t('rd.heard', { t: v.heard })) + '</div>' + (v.same ? '<div class="muted">👍 ' + esc(t('rd.same')) + '</div>' : '') +
+      (v.marks ? '<div class="vc-marks ja">' + v.marks.map(m => '<span class="' + (m.ok ? 'o' : 'x') + '">' + esc(m.ch) + '<i>' + (m.ok ? '〇' : '×') + '</i></span>').join('') + '</div>' : '') +
+      '<div class="muted" style="font-size:0.75rem;">' + esc(t('vc.guide')) + '</div></div>';
+  }
+  // 型のヒント：「［ A ］ が たべたい な」
+  function ptHint(p) {
+    const f = CJ.showKanji() ? CJ.rubyL(p.c[2]) : esc(p.c[0]);
+    return f.split('{X}').join('<span class="pt-slot">［ A ］</span>').split('{Y}').join('<span class="pt-slot">［ B ］</span>');
+  }
+  function reveal() {
+    CJ.abortListen();
+    st.shown = true; st.pol = false; renderDrill();
+    const o = st.queue[st.i];
+    CJ.autoSpeak(o.x.c[0]);
+  }
+  // 声 で 聞き取って 採点（答え の「表記」と「ひらがな」の 両方 と くらべる）
+  function voiceListen(btn, done) {
+    const o = st.queue[st.i], ans = st.pol === true ? o.x.p : o.x.c, res = $('drRes');   // スラング を 見て いる とき も、声 は ふつう で チェック
+    if (st.recOn) CJ.stopRec();
+    res.innerHTML = '<div class="rd-result show">' + esc(t('rd.listening')) + '</div>';
+    if (btn) btn.classList.add('on');
+    const rec = CJ.listen({
+      onInterim: s => { res.innerHTML = '<div class="rd-result show">' + esc(t('rd.listening') + ' ' + s) + '</div>'; },
+      onFinal: alts => { st.vres = CJ.scoreJa([ans[0], ans[2]], alts); done(true); },
+      onError: m => { st.vres = { err: m }; done(false); },
+      onState: on => { if (!on && btn) btn.classList.remove('on'); }
+    });
+    if (!rec) { st.vres = { err: t('err.recog') }; done(false); }
+  }
+  // 答える 前 の 🎙️：タイマー を 止めて 聞く → 聞き取れたら 答え を 出す
+  function voiceAnswer() {
+    const f = $('tfill'); if (f) st.frozen = f.getBoundingClientRect().width;
+    if (f) { f.style.transition = 'none'; f.style.width = st.frozen + 'px'; }
+    voiceListen($('vaBtn'), ok => {
+      if (ok) { st.shown = true; renderDrill(); }
+      else renderDrill();
+    });
+  }
+  // 録音 を 止めて、メモリ の 録音 も すてる（次 の カード・やめる とき）
+  function resetVoice() {
+    if (CJ.isRecording()) { st && (st.dropRec = true); CJ.stopRec(); }
+    CJ.abortListen();
+    if (st) { if (st.recUrl) URL.revokeObjectURL(st.recUrl); st.recUrl = null; st.recOn = false; st.vres = null; st.frozen = null; }
+  }
+  // 答え の カード（data-a="pol"）を その場 で 書きかえる（画面 ぜんぶ を 作りなおさない）
+  function flipInPlace(el, x, pol) {
+    const f = CJ.regForm(x, pol), same = x.c[0] === x.p[0];
+    el.className = el.className.replace(/\bis-(c|p|s)\b/g, '').trim() + ' ' + CJ.regCls(pol);
+    const top = el.querySelector('.flip-top'); if (top) top.innerHTML = CJ.regTop(x.only, pol, same, !!x.s);
+    const ja = el.querySelector('.u-ja, .k'); if (ja) ja.innerHTML = CJ.jaTapHtml(f);
+    const ro = el.querySelector('.romaji'); if (ro) ro.textContent = f[1];
+    const sn = el.querySelector('.slang-note'); if (sn) sn.remove();
+    if (pol === 's' && x.sNote) el.insertAdjacentHTML('beforeend', '<div class="slang-note">🔥 ' + esc(x.sNote) + '</div>');
+    const box = el.closest('.dr-ans') || el.parentElement;
+    if (box) box.querySelectorAll('[data-say]').forEach(b => { b.dataset.say = f[0]; });
+  }
+  function answer(ok) {
+    resetVoice();
+    const o = st.queue[st.i];
+    st.res.push({ o, ok });
+    st.combo = ok ? (st.combo || 0) + 1 : 0;   // 🌼 ふぅ：3回 つづけて 言えたら combo（その場 だけ。保存 しない）
+    if (st.round === 1) CJ.recordPrac(o.x.key, ok);
+    if (ok && !st.marks[o.x.key]) st.marks[o.x.key] = st.round === 1 ? 'o' : 'a';   // ◎ 1回目 で 言えた ／ △ あと で 言えた
+    const said = CJ.regForm(o.x, st.pol);   // ❌ の とき シート に 出す 答え（いま 見て いた ていねい／ふつう）
+    // v125：シート が 出て いる あいだ は、画面 の カード は まえ の 問題 の まま。タップ で ていねい ⇔ ふつう を 切りかえても 次 に すすまない
+    st.prev = { x: o.x, pol: st.pol };
+    st.i++; st.shown = false; st.pol = false; st.pick = null; st.mpick = null; st.played = false; st.retried = false; st.noteEdit = false;
+    const more = st.i < st.queue.length, s0 = st;
+    // 🌼 v110：下 から ふぅ の シート。記録 は いま すぐ、画面 の きりかえ は「つぎ の カード へ」を おして から
+    const go = () => { if (st !== s0) return; st.prev = null; renderDrill(); };
+    const ex = TIPS.moreSecs(o.x, said);   // 🔍 くわしく（シート の ボタン から べつ の 画面 へ）
+    if (more) { CJ.resultSheet({ ok, combo: st.combo, say: said[0], sub2: said[1], left: st.queue.length - st.i, onNext: go, more: ex }); return; }
+    const okSet = st.res.filter(r => r.ok).map(r => itemKey(r.o));
+    st.hist.push({ round: st.round, said: okSet.length, total: st.res.length, okSet });
+    // ひる／よる は1回目の結果を きょう の記録として残す
+    if (st.round === 1 && st.slot) {
+      const v = getSlot(st.date, st.slot);
+      CJ.saveDailySlot(st.date, st.slot, { k: v.k, r: v.r, s: [okSet.length, st.res.length] });
+    }
+    const miss = st.res.length - okSet.length;
+    st.phase = miss === 0 || st.round >= MAX_ROUND ? 'review' : 'roundEnd';
+    if (st.phase === 'review') saveMarks();
+    CJ.resultSheet({ ok, combo: st.combo, say: said[0], sub2: said[1], last: true, onNext: go, more: ex });
+  }
+  // 📋 その日 の ふりかえり 用：ひる／よる の カード ごと の ◎△✕ を 保存（1回目 の 点数 は そのまま）
+  function saveMarks() {
+    if (!st.slot || st.slot === 'pat') return;
+    const v = CJ.getData().daily[st.date]; const cur = v && v[st.slot]; if (!cur) return;
+    const x = {}; cur.k.forEach(k => { x[k] = st.marks[k] || 'n'; });
+    CJ.saveDailySlot(st.date, st.slot, { k: cur.k, r: cur.r, s: cur.s, x });
+  }
+  function renderRoundEnd() {
+    CJ.drillFocus(st.phase === 'roundEnd');
+    const box = $('drill'), h = st.hist[st.hist.length - 1];
+    const missItems = st.phase === 'review' ? st.items.filter(o => !st.hist.some(x => x.okSet.includes(itemKey(o)))) : st.res.filter(r => !r.ok).map(r => r.o);
+    let html = '<h2>' + (st.phase === 'review' ? esc(t('pr.review')) + '：' + esc(st.title) : CIRC[h.round] + ' ' + esc(t('pr.roundEnd', { r: h.round }))) + '</h2>';
+    if (st.phase === 'review') {
+      html += '<p class="muted">' + st.hist.map(x => CIRC[x.round] + ' ' + x.said + '/' + x.total).join(' → ') + '　' + esc(t('pr.first', { s: st.hist[0].said, t: st.hist[0].total })) + '</p>';
+      if (st.slot) html += '<p class="muted" style="margin-bottom:0.6rem;">' + esc(t('pr.saved')) + '</p>';
+    } else {
+      html += '<div class="stats-grid two" style="margin-bottom:0.8rem;"><div><div class="stat-number">' + h.said + '/' + h.total + '</div><div class="stat-label">' + esc(t('pr.said')) + '</div></div>' +
+        '<div><div class="stat-number" style="color:var(--bad);">' + (h.total - h.said) + '</div><div class="stat-label">' + esc(t('pr.missed')) + '</div></div></div>';
+    }
+    if (missItems.length) {
+      if (st.phase === 'review') html += '<div class="muted" style="margin-bottom:0.3rem;">' + esc(t('pr.still')) + '</div>';
+      html += missItems.map(o => { const a = o.x.c; return '<div class="miss-row"><div style="display:flex; justify-content:space-between; align-items:center;"><div><div class="k ja">' + CJ.jaHtml(a) + '</div><div class="romaji">' + esc(a[1]) + '</div></div>' + CJ.sayBtns(a[0]) + '</div><div class="muted">' + esc(o.x.en) + '</div></div>'; }).join('');
+    } else if (st.phase === 'review') html += '<p style="color:var(--ok); font-weight:800;">' + esc(t('pr.allGood')) + '</p>';
+    if (st.phase === 'roundEnd') {
+      html += '<button class="btn" data-a="next" style="margin-top:0.6rem;">' + esc(t('pr.nextRound', { r: st.round + 1, n: missItems.length })) + '</button>' +
+        '<button class="btn btn-secondary" data-a="end" style="margin-top:0.5rem;">' + esc(t('pr.end')) + '</button>';
+    } else {
+      html += '<button class="btn" data-a="again" style="margin-top:0.6rem;">' + esc(t('pr.again')) + '</button>' +
+        '<button class="btn btn-secondary" data-a="back" style="margin-top:0.5rem;">' + esc(t('pr.back')) + '</button>';
+    }
+    box.innerHTML = html;
+  }
+
+  $('drill').addEventListener('click', e => {
+    const mp = e.target.closest('[data-mpick]');
+    if (mp && st && st.mpick == null) { st.mpick = Number(mp.dataset.mpick); const o = st.queue[st.i]; if (o.firstOk == null) o.firstOk = !!(o.mopts[st.mpick] || {}).ok; if (!(o.mopts[st.mpick] || {}).ok) CJ.cheer('oops'); renderDrill(); if ((o.mopts[st.mpick] || {}).ok) { const ok1 = o.firstOk; delete o.firstOk; answer(ok1); } return; }   // v123：正解 なら すぐ シート（つぎ へ ／ 🔍 くわしく）   // 🌼 えらぶ 問題 で まちがえた とき（正解 は ⭕ で お祝い）
+    if (e.target.closest('[data-say], a, label')) return;
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a;
+    if (st && st.prev) {   // シート が 出て いる あいだ（答え の あと）：カード の 切りかえ と くわしく だけ。ほか は「つぎ の カード へ」で
+      const P = st.prev, x = P.x;
+      if (a === 'pol' && (x.c[0] !== x.p[0] || x.s)) { P.pol = CJ.nextReg(P.pol, !!x.s, x.only); flipInPlace(b, x, P.pol); CJ.autoSpeak(CJ.regForm(x, P.pol)[0]); }
+      else if (a === 'explain') CJ.explain(TIPS.moreSecs(x, CJ.regForm(x, P.pol)));
+      else if (a === 'mnext') { const nb = document.querySelector('#fuuSheet .fs-next'); if (nb) nb.click(); }
+      return;
+    }
+    if (a === 'pol') { const x = st.queue[st.i].x; if (x.c[0] !== x.p[0] || x.s) { st.pol = CJ.nextReg(st.pol, !!x.s, x.only); renderDrill(); CJ.autoSpeak(CJ.regForm(x, st.pol)[0]); } }
+    else if (a === 'show') reveal();
+    else if (a === 'explain') { const o = st.queue[st.i]; CJ.explain(TIPS.moreSecs(o.x, CJ.regForm(o.x, st.pol))); }
+    else if (a === 'mnext') { const o = st.queue[st.i]; const ok = o.firstOk != null ? o.firstOk : !!(o.mopts[st.mpick] || {}).ok; delete o.firstOk; answer(ok); }   // 🔁 もう一回 の あと も、さいしょ の 答え で 記録
+    else if (a === 'retry') {   // 🔁 同じ カード を もう一回（記録 は 1回 だけ）
+      resetVoice(); st.retried = true; st.shown = false; st.pol = false; st.mpick = null; st.played = false; st.noteEdit = false;
+      const o = st.queue[st.i]; if (o.mopts) o.mopts = CJ.shuffle(o.mopts);
+      renderDrill(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    else if (a === 'fav') { CJ.toggleFav(st.queue[st.i].x.key); renderDrill(); }
+    else if (a === 'rest') { CJ.toggleRest(st.queue[st.i].x.key); renderDrill(); }
+    else if (a === 'noteEdit') { st.noteEdit = true; renderDrill(); const ta = $('noteTa'); if (ta) ta.focus(); }
+    else if (a === 'noteSave') { CJ.setNote(st.queue[st.i].x.key, ($('noteTa') || {}).value); st.noteEdit = false; renderDrill(); }
+    else if (a === 'vanswer') voiceAnswer();
+    else if (a === 'vcheck') voiceListen($('vcBtn'), () => renderDrill());
+    else if (a === 'rec') {
+      // 🔴 で 開始 ／ ⏹ で 停止。止めたら 自分の声 を 1回 自動 で 再生
+      if (st.recOn) { CJ.stopRec(); return; }
+      const me = st;
+      CJ.startRec({
+        maxSec: 15,
+        onStart: () => { me.recOn = true; if (st === me) renderDrill(); },
+        onStop: url => {
+          me.recOn = false;
+          if (me.dropRec || st !== me) { me.dropRec = false; if (url) URL.revokeObjectURL(url); return; }
+          if (me.recUrl) URL.revokeObjectURL(me.recUrl);
+          me.recUrl = url; renderDrill(); if (url) CJ.playUrl(url);
+        },
+        onError: m => { st.vres = { err: m }; renderDrill(); }
+      });
+    }
+    else if (a === 'mine') { if (st.recUrl) CJ.playUrl(st.recUrl); }
+    else if (a === 'ok') answer(true);
+    else if (a === 'ng') answer(false);
+    else if (a === 'next') { const miss = st.res.filter(r => !r.ok).map(r => { delete r.o.opts; return r.o; }); st.round++; st.queue = CJ.shuffle(miss); st.i = 0; st.res = []; st.phase = 'card'; renderDrill(); window.scrollTo({ top: 0 }); }
+    else if (a === 'end') { st.phase = 'review'; saveMarks(); renderDrill(); }
+    else if (a === 'again') { st.round = 1; st.queue = CJ.shuffle(st.items); st.i = 0; st.res = []; st.hist = []; st.marks = {}; st.phase = 'card'; st.slot = null; renderDrill(); window.scrollTo({ top: 0 }); }
+    else if (a === 'quit' || a === 'back') {
+      resetVoice(); st = null;
+      const back = qs.get('back');   // 文法 など から 来た とき は そこ へ もどる
+      if (back && /^[a-z]+\.html/.test(back)) { location.href = back; return; }
+      history.replaceState(null, '', 'practice.html'); renderMenu();
+    }
+  });
+  $('slots').addEventListener('click', e => {
+    const b = e.target.closest('[data-slot]'); if (!b) return;
+    const sl = b.dataset.slot;
+    if (sl === 'pat') { location.href = 'pattern.html?daily=' + selDate; return; }   // 🔁 型 は 型 の ページ で（終わったら その日 の よる に 記録）
+    const v = getSlot(selDate, sl);
+    startDrill(sl === 'pat' ? t('slot.pat') : t('slot.' + sl), v.k, v.r, sl, selDate);
+  });
+  // こんしゅう の 日 を タップ → その日 を えらぶ（上 の ひる／よる が その日 の セット に なる）
+  $('week').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; selDate = b.dataset.day; renderMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('menu').addEventListener('click', e => {
+    if (e.target.closest('[data-today]')) { selDate = CJ.dateKey(); renderMenu(); return; }
+    if (e.target.closest('[data-due]')) { startDue(); return; }
+    if (e.target.closest('[data-free]')) { startFree(); return; }
+    const ur = e.target.closest('[data-unrest]'); if (ur) { CJ.toggleRest(ur.dataset.unrest); renderMenu(); return; }
+    const rd = e.target.closest('[data-redo]'); if (rd) { startDrill(t('pr.dayRev'), rd.dataset.redo.split(','), null, null); return; }
+    const fb = e.target.closest('[data-focus]'); if (fb) { CJ.setFocus(selDate, fb.dataset.focus); renderMenu(); }
+  });
+  $('menu').addEventListener('change', e => {
+    const s = e.target.closest('#frG, #frF, #frN'); if (!s) return;
+    CJ.setPref(s.id, s.value); renderFree();
+  });
+  document.addEventListener('cj:lang', () => { if (st) renderDrill(); else renderMenu(); });
+  document.addEventListener('cj:kanji', () => { if (st) renderDrill(); });
+
+  // ?g=文法ID：その文法の例文を ふつう と ていねい の両方で練習（日替わりの記録には入れない）
+  const qs = new URLSearchParams(location.search);
+  const gid = qs.get('g'), gr = G.find(g => g.id === gid);
+  // ?pt=型ID：その型の文を ぜんぶ 練習（日替わりの記録には入れない）
+  if (qs.get('pt')) { location.replace('pattern.html?p=' + encodeURIComponent(qs.get('pt'))); return; }
+  if (gr) {
+    const keys = [], regs = [];
+    gr.ex.forEach((e, i) => { keys.push('gr:' + gr.id + ':' + i); regs.push('c'); });
+    startDrill('🧩 ' + gr.tag, keys, regs, null);
+    const fq = qs.get('f'); if (fq && CJ.FOCUS_ICON[fq]) { st.focus = fq; renderDrill(); }   // 文法 から：話す・聞く・読む
+  } else if (qs.get('review') && dueList().length) { renderMenu(); startDue(); }
+  else renderMenu();
+  // 🗺 みちのり の 丸 → その わく まで スクロール して ひからせる（ホーム から #sl-lunch で 来た とき も）
+  function flashSlot(id) {
+    const el = document.getElementById(id); if (!el || $('menu').style.display === 'none') return;
+    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a.mc-node[href^="#sl-"]'); if (!a) return;
+    e.preventDefault(); flashSlot(a.getAttribute('href').slice(1));
+  });
+  if (/^#sl-(lunch|night)$/.test(location.hash)) setTimeout(() => flashSlot(location.hash.slice(1)), 150);
+})();
+</script>
+</body>
+</html>

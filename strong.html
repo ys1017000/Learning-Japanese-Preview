@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Words to know – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div id="stBox"></div>
+</main>
+
+<script src="i18n.js"></script>
+<script src="strong-data.js"></script>
+<script src="level-data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="common.js"></script>
+<script>
+/* ⚠️ 知って おく ことば（v132）：悪口・性的 な いやがらせ の ことば を「言われた とき に わかる」ため に 読む ページ。
+   さいしょ に 注意 を 出して、「わかりました」を おす まで ことば は 見せない（cj_prefs.strongOk。バックアップ 対象外）。読む だけ */
+(function () {
+  const ST = window.CJ_STRONG, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t, F = window.CJ_LV.form;
+  const ja = () => CJ.lang() === 'ja';
+  CJ.sentRuby(true);
+  const lvHtml = n => n ? '<span class="st-lv l' + n + '" title="' + esc(t('st.lv' + n)) + '">' + '●'.repeat(n) + '<i>' + '●'.repeat(3 - n) + '</i> ' + esc(t('st.lv' + n)) + '</span>' : '';
+  function render() {
+    const ok = !!CJ.getPrefs().strongOk;
+    let h = '<div class="card st-head"><h1>⚠️ ' + esc(t('st.title')) + '</h1><p>' + esc(t('st.lead')) + '</p>' +
+      '<div class="st-warn">🚫 ' + esc(t('st.never')) + '</div>' +
+      (ok ? '' : '<button class="btn" data-ok>' + esc(t('st.okBtn')) + '</button>') + '</div>';
+    if (ok) ST.forEach(sec => {
+      h += '<section class="card st-sec st-' + sec.id + '"><h2>' + sec.icon + ' ' + esc(ja() ? CJ.jaText(sec.tJa) : sec.t) + '</h2><p class="muted">' + (ja() ? CJ.tapText(sec.dJa) : esc(sec.d)) + '</p>' +
+        sec.w.map(w => { const f = F(w[0]); return '<div class="st-w"><div class="st-top"><b class="ja">' + CJ.jaTapHtml(f) + '</b>' + CJ.sayBtns(f[0]) + '</div>' +
+          '<div class="st-en">' + esc(w[1]) + ' ' + lvHtml(w[2]) + '</div>' + (w[3] ? '<div class="st-note">' + (ja() ? CJ.tapText(w[4]) : esc(w[3])) + '</div>' : '') + '</div>'; }).join('') + '</section>';
+    });
+    if (ok) h += '<p class="muted" style="text-align:center;"><button class="tiny-btn" data-hide>🙈 ' + esc(t('st.hide')) + '</button></p>';
+    $('stBox').innerHTML = h;
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-ok]')) { CJ.setPref('strongOk', true); render(); }
+    else if (e.target.closest('[data-hide]')) { CJ.setPref('strongOk', false); render(); window.scrollTo({ top: 0 }); }
+  });
+  document.addEventListener('cj:lang', render);
+  render();
+})();
+</script>
+</body>
+</html>

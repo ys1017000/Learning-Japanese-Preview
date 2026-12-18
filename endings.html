@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sentence endings – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div class="card">
+    <h2 data-i18n="end.title"></h2>
+    <p data-i18n="end.intro"></p>
+    <div id="jumpRow" style="margin-top:0.7rem;"></div>
+    <div style="margin-top:0.7rem;"><label class="kj-toggle"><input type="checkbox" data-kanji-toggle> <span data-i18n="rd.kanji"></span></label></div>
+  </div>
+
+  <div id="endList"></div>
+
+  <div class="card" id="compare">
+    <h2 data-i18n="end.compare"></h2>
+    <div id="cmpBox"></div>
+  </div>
+
+  <a class="btn" href="quiz.html?mode=endings" data-i18n="end.toQuiz"></a>
+</main>
+
+
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const D = window.CJ_DATA, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t, ja = () => CJ.lang() === 'ja';
+
+  function render() {
+    // 見たい 語尾 へ ジャンプ（v84：プルダウン）
+    $('jumpRow').innerHTML = '<select class="pick" style="margin:0;" id="jumpSel" aria-label="Jump"><option value="">' + esc(t('end.jump')) + '</option>' +
+      D.ENDINGS.map(e => '<option value="end-' + e.id + '">' + esc(e.mark) + '</option>').join('') + '<option value="compare">' + esc(t('end.cmpChip')) + '</option></select>';
+
+    $('endList').innerHTML = D.ENDINGS.map(e =>
+      '<div class="card" id="end-' + e.id + '">' +
+        '<div class="end-head"><span class="end-mark ja">' + esc(e.mark) + '</span><span class="romaji">' + esc(e.romaji) + '</span><span class="end-title">' + esc(CJ.tx(e, 'title')) + '</span></div>' +
+        '<p class="end-meaning">' + esc(CJ.tx(e, 'meaning')) + '</p>' +
+        e.ex.map(x => '<div class="ex-row"><div><div class="k ja">' + CJ.jaTapHtml([x[0], x[1], x[5]]) + '</div><div class="romaji">' + esc(x[1]) + '</div>' +
+          '<div class="e">' + esc(x[2]) + '</div><div class="n">' + esc(ja() && x[4] ? CJ.jaText(x[4]) : x[3]) + '</div></div>' + CJ.sayBtns(x[0]) + '</div>').join('') +
+        (e.tip ? '<div class="tip">💡 ' + esc(CJ.tx(e, 'tip')) + '</div>' : '') +
+      '</div>').join('');
+
+    $('cmpBox').innerHTML = D.COMPARE.map(c =>
+      '<p style="font-weight:700; margin:0.6rem 0 0.2rem;" class="ja">' + esc(c.base) + '</p><table class="cmp-table">' +
+      c.rows.map(r => '<tr><td class="k ja">' + CJ.jaHtml([r[0], r[1], r[4]]) + '<div class="romaji" style="font-weight:normal; font-size:0.8rem;">' + esc(r[1]) + '</div></td><td class="muted">' + esc(ja() && r[3] ? CJ.jaText(r[3]) : r[2]) + '</td><td style="text-align:right;">' + CJ.sayBtns(r[0]) + '</td></tr>').join('') +
+      '</table>').join('');
+  }
+  document.addEventListener('cj:lang', render);
+  document.addEventListener('cj:kanji', render);
+  render();
+  // ページを開いたら学習した日として記録
+  CJ.markStudied();
+  document.addEventListener('change', e => { if (e.target.id === 'jumpSel' && e.target.value) { const el = document.getElementById(e.target.value); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); e.target.value = ''; } });
+})();
+</script>
+</body>
+</html>

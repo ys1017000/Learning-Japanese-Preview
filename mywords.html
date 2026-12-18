@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Your words – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="common.css">
+<style>
+  .mw-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin: 0.6rem 0; }
+  .mw-tabs button { border:1px solid var(--t-bd-f1d5dd, #f1d5dd); background:var(--t-bg-ffffff, #ffffff); border-radius:999px; padding: 0.5rem 0.2rem; font-weight: 700; color:var(--t-fg-6b7280, #6b7280); }
+  .mw-tabs button.on { background:var(--primary); color:var(--t-fg-ffffff, #ffffff); border-color:var(--primary); }
+  .mw-word { border-bottom:1px dashed var(--t-bd-f1d5dd, #f1d5dd); padding: 0.7rem 0; }
+  .mw-word:last-child { border-bottom:none; }
+  .mw-head { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+  .mw-head .k { font-size: 1.35rem; font-weight: 800; }
+  .mw-en { font-weight: 700; color:var(--t-fg-334155, #334155); }
+  .mw-big { font-size: 2rem; font-weight: 800; text-align: center; margin: 0.4rem 0; }
+  .mw-q { font-size: 1.3rem; font-weight: 800; text-align: center; margin: 0.6rem 0 0.2rem; }
+  .mw-sub { text-align: center; color:var(--t-fg-6b7280, #6b7280); font-size: 0.85rem; }
+  .mw-done { color:var(--t-fg-16a34a, #16a34a); font-weight: 700; }
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div class="card">
+    <h2 data-i18n="mw.title"></h2>
+    <p class="muted" data-i18n="mw.intro"></p>
+    <div id="jlRow"></div>
+  </div>
+  <div class="mw-tabs" id="tabs"></div>
+  <div class="card" id="box"></div>
+</main>
+
+
+<script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="level-cards-n5.js"></script>
+<script src="level-cards-n4.js"></script>
+<script src="level-cards-n3.js"></script>
+<script src="data.js"></script>
+<script src="grammar-data.js"></script>
+<script src="read-data.js"></script>
+<script src="examples-data.js"></script>
+<script src="kanji-data.js"></script>
+<script src="words-data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="common.js"></script>
+<script src="slang-data.js"></script>
+<script src="nuance-data.js"></script>
+<script src="packs-data.js"></script>
+<script src="bank.js"></script>
+<script>
+/* 💬 マルちゃん の ことば：マルちゃん が 英語 で よく 使う 表現（形容詞・副詞・熟語）を 日本語 で 覚える 専用 ページ（v77）
+   ことば = words-data.js の cat 'yours'。例文 = その ことば を 含む 文（bank.withWord。e91〜 の 例文 を 先 に）
+   3つ の モード：📖 一覧（例文 つき）／ 🃏 カード（英語 → 日本語 を 言う）／ ❓ クイズ（4択）
+   記録：覚えた ことば は CJ.toggleWord（単語 ページ と 同じ）、カード は CJ.recordPrac('mw:' + id)、クイズ は CJ.recordQuiz('mw:' + id) */
+(function () {
+  const WD = window.CJ_WORDS, B = window.CJ_BANK, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
+  const WORDS = WD.WORDS.filter(w => w.cat === 'yours');
+  const ROUND = 10;
+  const form = w => [w.kana, w.r, w.kj];
+  // 例文：マルちゃん 用 の 例文（ex:e91〜）を 先 に、あと は ほか の 文
+  const exNum = it => { const m = /^ex:e(\d+)$/.exec(it.key); return m ? +m[1] : 0; };
+  function sentsOf(w) {
+    const all = B.withWord(w);
+    return all.filter(it => exNum(it) >= 91).concat(all.filter(it => exNum(it) < 91));
+  }
+  const pref = k => CJ.getPrefs()[k];
+  let mode = ['list', 'cards', 'quiz'].includes(pref('mwMode')) ? pref('mwMode') : 'list';
+  const flipped = {};
+  let st = null;   // カード・クイズ の 進み
+
+  function renderTabs() {
+    $('tabs').innerHTML = [['list', '📖', 'mw.list'], ['cards', '🃏', 'mw.cards'], ['quiz', '❓', 'mw.quiz']].map(m =>
+      '<button type="button" class="' + (m[0] === mode ? 'on' : '') + '" data-mode="' + m[0] + '">' + m[1] + ' ' + esc(t(m[2])) + '</button>').join('');
+    const jl = $('jlRow'); if (!jl.firstChild) jl.innerHTML = CJ.levelSegHtml();
+  }
+
+  /* ---- 📖 一覧 ---- */
+  function renderList() {
+    const learned = new Set(CJ.getData().words);
+    $('box').innerHTML = '<div class="muted" style="font-size:0.85rem;">' + esc(t('mw.count', { n: WORDS.filter(w => learned.has(w.id)).length, m: WORDS.length })) + '</div>' +
+      '<div class="tap-hint">' + esc(t('tap.hint')) + '</div>' +
+      WORDS.map(w => {
+        const s = sentsOf(w)[0];
+        return '<div class="mw-word"><div class="mw-head"><span class="k ja">' + CJ.jaHtml(form(w)) + '</span>' + CJ.sayBtns(w.kana) +
+          (learned.has(w.id) ? '<span class="mw-done">✓</span>' : '') + '</div>' +
+          '<div class="romaji">' + esc(w.r) + '</div><div class="mw-en">' + esc(w.en) + '</div>' +
+          (s ? CJ.flipHtml(s.key, s, flipped[s.key]) : '') +
+          '<div class="link-row" style="margin-top:0.3rem;"><a class="link-chip" href="words.html?w=' + encodeURIComponent(w.id) + '">📝 ' + esc(t('mw.more')) + '</a>' +
+          '<button type="button" class="tiny-btn" data-learn="' + esc(w.id) + '">' + esc(t(learned.has(w.id) ? 'wd.unknow' : 'wd.know')) + '</button></div></div>';
+      }).join('');
+  }
+
+  /* ---- 🃏 カード：英語 を 見て 日本語 で 言う（まちがえた もの を 先 に）---- */
+  function startCards() {
+    const d = CJ.getData(), weak = [], rest = [];
+    CJ.shuffle(WORDS).forEach(w => { const r = d.prac['mw:' + w.id]; (r && r.l === 'ng' ? weak : rest).push(w); });
+    st = { kind: 'cards', q: weak.concat(rest).slice(0, ROUND), i: 0, shown: false, ok: 0 };
+  }
+  function renderCards() {
+    if (!st || st.kind !== 'cards') startCards();
+    if (st.i >= st.q.length) return renderEnd();
+    const w = st.q[st.i], s = sentsOf(w)[0];
+    let h = '<div class="counter"><span class="muted">' + (st.i + 1) + ' / ' + st.q.length + '</span></div>' +
+      '<div class="progress"><div class="progress-fill" style="width:' + (st.i / st.q.length * 100) + '%"></div></div>' +
+      '<div class="mw-sub" style="margin-top:0.6rem;">' + esc(t('mw.cardsQ')) + '</div><div class="mw-q">' + esc(w.en) + '</div>';
+    if (!st.shown) h += '<button class="btn" data-a="show" style="margin-top:0.8rem;">' + esc(t('sw.show')) + '</button>';
+    else h += '<div class="mw-big ja">' + CJ.jaHtml(form(w)) + '</div><div class="romaji" style="text-align:center;">' + esc(w.r) + '</div>' +
+      '<div style="text-align:center;">' + CJ.sayBtns(w.kana) + '</div>' +
+      (s ? '<div class="tap-hint">' + esc(t('tap.hint')) + '</div>' + CJ.flipHtml(s.key, s, flipped[s.key]) + CJ.nuanceHtml(s.key) : '') +
+      '<div class="sw-grade" style="margin-top:0.8rem;"><button class="btn btn-ok" data-a="ok">⭕ ' + esc(t('sw.gotIt')) + '</button><button class="btn btn-secondary" data-a="ng">🔁 ' + esc(t('sw.notYet')) + '</button></div>';
+    $('box').innerHTML = h;
+  }
+
+  /* ---- ❓ クイズ：英語 → 日本語（4択）／ 日本語 → 英語（4択）---- */
+  function startQuiz() {
+    st = { kind: 'quiz', q: CJ.shuffle(WORDS).slice(0, ROUND).map(w => {
+      const rev = Math.random() < 0.5, others = CJ.shuffle(WORDS.filter(x => x.id !== w.id)).slice(0, 3);
+      return { w, rev, opts: CJ.shuffle([w].concat(others)) };
+    }), i: 0, pick: -1, ok: 0 };
+  }
+  function renderQuiz() {
+    if (!st || st.kind !== 'quiz') startQuiz();
+    if (st.i >= st.q.length) return renderEnd();
+    const q = st.q[st.i], w = q.w;
+    let h = '<div class="counter"><span class="muted">' + (st.i + 1) + ' / ' + st.q.length + '</span><span>⭕ ' + st.ok + '</span></div>' +
+      '<div class="progress"><div class="progress-fill" style="width:' + (st.i / st.q.length * 100) + '%"></div></div>' +
+      (q.rev ? '<div class="mw-sub" style="margin-top:0.6rem;">' + esc(t('mw.quizJE')) + '</div><div class="mw-q ja">' + CJ.jaHtml(form(w)) + ' ' + CJ.sayBtns(w.kana) + '</div>'
+             : '<div class="mw-sub" style="margin-top:0.6rem;">' + esc(t('mw.quizEJ')) + '</div><div class="mw-q">' + esc(w.en) + '</div>') +
+      '<div class="options">' + q.opts.map((o, k) => {
+        let cls = 'option-btn';
+        if (st.pick >= 0) { if (o.id === w.id) cls += ' correct'; else if (k === st.pick) cls += ' wrong'; }
+        return '<button class="' + cls + '" data-k="' + k + '"' + (st.pick >= 0 ? ' disabled' : '') + '>' +
+          (q.rev ? '<span>' + esc(o.en) + '</span>' : '<span class="k ja">' + CJ.jaHtml(form(o)) + '</span><span class="romaji">' + esc(o.r) + '</span>') + '</button>';
+      }).join('') + '</div>';
+    if (st.pick >= 0) {
+      const ok = q.opts[st.pick].id === w.id, s = sentsOf(w)[0];
+      h += '<div class="feedback ' + (ok ? 'correct' : 'wrong') + '"><b>' + esc(ok ? t('q.right').split('|')[0] : t('q.wrong')) + '</b>' +
+        '<div class="ja" style="margin-top:0.3rem; font-size:1.1rem;">' + CJ.jaHtml(form(w)) + ' — ' + esc(w.en) + '</div>' +
+        (s ? CJ.flipHtml(s.key, s, flipped[s.key]) : '') +
+        '<button class="btn" data-a="next" style="margin-top:0.7rem;">' + esc(t(st.i + 1 < st.q.length ? 'q.next' : 'q.seeScore')) + '</button></div>';
+    }
+    $('box').innerHTML = h;
+  }
+
+  function renderEnd() {
+    $('box').innerHTML = '<div class="score-big">' + st.ok + ' / ' + st.q.length + '</div>' +
+      '<p style="text-align:center;">' + esc(t(st.ok === st.q.length ? 'sw.perfect' : 'mw.again')) + '</p>' +
+      '<button class="btn" data-a="restart" style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button>' +
+      '<button class="btn btn-secondary" data-a="close" style="margin-top:0.5rem;">' + esc(t('q.close')) + '</button>';
+  }
+
+  function render() {
+    renderTabs();
+    if (mode === 'list') renderList(); else if (mode === 'cards') renderCards(); else renderQuiz();
+  }
+
+  $('tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]'); if (!b) return;
+    mode = b.dataset.mode; CJ.setPref('mwMode', mode); st = null; render();
+  });
+  $('box').addEventListener('click', e => {
+    if (e.target.closest('[data-say], a')) return;
+    const f = e.target.closest('[data-flip]');
+    if (f) { flipped[f.dataset.flip] = CJ.nextFlip(f, flipped[f.dataset.flip]); render(); return; }
+    const lb = e.target.closest('[data-learn]');
+    if (lb) { const on = CJ.toggleWord(lb.dataset.learn); CJ.toast(t(on ? 'toast.learned' : 'toast.unlearned')); render(); return; }
+    const kb = e.target.closest('[data-k]');
+    if (kb && st && st.kind === 'quiz' && st.pick < 0) {
+      st.pick = +kb.dataset.k; const q = st.q[st.i], ok = q.opts[st.pick].id === q.w.id;
+      if (ok) st.ok++;
+      CJ.recordQuiz('mw:' + q.w.id, ok); CJ.markStudied && CJ.markStudied();
+      render(); CJ.autoSpeak(q.w.kana);
+      const nb = $('box').querySelector('[data-a="next"]');
+      if (nb) { const navH = 12, over = nb.getBoundingClientRect().bottom - (window.innerHeight - navH); if (over > 0) window.scrollBy({ top: over, behavior: 'smooth' }); }
+      return;
+    }
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'show') { st.shown = true; render(); CJ.autoSpeak(st.q[st.i].w ? st.q[st.i].w.kana : st.q[st.i].kana); }
+    else if (a === 'ok' || a === 'ng') {
+      const w = st.q[st.i]; CJ.recordPrac('mw:' + w.id, a === 'ok'); if (a === 'ok') st.ok++;
+      CJ.markStudied && CJ.markStudied();
+      st.i++; st.shown = false; render(); window.scrollTo({ top: 0 });
+    }
+    else if (a === 'next') { st.i++; st.pick = -1; render(); window.scrollTo({ top: 0 }); }
+    else if (a === 'restart') { st = null; render(); }
+    else if (a === 'close') { st = null; mode = 'list'; CJ.setPref('mwMode', mode); render(); window.scrollTo({ top: 0 }); }
+  });
+  document.addEventListener('cj:lang', render);
+  document.addEventListener('cj:kanji', render);
+  render();
+})();
+</script>
+</body>
+</html>

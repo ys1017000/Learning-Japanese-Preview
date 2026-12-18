@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>First steps – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="マルちゃんのペース">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div id="stTop"></div>
+  <div id="stBody"></div>
+</main>
+
+<script src="i18n.js"></script>
+<script src="start-data.js"></script>
+<script src="level-data.js"></script>
+<script src="level-cards-n5.js"></script>
+<script src="level-cards-n4.js"></script>
+<script src="level-cards-n3.js"></script>
+<script src="data.js"></script>
+<script src="words-data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="common.js"></script>
+<script>
+/* 🌱 はじめの一歩（v116）：① ひらがな ② かず・あいさつ ③ ことば ④ みじかい 文。
+   それぞれ「みる・きく」→ ミニ クイズ（8わり で クリア）。クリア は 設定（cj_prefs の startDone）に 入れる */
+(function () {
+  const S = window.CJ_START, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
+  const QN = 10;
+  let step = 0, quiz = null;   // step 0 = いちらん
+  const done = () => CJ.startDone();
+  const fOf = x => [x[0], x[1], x[2]];
+  const enOf = x => x[3];
+
+  function renderTop() {
+    const d = done();
+    $('stTop').innerHTML = '<div class="card st-head"><h2>🌱 ' + esc(t('st0.title')) + '</h2><p class="muted">' + esc(t('st0.desc')) + '</p>' +
+      '<div class="st-steps">' + S.STEPS.map(s => '<button type="button" class="st-step' + (d.includes(s.n) ? ' done' : '') + (step === s.n ? ' on' : '') + '" data-step="' + s.n + '">' +
+        '<span class="st-ic">' + (d.includes(s.n) ? '✅' : s.icon) + '</span><b>' + s.n + '</b><span>' + esc(t('st0.' + s.key)) + '</span></button>').join('') + '</div>' +
+      (d.length >= 4 ? '' : '<button type="button" class="tiny-btn" data-start-skip style="margin-top:0.6rem;">' + esc(t('st0.skip')) + '</button>') + '</div>' +
+      CJ.levelUpHtml(true);
+  }
+
+  // ---- みる・きく ----
+  function rowHtml(x) {
+    return '<div class="ex-row"><div style="flex:1;"><div class="k ja">' + CJ.jaTapHtml(fOf(x)) + '</div><div class="n">' + esc(x[1]) + '</div><div class="e">' + esc(enOf(x)) + '</div></div>' + CJ.sayBtns(x[0]) + '</div>';
+  }
+  function kanaTable(rows) {
+    return '<div class="kana-grid">' + rows.map(r => r.map(c => c ? '<button type="button" class="kana-c" data-say="' + c[0] + '"><b>' + c[0] + '</b><small>' + esc(c[1]) + '</small></button>' : '<span class="kana-c empty"></span>').join('')).join('') + '</div>';
+  }
+  function lessonHtml(n) {
+    if (n === 1) return '<p class="muted">' + esc(t('st1.desc')) + '</p>' + kanaTable(S.KANA_ROWS) +
+      '<details class="st-more"><summary>' + esc(t('st1.daku')) + '</summary><p class="muted">' + esc(t('st1.dakuDesc')) + '</p>' + kanaTable(S.KANA_DAKU) + '</details>';
+    if (n === 2) return '<p class="muted">' + esc(t('st2.desc')) + '</p><h3 class="st-h">🔢 ' + esc(t('st2.num')) + '</h3>' + S.NUMBERS.map(rowHtml).join('') +
+      '<h3 class="st-h">👋 ' + esc(t('st2.greet')) + '</h3>' + S.GREETINGS.map(rowHtml).join('');
+    if (n === 3) return '<p class="muted">' + esc(t('st3.desc')) + '</p>' + S.WORDS.map(rowHtml).join('');
+    return '<p class="muted">' + esc(t('st4.desc')) + '</p>' + S.SENTENCES.map(x => CJ.answerCard(x, false)).join('');
+  }
+  // ---- ミニ クイズ ----
+  function pool(n) {
+    if (n === 1) { const all = S.KANA_ROWS.flat().filter(Boolean); return { items: all.map(c => ({ q: c[0], a: c[1], say: c[0] })), opts: all.map(c => c[1]) }; }
+    const list = n === 2 ? S.NUMBERS.concat(S.GREETINGS) : n === 3 ? S.WORDS : S.SENTENCES.map(x => [x.c[0], x.c[1], x.c[2], x.en, x]);
+    return { items: list.map(x => ({ f: fOf(x), a: enOf(x), say: x[0], it: x[4] })), opts: list.map(enOf) };
+  }
+  function startQuiz(n) {
+    const P = pool(n), qs = CJ.shuffle(P.items).slice(0, n === 4 ? 8 : QN).map(it => {
+      const wrong = CJ.shuffle(P.opts.filter(o => o !== it.a)).slice(0, 3);
+      return Object.assign({}, it, { opts: CJ.shuffle([it.a].concat(wrong)) });
+    });
+    quiz = { n, qs, i: 0, pick: -1, ok: 0, combo: 0 };
+    render();
+  }
+  function quizHtml() {
+    const q = quiz.qs[quiz.i];
+    if (!q) {
+      const pass = quiz.ok / quiz.qs.length >= S.PASS;
+      return '<div class="score-big">' + quiz.ok + ' / ' + quiz.qs.length + '</div><p style="text-align:center; margin:0.4rem 0 1rem;">' + esc(t(pass ? 'st0.pass' : 'st0.retry')) + '</p>' +
+        (pass && quiz.n < 4 ? '<button class="btn" data-go="' + (quiz.n + 1) + '">' + esc(t('st0.next', { n: quiz.n + 1 })) + '</button>' : '') +
+        (pass && quiz.n === 4 ? '<button class="btn" data-lvup="n5">' + esc(t('lvup.go', { b: 'N5 / A1' })) + '</button>' : '') +
+        '<button class="btn btn-secondary" data-act="again" style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button>' +
+        '<button class="btn btn-secondary" data-go="' + quiz.n + '" style="margin-top:0.6rem;">' + esc(t('st0.back')) + '</button>';
+    }
+    const answered = quiz.pick >= 0, tag = answered ? 'div' : 'button';
+    let h = '<div class="counter"><span class="muted">' + (quiz.i + 1) + ' / ' + quiz.qs.length + '</span><span>⭕ ' + quiz.ok + '</span></div>' +
+      '<div class="progress"><div style="width:' + (quiz.i / quiz.qs.length * 100) + '%"></div></div>' +
+      '<div class="q-text" style="text-align:center;">' + esc(t(quiz.n === 1 ? 'st1.q' : 'st0.q')) + '</div>' +
+      (quiz.n === 1 ? '<div class="kana-q ja">' + q.q + '</div>' : '<div class="q-word ja">' + (answered ? CJ.jaTapHtml(q.f) : CJ.jaHtml(q.f)) + '</div>') +
+      '<div style="text-align:center;">' + CJ.sayBtns(q.say) + '</div><div class="options">' +
+      q.opts.map((o, k) => '<' + tag + ' class="option-btn' + (answered ? ' done' + (o === q.a ? ' correct' : k === quiz.pick ? ' wrong' : '') : '') + '" data-k="' + k + '">' + esc(o) + '</' + tag + '>').join('') + '</div>';
+    if (answered) {
+      const ok = q.opts[quiz.pick] === q.a;
+      h += '<div class="feedback ' + (ok ? 'correct' : 'wrong') + '" style="display:block;"><b>' + esc(ok ? t('q.right').split('|')[0] : t('q.wrong')) + '</b> ' +
+        (quiz.n === 1 ? esc(q.q + ' = ' + q.a) : '') + (q.it ? CJ.answerCard(q.it, false) : '') +
+        '<button class="btn" data-act="next" style="margin-top:0.7rem;">' + esc(t(quiz.i + 1 < quiz.qs.length ? 'q.next' : 'q.seeScore')) + '</button></div>';
+    }
+    return h;
+  }
+
+  function render() {
+    renderTop();
+    const box = $('stBody');
+    if (!step) { box.innerHTML = ''; return; }
+    const s = S.STEPS[step - 1];
+    if (quiz && quiz.n === step) { box.innerHTML = '<div class="card">' + quizHtml() + '</div>'; return; }
+    box.innerHTML = '<div class="card"><h2>' + s.icon + ' ' + step + '. ' + esc(t('st0.' + s.key)) + '</h2>' + lessonHtml(step) +
+      '<button class="btn" data-act="quiz" style="margin-top:1rem;">' + esc(t('st0.quiz', { n: step === 4 ? 8 : QN })) + '</button></div>';
+  }
+  function go(n) { step = n; quiz = null; history.replaceState(null, '', n ? '#s' + n : location.pathname); render(); window.scrollTo({ top: 0 }); }
+
+  document.addEventListener('click', e => {
+    const st = e.target.closest('[data-step]'); if (st) return go(+st.dataset.step);
+    const g = e.target.closest('[data-go]'); if (g) return go(+g.dataset.go);
+    const o = e.target.closest('button.option-btn');
+    if (o && quiz && quiz.pick < 0) {
+      const q = quiz.qs[quiz.i]; quiz.pick = +o.dataset.k; const ok = q.opts[quiz.pick] === q.a;
+      if (ok) quiz.ok++; quiz.combo = ok ? quiz.combo + 1 : 0;
+      CJ.cheer(ok ? (quiz.combo % 3 === 0 ? 'combo' : 'ok') : 'oops'); CJ.markStudied && CJ.markStudied();
+      render(); return;
+    }
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    if (a.dataset.act === 'quiz') startQuiz(step);
+    else if (a.dataset.act === 'again') startQuiz(step);
+    else if (a.dataset.act === 'next') {
+      quiz.i++; quiz.pick = -1;
+      if (quiz.i >= quiz.qs.length && quiz.ok / quiz.qs.length >= S.PASS && !done().includes(quiz.n)) { CJ.setPref('startDone', done().concat(quiz.n).sort()); CJ.cheer('done'); }
+      render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+  document.addEventListener('cj:lang', render);
+  document.addEventListener('cj:kanji', render);
+  document.addEventListener('cj:level', render);
+  const m = /^#s([1-4])$/.exec(location.hash); step = m ? +m[1] : (S.STEPS.find(s => !done().includes(s.n)) || { n: 0 }).n;
+  render();
+})();
+</script>
+</body>
+</html>

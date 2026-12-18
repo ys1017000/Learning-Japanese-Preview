@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Long listening – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div class="card" id="box" aria-live="polite"></div>
+</main>
+
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script src="listen-data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="common.js"></script>
+<script>
+/* 🎧 長文リスニング（英語アプリ の longlisten.html と 同じ 5ステップ）
+   ① 予習 ② 聞く（文字 なし）③ 聞こえた ことば ④ 穴埋め ⑤ 日本語 と 英語
+   記録：この 端末 だけ（localStorage 'cj_longlisten'、バックアップ には 入れない）
+     { p: { id: { n: 聞いた回数, hit: '5/7', d: 日付 } }, miss: { ことば: 聞き逃した回数 } }
+   読み上げ：長文 は 端末 の 声（ja-JP、漢字 の 文 を 読ませる と 自然）、ことば は 録音 の 声 が あれば それ */
+(function () {
+  const $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
+  const DATA = window.LISTEN_LONG || [], W = window.LISTEN_WORDS || {};
+  const KIND = w => w[0] === 'i' || w[0] === 'na' ? 'adj' : w[0];   // 色分け：形容詞（い・な）／副詞／動詞
+  const KEY = 'cj_longlisten';
+  const getRec = () => { try { const r = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; r.p = r.p || {}; r.miss = r.miss || {}; return r; } catch (e) { return { p: {}, miss: {} }; } };
+  const saveRec = r => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} };
+  // 📚 むずかしさ（データ の lv 1〜3）を JLPT の レベル に あてはめる：1 → N5、2 → N4、3 → N3（v97。前 は ★ の かず）
+  const jlv = p => ['n5', 'n5', 'n4', 'n3'][p.lv] || 'n5';
+  const LV = p => CJ.levelBadge(jlv(p));
+  const L = pair => CJ.lang() === 'ja' ? CJ.jaText(pair[1]) : pair[0];   // [英語, ひらがな] の どちら を 出すか
+
+  /* ---- 文 の 分解：[[表示]] / [[表示=辞書の形]] ---- */
+  const RX = /\[\[(.+?)\]\]/g;
+  const keyOf = a => { const i = a.lastIndexOf('='); return i >= 0 ? a.slice(i + 1) : CJ.reading(a).replace(/\s/g, ''); };
+  const shown = a => { const i = a.lastIndexOf('='); return i >= 0 ? a.slice(0, i) : a; };
+  const unmark = s => String(s).replace(RX, (m, a) => shown(a));
+  // 読み上げ用：漢字 の 文、スペース なし
+  const speechOf = s => CJ.plain(unmark(s)).replace(/[\s〜~]/g, '');
+  // 表示：ひらがな の とき だけ スペース を 見せる。fn = ターゲット の 部分 を どう 出すか
+  // 👆 ことば ごと に タップ できる 形 で（スペース は ひらがな の とき だけ 見せる）
+  function jaOf(part) { return CJ.jaTapMarkup(part); }
+  function sentHtml(s, fn) {
+    return String(s).split(/(\[\[.+?\]\])/).map(part => {
+      const m = /^\[\[(.+)\]\]$/.exec(part);
+      return m ? fn(m[1]) : jaOf(part);
+    }).join('');
+  }
+  function targets(p) {
+    const out = [];
+    p.s.forEach(x => { let m; RX.lastIndex = 0; while ((m = RX.exec(x[0]))) { const k = keyOf(m[1]); if (W[k] && !out.includes(k)) out.push(k); } });
+    return out;
+  }
+  const exampleOf = k => { for (const p of DATA) for (const x of p.s) { let m; RX.lastIndex = 0; while ((m = RX.exec(x[0]))) if (keyOf(m[1]) === k) return x; } return null; };
+  const wordF = k => [k, W[k][2], W[k][3]];   // jaHtml 用 [ひらがな, ローマ字, 漢字]
+
+  let cur = null, step = 0, rate = 0.9, loop = false, playing = false, pos = 0, picks = new Set(), checked = false, opts = [], showEn = false, playTag = 0, listenedOnce = false;
+
+  /* ---- 読み上げ：1文 ずつ 読んで、終わったら 次 へ ---- */
+  function speakThen(text, r, onEnd) {
+    if (!('speechSynthesis' in window)) { setTimeout(onEnd, 400); return; }
+    const synth = window.speechSynthesis;
+    const go = () => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP'; u.rate = r;
+      const v = CJ.jaVoice && CJ.jaVoice(); if (v) u.voice = v;
+      let done = false; const fin = () => { if (!done) { done = true; onEnd && onEnd(); } };
+      u.onend = fin; u.onerror = fin;
+      try { synth.resume(); } catch (e) {}
+      synth.speak(u);
+    };
+    if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(go, 120); } else go();
+  }
+  function stop() { playing = false; playTag++; CJ.stopSpeak(); }
+
+  /* ---- 画面 を 消さない（長文 を ひらいて いる 間 だけ）。Screen Wake Lock に 対応 して いない 端末 では 何も しない ---- */
+  let wake = null;
+  async function keepAwake(on) {
+    try {
+      if (on && !wake && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+        wake = await navigator.wakeLock.request('screen');
+        wake.addEventListener('release', () => { wake = null; });
+      } else if (!on && wake) { const w = wake; wake = null; await w.release(); }
+    } catch (e) { wake = null; }
+  }
+  // 別 の アプリ から もどった とき は、もう一度 たのむ（画面 が 消える と 自動 で 解除 される ため）
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cur) keepAwake(true); });
+
+  /* ---------- 一覧 ---------- */
+  function renderList() {
+    stop(); cur = null; keepAwake(false);
+    const rec = getRec();
+    const miss = Object.keys(rec.miss).filter(k => W[k] && rec.miss[k] > 0).sort((a, b) => rec.miss[b] - rec.miss[a]);
+    let h = '<h2>' + esc(t('ll.title')) + '</h2>' +
+      '<div class="ll-tip">' + esc(t('ll.intro')) + '<br>' + esc(t('ll.steps')) + '<br>' + legend() + '</div>' +
+      '<p class="muted" style="font-size:0.78rem; margin:0 0 0.5rem;">' + esc(t('ll.made')) + '</p>' +
+      '<div style="margin:0 0 0.7rem;">' + CJ.levelSegHtml() + CJ.levelLineIf() + '</div>';
+    CJ.levelFirst(DATA, jlv).forEach(p => {   // 📚 えらんだ レベル を さき に（かくさない）
+      const r = rec.p[p.id], ts = targets(p);
+      h += '<button type="button" class="ll-item" data-open="' + p.id + '"><b>' + esc(L(p.title)) + '</b><span class="meta">' + LV(p) + '　' +
+        esc(t('ll.meta', { s: p.s.length, w: ts.length })) +
+        (r ? '　<span class="done">✓ ' + esc(t('ll.times', { n: r.n || 0 })) + '</span>' + (r.hit ? '・' + esc(t('ll.heard', { h: r.hit })) : '') : '') + '</span></button>';
+    });
+    h += '<div class="ll-sec" style="margin-top:1rem;">' + esc(t('ll.missTitle')) + '</div>';
+    if (!miss.length) h += '<p class="muted" style="font-size:0.85rem;">' + esc(t('ll.missNone')) + '</p>';
+    else {
+      h += '<button type="button" class="btn" data-missplay="1" style="width:100%; margin:0 0 0.4rem;">' + esc(playing && !cur ? t('ll.stop') : t('ll.missPlay')) + '</button>';
+      miss.slice(0, 20).forEach(k => { h += wordRow(k, '<span class="muted">×' + rec.miss[k] + '</span>', true); });
+    }
+    $('box').innerHTML = h;
+    window.scrollTo(0, 0);
+  }
+  function legend() { return '<span class="t-adj">■ ' + esc(t('ll.adj')) + '</span>　<span class="t-adv">■ ' + esc(t('ll.adv')) + '</span>　<span class="t-verb">■ ' + esc(t('ll.verb')) + '</span>'; }
+  function wordRow(k, extra, unmiss) {
+    const w = W[k];
+    return '<div class="ll-word"><div class="w"><span class="ja t-' + KIND(w) + '">' + CJ.jaHtml(wordF(k)) + '</span><small>' + esc(w[2]) + ' · ' + esc(t('ll.k.' + w[0])) + '</small>' +
+      '<div class="m">' + esc(w[1]) + (extra ? '　' + extra : '') + '</div></div>' +
+      '<button type="button" class="icon-btn" data-wsay="' + esc(k) + '" aria-label="' + esc(t('say.play')) + '">🔊</button>' +
+      (unmiss ? '<button type="button" class="icon-btn" data-unmiss="' + esc(k) + '" aria-label="' + esc(t('ll.gotIt')) + '" title="' + esc(t('ll.gotIt')) + '">✅</button>' : '') + '</div>';
+  }
+
+  /* ---------- 練習 画面 ---------- */
+  const STEPS = ['ll.s1', 'll.s2', 'll.s3', 'll.s4', 'll.s5'];
+  function openP(p) { keepAwake(true); cur = p; step = 0; pos = 0; picks = new Set(); checked = false; showEn = false; listenedOnce = false; opts = makeOpts(p); render(); window.scrollTo(0, 0); }
+  // ③ の チップ：この 文 の 形容詞・副詞（動詞 は 形 が かわりやすい ので 入れない）＋ 出てこない ことば
+  function makeOpts(p) {
+    const ts = targets(p).filter(k => KIND(W[k]) !== 'verb');
+    const all = p.s.map(x => CJ.reading(unmark(x[0])).replace(/\s/g, '')).join('');
+    const pool = Object.keys(W).filter(k => KIND(W[k]) !== 'verb' && !ts.includes(k) && !all.includes(k));
+    const dis = CJ.shuffle(pool).slice(0, Math.min(6, Math.max(4, Math.round(ts.length * 0.6))));
+    return CJ.shuffle(ts.concat(dis));
+  }
+  function render() {
+    if (!cur) return renderList();
+    let h = '<button type="button" class="tiny-btn" data-back="1">← ' + esc(t('ll.list')) + '</button>' +
+      '<h2 style="margin:0.5rem 0 0.2rem;">' + esc(L(cur.title)) + '</h2>' +
+      '<div class="muted" style="font-size:0.8rem; margin-bottom:0.4rem;">' + LV(cur) + '　' + esc(t('ll.sents', { n: cur.s.length })) + '</div>' +
+      '<div class="ll-tabs">' + STEPS.map((s, i) => '<button type="button" data-step="' + i + '" class="' + (i === step ? 'on' : '') + '">' + esc(t(s)) + '</button>').join('') + '</div>';
+    h += [sPrep, sListen, sWords, sBlank, sScript][step]();
+    $('box').innerHTML = h;
+  }
+  function sPrep() {
+    const ts = targets(cur);
+    let h = '<div class="ll-tip">' + esc(t('ll.prepTip')) + '</div>' + CJ.levelSegHtml();
+    ['adj', 'adv', 'verb'].forEach(kd => {
+      const list = ts.filter(k => KIND(W[k]) === kd); if (!list.length) return;
+      h += '<div class="ll-sec t-' + kd + '">' + esc(t('ll.' + kd)) + '（' + list.length + '）</div>' + list.map(k => wordRow(k)).join('');
+    });
+    return h + '<div class="ll-bar" style="margin-top:0.8rem;"><button type="button" class="btn btn-secondary" data-wordsall="1">' + esc(t('ll.allWords')) + '</button><button type="button" class="btn" data-step="1">' + esc(t('ll.toListen')) + '</button></div>';
+  }
+  function sListen() {
+    const pct = Math.round(pos / cur.s.length * 100);
+    return '<div class="ll-tip">' + esc(t('ll.listenTip')) + '</div>' +
+      '<div class="ll-player"><button type="button" class="ll-big" data-play="1" aria-label="' + esc(playing ? t('ll.stop') : t('ll.play')) + '">' + (playing ? '⏸' : '▶') + '</button>' +
+      '<div class="ll-prog"><div style="width:' + pct + '%"></div></div><div class="muted" style="font-size:0.8rem;" id="posLabel">' + esc(t('ll.pos', { a: Math.min(pos + (playing ? 1 : 0), cur.s.length), b: cur.s.length })) + '</div>' +
+      '<div class="ll-ctrl"><button type="button" class="s" data-prev="1">⏮ ' + esc(t('ll.back1')) + '</button><button type="button" class="s' + (loop ? ' on' : '') + '" data-loop="1">🔁 ' + esc(t('ll.loop')) + '</button></div>' +
+      '<div class="ll-ctrl">' + [[0.7, 'll.slow'], [0.9, 'll.normal'], [1.05, 'll.fast']].map(r => '<button type="button" class="s' + (rate === r[0] ? ' on' : '') + '" data-rate="' + r[0] + '">' + esc(t(r[1])) + '</button>').join('') + '</div></div>' +
+      (cur.q && cur.q.length ? '<div class="ll-sec">' + esc(t('ll.think')) + '</div>' + cur.q.map((q, i) => '<div style="font-size:0.9rem; margin-bottom:0.2rem;">Q' + (i + 1) + '. ' + esc(L(q[0])) + '</div>').join('') +
+        '<p class="muted" style="font-size:0.75rem;">' + esc(t('ll.ansLater')) + '</p>' : '') +
+      '<button type="button" class="btn" data-step="2" style="width:100%; margin-top:0.5rem;">' + esc(t('ll.toWords')) + '</button>';
+  }
+  function sWords() {
+    const ts = targets(cur);
+    let h = '<div class="ll-tip">' + esc(t('ll.wordsTip')) + '</div><div class="ll-chips">';
+    opts.forEach(k => {
+      let c = 'll-chip ja';
+      if (checked) c += ts.includes(k) ? (picks.has(k) ? ' ok' : ' miss') : (picks.has(k) ? ' bad' : '');
+      else if (picks.has(k)) c += ' sel';
+      h += '<button type="button" class="' + c + '" data-pick="' + esc(k) + '"' + (checked ? ' disabled' : '') + '>' + CJ.jaHtml(wordF(k)) + '</button>';
+    });
+    h += '</div>';
+    if (!checked) return h + '<button type="button" class="btn" data-check="1" style="width:100%;">' + esc(t('ll.check')) + '</button>';
+    const inOpts = opts.filter(k => ts.includes(k)), hit = inOpts.filter(k => picks.has(k)).length, wrong = [...picks].filter(k => !ts.includes(k)).length;
+    h += '<p style="font-weight:bold; text-align:center; margin:0.4rem 0;">' + esc(t('ll.score', { a: hit, b: inOpts.length })) +
+      (wrong ? '<br><span style="color:var(--t-fg-b91c1c, #b91c1c); font-size:0.85rem;">' + esc(t('ll.wrong', { n: wrong })) + '</span>' : '') + '</p>' +
+      '<p class="ll-legend"><span class="ll-chip ok" style="padding:0 6px;">' + esc(t('ll.cOk')) + '</span> <span class="ll-chip miss" style="padding:0 6px;">' + esc(t('ll.cMiss')) + '</span> <span class="ll-chip bad" style="padding:0 6px;">' + esc(t('ll.cBad')) + '</span></p>';
+    const missed = inOpts.filter(k => !picks.has(k));
+    if (missed.length) h += '<div class="ll-sec">' + esc(t('ll.missedHere')) + '</div>' + missed.map(k => wordRow(k)).join('');
+    if (cur.q && cur.q.length) h += '<div class="ll-sec">' + esc(t('ll.answers')) + '</div>' + cur.q.map((q, i) => '<div style="font-size:0.88rem; margin-bottom:0.3rem;">Q' + (i + 1) + '. ' + esc(L(q[0])) + '<br>→ <b>' + esc(L(q[1][q[2]])) + '</b></div>').join('');
+    return h + '<div class="ll-bar"><button type="button" class="btn btn-secondary" data-step="1">' + esc(t('ll.again')) + '</button><button type="button" class="btn" data-step="3">' + esc(t('ll.toBlank')) + '</button></div>';
+  }
+  function sBlank() {
+    let h = '<div class="ll-tip">' + esc(t('ll.blankTip')) + '</div>' + CJ.levelSegHtml();
+    cur.s.forEach((x, i) => {
+      const ja = sentHtml(x[0], a => { const k = keyOf(a), w = W[k], kd = w ? KIND(w) : 'adj';
+        return '<button type="button" class="ll-blank" data-reveal="' + esc(jaOf(shown(a))) + '" data-t="' + kd + '">（' + esc(t('ll.b.' + kd)) + '）</button>'; });
+      h += '<div class="ll-sent" id="s' + i + '"><div class="row"><div class="jp ja">' + ja + '</div><div class="acts"><button type="button" class="icon-btn" data-ssay="' + i + '" aria-label="' + esc(t('say.play')) + '">🔊</button></div></div></div>';
+    });
+    return h + '<div class="ll-bar" style="margin-top:0.8rem;"><button type="button" class="btn btn-secondary" data-revealall="1">' + esc(t('ll.showAll')) + '</button><button type="button" class="btn" data-step="4">' + esc(t('ll.toScript')) + '</button></div>';
+  }
+  function sScript() {
+    let h = '<p class="ll-legend">' + legend() + '</p>' + CJ.levelSegHtml() +
+      '<div class="ll-bar"><button type="button" class="btn btn-secondary" data-en="1">' + esc(showEn ? t('ll.hideEn') : t('ll.showEn')) + '</button>' +
+      '<button type="button" class="btn btn-secondary" data-play="1">' + esc(playing ? t('ll.stop') : t('ll.playRead')) + '</button></div>';
+    cur.s.forEach((x, i) => {
+      const ja = sentHtml(x[0], a => { const w = W[keyOf(a)]; return '<mark class="t-' + (w ? KIND(w) : 'adj') + '">' + jaOf(shown(a)) + '</mark>'; });
+      h += '<div class="ll-sent" id="s' + i + '"><div class="row"><div class="jp ja">' + ja + '</div><div class="acts"><button type="button" class="icon-btn" data-ssay="' + i + '" aria-label="' + esc(t('say.play')) + '">🔊</button></div></div>' +
+        (showEn ? '<div class="tr">' + esc(x[1]) + '</div>' : '') + '</div>';
+    });
+    return h + '<div class="ll-tip" style="margin-top:0.8rem;">' + esc(t('ll.scriptTip')) + '</div>' +
+      '<div class="ll-bar"><button type="button" class="btn btn-secondary" data-step="1">' + esc(t('ll.earsOnly')) + '</button><button type="button" class="btn" data-back="1">' + esc(t('ll.list')) + '</button></div>';
+  }
+
+  /* ---------- 再生 ---------- */
+  function play(from) {
+    stop(); playing = true; pos = from; const tag = playTag; render();
+    const nextOne = () => {
+      if (tag !== playTag || !cur) return;
+      if (pos >= cur.s.length) {
+        if (!listenedOnce) { listenedOnce = true; const r = getRec(), p = r.p[cur.id] || { n: 0 }; p.n++; p.d = CJ.dateKey(); r.p[cur.id] = p; saveRec(r); CJ.markStudied(); }
+        if (loop && step === 1) { pos = 0; setTimeout(nextOne, 1200); return; }
+        playing = false; pos = step === 1 ? cur.s.length : 0; render(); return;
+      }
+      if (step === 1) { const pl = $('posLabel'); if (pl) pl.textContent = t('ll.pos', { a: pos + 1, b: cur.s.length }); const bar = document.querySelector('.ll-prog div'); if (bar) bar.style.width = Math.round((pos + 1) / cur.s.length * 100) + '%'; }
+      if (step === 4) { document.querySelectorAll('.ll-sent.now').forEach(e => e.classList.remove('now')); const el = $('s' + pos); if (el) { el.classList.add('now'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+      speakThen(speechOf(cur.s[pos][0]), rate, () => { if (tag !== playTag) return; pos++; setTimeout(nextOne, 450); });
+    };
+    nextOne();
+  }
+  // ことば を 順 に（録音 の 声 が あれば それ）。withEx なら 例文 も つづけて
+  function playWords(list, withEx) {
+    stop(); playing = true; const tag = playTag; let i = 0;
+    const next = () => {
+      if (tag !== playTag || i >= list.length) { if (tag === playTag) { playing = false; if (!cur) renderList(); } return; }
+      const k = list[i++], ex = withEx ? exampleOf(k) : null;
+      CJ.speak(k, false, () => {
+        if (tag !== playTag) return;
+        if (ex) setTimeout(() => speakThen(speechOf(ex[0]), rate, () => setTimeout(next, 600)), 300); else setTimeout(next, 500);
+      });
+    };
+    next();
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.open) return openP(DATA.find(p => p.id === d.open));
+    if (d.back) { history.replaceState(null, '', 'listen.html'); return renderList(); }
+    if (d.step != null) { stop(); step = Number(d.step); if (step === 1 && pos >= cur.s.length) pos = 0; render(); window.scrollTo(0, 0); return; }
+    if (d.wsay) { stop(); CJ.speak(d.wsay); return; }
+    if (d.wordsall) { playWords(targets(cur), false); return; }
+    if (d.play) { if (playing) { stop(); render(); } else play(step === 1 && pos < cur.s.length ? pos : 0); return; }
+    if (d.prev) { play(Math.max(0, pos - 1)); return; }
+    if (d.loop) { loop = !loop; b.classList.toggle('on', loop); return; }
+    if (d.rate) { rate = Number(d.rate); document.querySelectorAll('[data-rate]').forEach(x => x.classList.toggle('on', Number(x.dataset.rate) === rate)); return; }
+    if (d.pick) { if (picks.has(d.pick)) picks.delete(d.pick); else picks.add(d.pick); b.classList.toggle('sel'); return; }
+    if (d.check) {
+      checked = true;
+      const ts = targets(cur), inOpts = opts.filter(k => ts.includes(k)), r = getRec(), p = r.p[cur.id] || { n: 0 };
+      inOpts.forEach(k => { if (!picks.has(k)) r.miss[k] = (r.miss[k] || 0) + 1; else if (r.miss[k]) r.miss[k] = Math.max(0, r.miss[k] - 1); });
+      p.hit = inOpts.filter(k => picks.has(k)).length + '/' + inOpts.length; p.d = CJ.dateKey(); r.p[cur.id] = p; saveRec(r); CJ.markStudied();
+      render(); return;
+    }
+    if (d.reveal != null && b.classList.contains('ll-blank')) { const s = document.createElement('mark'); s.className = 't-' + d.t; s.innerHTML = d.reveal; b.replaceWith(s); return; }
+    if (d.revealall) { document.querySelectorAll('.ll-blank').forEach(x => x.click()); return; }
+    if (d.ssay != null) { stop(); speakThen(speechOf(cur.s[Number(d.ssay)][0]), rate, () => {}); return; }
+    if (d.en) { showEn = !showEn; render(); return; }
+    if (d.missplay) { if (playing) { stop(); renderList(); return; } const r = getRec(); playWords(Object.keys(r.miss).filter(k => W[k] && r.miss[k] > 0).sort((a, c) => r.miss[c] - r.miss[a]).slice(0, 20), true); b.textContent = t('ll.stop'); return; }
+    if (d.unmiss) { const r = getRec(); delete r.miss[d.unmiss]; saveRec(r); CJ.toast(t('ll.removed')); renderList(); }
+  });
+  window.addEventListener('pagehide', () => { stop(); keepAwake(false); });
+  document.addEventListener('cj:lang', () => (cur ? render() : renderList()));
+  document.addEventListener('cj:kanji', () => { if (!playing) (cur ? render() : renderList()); });   // ひらがな／ふりがな／漢字 を かえたら 描き直す
+
+  const qid = new URLSearchParams(location.search).get('id');
+  if (qid && DATA.some(p => p.id === qid)) openP(DATA.find(p => p.id === qid)); else renderList();
+})();
+</script>
+</body>
+</html>

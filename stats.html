@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Stats – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="マルちゃんのペース">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div class="sa-tabs" role="tablist">
+    <button type="button" role="tab" data-tab="stats" data-i18n="sa.stats"></button>
+    <button type="button" role="tab" data-tab="ach" data-i18n="sa.ach"></button>
+    <button type="button" role="tab" data-tab="can" data-i18n="sa.can"></button>
+  </div>
+
+  <section id="paneStats">
+    <div id="saLevel"></div>
+    <div class="sa-tiles" id="saTiles"></div>
+    <div class="card streak-card">
+      <h2 data-i18n="sa.week"></h2>
+      <div class="streak-week" id="skWeek"></div>
+      <p class="muted streak-msg" id="skMsg"></p>
+      <div class="sk-rest" id="skRest"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="home.progress"></h2>
+      <div id="saBars"></div>
+      <a class="btn" id="mistakeBtn" href="quiz.html?mode=mistakes" style="display:none; margin-top:1rem;"></a>
+    </div>
+  </section>
+
+  <section id="paneCan" hidden><div id="saCan"></div></section>
+
+  <section id="paneAch" hidden>
+    <p class="muted" style="margin:0 0 0.8rem;" data-i18n="sa.achDesc"></p>
+    <div id="saAch"></div>
+  </section>
+</main>
+
+<script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="level-cards-n5.js"></script>
+<script src="level-cards-n4.js"></script>
+<script src="level-cards-n3.js"></script>
+<script src="data.js"></script>
+<script src="kanji-data.js"></script>
+<script src="words-data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="course-data.js"></script>
+<script src="course-data2.js"></script>
+<script src="course-data3.js"></script>
+<script src="course-data4.js"></script>
+<script src="common.js"></script>
+<script>
+/* 📊 きろく と 🏆 じっせき（v113）。あたらしい データ は つくらない：いま ある 記録（cj_data の history・learned など）から 毎回 計算 する */
+(function () {
+  const D = window.CJ_DATA, K = window.CJ_KANJI, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
+  const wdName = i => (CJ.lang() === 'ja' && CJ.jaStyle() === 'kanji' ? '日|月|火|水|木|金|土' : t('sk.wd')).split('|')[i];
+  const num = n => Number(n).toLocaleString('en-US');
+
+  // いちばん 長く つづいた 日数（おやすみ チケット は 数えない、ふつう の 連続）
+  function bestRun(history) {
+    const ks = Object.keys(history).filter(k => history[k]).sort();
+    let best = 0, run = 0, prev = null;
+    ks.forEach(k => {
+      const d = new Date(k + 'T12:00:00');
+      run = prev && Math.round((d - prev) / 864e5) === 1 ? run + 1 : 1;
+      best = Math.max(best, run); prev = d;
+    });
+    return best;
+  }
+  function counts() {
+    const d = CJ.getData();
+    const ids = new Set(D.CARDS.map(c => c.id)), ks = new Set(K.KANJI.map(k => k.k)), ws = new Set(window.CJ_WORDS.WORDS.map(w => w.id));
+    const cur = CJ.streakInfo(d.history).n;
+    return {
+      d, cur, best: Math.max(cur, bestRun(d.history)), days: Object.keys(d.history).filter(k => d.history[k]).length,
+      cards: d.learned.filter(x => ids.has(x)).length, cardsAll: D.CARDS.length,
+      kanji: d.kanji.filter(x => ks.has(x)).length, kanjiAll: K.KANJI.length,
+      words: d.words.filter(x => ws.has(x)).length, wordsAll: ws.size,
+      pref: d.pref.length, quizOk: d.quiz.correct, quizAll: d.quiz.total,
+      read: Object.keys(d.read).filter(k => d.read[k] >= CJ.PASS_SCORE).length,
+      both: Object.keys(d.daily).filter(k => { const v = d.daily[k] || {}; return v.lunch && v.lunch.s && ((v.night && v.night.s) || (v.pat && v.pat.s)); }).length
+    };
+  }
+
+  // 📚 いま の レベル の すすみぐあい（v116）。8わり で「つぎ の レベル へ」
+  function renderLevel() {
+    const lv = CJ.studyLevel();
+    if (lv === 'all') { $('saLevel').innerHTML = CJ.levelUpHtml(true) || '<div class="card"><h2>📚 ' + esc(t('sa.lvT')) + '</h2><p class="muted">' + esc(t('sa.lvNone')) + '</p>' + CJ.levelPickHtml() + '</div>'; return; }
+    const p = CJ.levelProgress(lv), pc = Math.round(p.pct * 100);
+    const bar = (icon, key, a) => '<div class="sa-bar"><div class="sa-bar-h"><span>' + icon + ' ' + esc(t(key)) + '</span><b>' + a[0] + ' / ' + a[1] + '</b></div><div class="progress"><div style="width:' + (a[1] ? Math.round(a[0] / a[1] * 100) : 0) + '%"></div></div></div>';
+    $('saLevel').innerHTML = '<div class="card"><h2>📚 ' + esc(t('sa.lvT')) + ' — ' + esc(CJ.levelName(lv)) + ' <span class="sa-lvpc">' + pc + '%</span></h2>' +
+      '<p class="muted" style="margin-bottom:0.6rem;">' + esc(t('sa.lvDesc')) + '</p>' + bar('🗣️', 'sa.lvCards', p.cards) + bar('📝', 'st.words', p.words) + CJ.levelPickHtml() + '</div>' + CJ.levelUpHtml(true);
+  }
+  function renderStats() {
+    renderLevel();
+    const c = counts(), d = c.d, today = CJ.dateKey();
+    const tile = (n, key, cls) => '<div class="sa-tile ' + cls + '"><b>' + num(n) + '</b><span>' + esc(t(key)) + '</span></div>';
+    $('saTiles').innerHTML = tile(c.cur, 'sa.t.streak', 'c1') + tile(c.best, 'sa.t.best', 'c2') + tile(c.days, 'sa.t.days', 'c3');
+    const days = [];
+    for (let i = 6; i >= 0; i--) { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - i); days.push(x); }
+    const info = CJ.streakInfo(d.history);
+    $('skWeek').innerHTML = days.map(x => {
+      const k = CJ.dateKey(x), on = !!d.history[k], rest = info.rest.includes(k);
+      return '<span class="sk-day' + (on ? ' on' : rest ? ' rest' : '') + (k === today ? ' today' : '') + '"><i>' + (on ? '🔥' : rest ? '🧊' : '・') + '</i>' + esc(wdName(x.getDay())) + '</span>';
+    }).join('');
+    $('skMsg').textContent = t(d.history[today] ? 'sk.doneToday' : c.cur ? 'sk.keep' : 'sk.start');
+    const used = CJ.restUsedThisWeek(d.history);
+    $('skRest').textContent = used ? t('sk.restUsed', { d: wdName(new Date(used + 'T12:00:00').getDay()) }) : t('sk.restReady');
+    $('skRest').classList.toggle('used', !!used);
+    const bar = (icon, key, n, all, txt) => '<div class="sa-bar"><div class="sa-bar-h"><span>' + icon + ' ' + esc(t(key)) + '</span><b>' + esc(txt || (num(n) + ' / ' + num(all))) + '</b></div>' +
+      '<div class="progress"><div style="width:' + (all ? Math.min(100, Math.round(n / all * 100)) : 0) + '%"></div></div></div>';
+    $('saBars').innerHTML = bar('🃏', 'st.cards', c.cards, c.cardsAll) + bar('🈶', 'st.kanji', c.kanji, c.kanjiAll) + bar('📝', 'st.words', c.words, c.wordsAll) +
+      bar('🗾', 'sa.pref', c.pref, 47) + bar('❓', 'st.acc', c.quizOk, c.quizAll, c.quizAll ? Math.round(c.quizOk / c.quizAll * 100) + '%' : '–');
+    const nWrong = Object.keys(d.wrong).length;
+    $('mistakeBtn').style.display = nWrong ? '' : 'none';
+    $('mistakeBtn').textContent = t('home.mistakes', { n: nWrong });
+  }
+
+  // 🏆 じっせき：だんかい（★）ごと の 目標。とどいた 数 だけ ★
+  const ACH = [
+    ['🔥', 'best', [3, 7, 14, 30, 60, 100]],
+    ['📅', 'days', [1, 10, 30, 100, 200, 365]],
+    ['🌗', 'both', [1, 7, 30, 100]],
+    ['🃏', 'cards', [10, 30, 100, 300, 600]],
+    ['📝', 'words', [10, 50, 100, 200]],
+    ['🈶', 'kanji', [5, 20, 50, 80]],
+    ['❓', 'quizOk', [10, 50, 200, 500]],
+    ['📜', 'read', [1, 5, 15, 30]],
+    ['🗾', 'pref', [5, 15, 30, 47]]
+  ];
+  function renderAch() {
+    const c = counts();
+    $('saAch').innerHTML = ACH.map(([icon, key, goals]) => {
+      const n = c[key], lv = goals.filter(g => n >= g).length, max = lv === goals.length, next = max ? goals[goals.length - 1] : goals[lv];
+      const prevG = lv ? goals[lv - 1] : 0, pct = max ? 100 : Math.round((n - prevG) / (next - prevG) * 100);
+      return '<div class="card sa-ach' + (lv ? ' got' : '') + (max ? ' max' : '') + '">' +
+        '<div class="sa-medal"><span>' + icon + '</span><em>' + (lv ? t('sa.lv', { n: lv }) : '—') + '</em></div>' +
+        '<div class="sa-ach-b"><div class="sa-ach-t">' + esc(t('sa.a.' + key)) + '</div>' +
+        '<div class="sa-ach-d">' + esc(max ? t('sa.max') : t('sa.a.' + key + (next === 1 && CJ_I18N['sa.a.' + key + '.d1'] ? '.d1' : '.d'), { n: num(next) })) + '</div>' +
+        '<div class="progress"><div style="width:' + Math.max(0, Math.min(100, pct)) + '%"></div></div>' +
+        '<div class="sa-ach-n">' + num(n) + ' / ' + num(next) + ' <span class="sa-stars" aria-hidden="true">' + goals.map((g, i) => i < lv ? '★' : '☆').join('') + '</span></div></div></div>';
+    }).join('');
+  }
+
+  function setTab(tab) {
+    document.querySelectorAll('.sa-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    $('paneStats').hidden = tab !== 'stats'; $('paneAch').hidden = tab !== 'ach'; $('paneCan').hidden = tab !== 'can';
+    if (history.replaceState) history.replaceState(null, '', tab === 'stats' ? location.pathname : '#' + tab);
+  }
+  document.querySelector('.sa-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+  // 🎯 できる こと（v121）：コース の ユニット を おえる と ふえる。いま の 数 ＝ おえた ユニット
+  function renderCan() {
+    const C = window.CJ_COURSE; if (!C || !C.CANDO) { $('saCan').innerHTML = ''; return; }
+    const rec = CJ.courseRec(), done = C.UNITS.filter(u => C.unitDone(u, rec)).length, all = C.UNITS.length;
+    const ok = id => id === 'n5' ? C.UNITS.filter(u => u.lv === 'n5').every(u => C.unitDone(u, rec)) : (C.UNITS.find(u => u.id === id) && C.unitDone(C.UNITS.find(u => u.id === id), rec));
+    const nOf = id => id === 'n5' ? all : C.UNITS.findIndex(u => u.id === id) + 1;
+    let firstTodo = true;
+    $('saCan').innerHTML = '<div class="card can-head"><div class="can-score">🎯 <b>' + done + '</b><span>/ ' + all + '</span></div><p class="muted">' + esc(t('sa.canDesc')) + '</p>' +
+      '<a class="btn" href="course.html">📚 ' + esc(t('co.title')) + '</a></div>' +
+      '<div class="can-list">' + C.CANDO.map(c => { const got = ok(c[0]), next = !got && firstTodo; if (next) firstTodo = false;
+        return '<div class="can-row' + (got ? ' got' : '') + (next ? ' next' : '') + '"><span class="can-dot">' + (got ? '✓' : c[1]) + '</span><div><small>' + esc(t('co.unit', { n: nOf(c[0]) })) + (next ? ' · ' + esc(t('sa.canNext')) : '') + '</small><b>' + esc(CJ.lang() === 'en' ? c[2] : CJ.jaText(c[3])) + '</b></div></div>'; }).join('') + '</div>';
+  }
+  function renderAll() { renderStats(); renderAch(); renderCan(); }
+  document.addEventListener('cj:lang', renderAll);
+  document.addEventListener('cj:level', renderAll);
+  renderAll();
+  setTab(location.hash === '#ach' ? 'ach' : location.hash === '#can' ? 'can' : 'stats');
+})();
+</script>
+</body>
+</html>
