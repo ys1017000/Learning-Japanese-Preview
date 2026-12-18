@@ -30,9 +30,6 @@
   .mn-ul { margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.9rem; }
   .mn-jp { font-size: 0.75rem; margin: 0.3rem 0 0.1rem; }
   #body .ja { line-height: 1.95; }
-  .mn-vs { margin: 0.6rem 0; background:var(--t-bg-f8fafc, #f8fafc); border:1px solid var(--border); border-radius:12px; padding: 0.6rem 0.7rem; }
-  .mn-vs-row { margin-top: 0.4rem; }
-  .mn-vs-row p { margin: 0.15rem 0 0; font-size: 0.9rem; }
 </style>
 </head>
 <body>
@@ -86,12 +83,6 @@
       (o.from || []).map(id => '<button type="button" class="chip" data-go="' + id + '">' + ALL[id].o.icon + ' ' + esc(nameOf(id)) + '</button>').join('') +
       (o.plus ? '<span class="chip" style="cursor:default;">🌧️ ' + esc(CJ.tx(o, 'plus')) + '</span>' : '') + '</div>';
   }
-  function vsHtml(id, title, jpH, jp, otH, ot, noteKey) {
-    return '<div class="mn-vs"><div class="omi-sub" style="margin-top:0;">⚖️ ' + esc(title) + '</div>' +
-      '<div class="mn-vs-row"><b>🇯🇵 ' + esc(jpH) + '</b><p>' + jp + '</p></div>' +
-      '<div class="mn-vs-row"><b>🌍 ' + esc(otH) + '</b><p>' + ot + '</p></div>' +
-      '<p class="muted" style="margin:0; font-size:0.78rem;">' + TJ(id, noteKey || 'mn.vsNote') + '</p></div>';
-  }
   // 💡 ひとこと を カード の いちばん 上 に（v103）
   const hitoHtml = id => { const o = ALL[id] && ALL[id].o; return o && o.hito ? '<div class="mn-hito">💡 ' + F(id, o, 'hito') + '</div>' : ''; };
   const det = (id, icon, head, body) => '<details class="gr hol" id="x-' + id + '" data-id="' + id + '"' + (open[id] ? ' open' : '') + '><summary><span class="hol-ic">' + icon + '</span>' +
@@ -135,14 +126,6 @@
         '<div class="omi-sub">' + esc(t('kt.mean')) + '</div><p style="margin-top:0;">' + F(o.id, o, 'mean') + '</p>' +
         '<div class="omi-sub">' + esc(t('kt.why')) + '</div><p style="margin-top:0;">' + F(o.id, o, 'why') + '</p>' + wordBox(o.ex, 'ev-say', t('ev.say')))).join('') +
       closeCard('mn.closeT', 'kt.close');
-  }
-  function wowHtml() {
-    return '<p class="muted mn-lead">' + TJ('ws.intro', 'ws.intro') + '</p>' + jpBtn('ws.intro') + M.SURPRISES.map(o => det(o.id, o.icon, '<b class="ja">' + CJ.jaHtml(o.ja) + '</b><span class="muted">' + esc(o.en) + '</span>',
-        '<div class="romaji">' + esc(o.ja[1]) + '</div>' + CJ.sayBtns(o.ja[0]) + jpBtn(o.id) + '<p>' + F(o.id, o, 'what') + '</p>' + fromHtml(o) +
-        '<div class="omi-sub">' + esc(t('ws.why')) + '</div><ul class="mn-ul">' + o.bg.map(x => '<li>' + B(o.id, x[0], x[1]) + '</li>').join('') + '</ul>' +
-        '<div class="mn-good"><b>☀️ ' + esc(t('sd.good')) + '</b><p>' + F(o.id, o, 'good') + '</p></div>' +
-        '<div class="mn-bad"><b>🌙 ' + esc(t('sd.bad')) + '</b><p>' + F(o.id, o, 'bad') + '</p></div>' + wordBox(o.say, 'ev-say', t('ev.say')))).join('') +
-      closeCard('mn.closeT', 'ws.close');
   }
 
   function rootsHtml() {
