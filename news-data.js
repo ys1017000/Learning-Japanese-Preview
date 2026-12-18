@@ -4,10 +4,10 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
-    { id: 'v132-p11', d: [2026, 12, 19], icon: '🔤', link: 'manners.html',
-      title: 'Fixed kanji conversion for spaced Japanese text',
-      titleJa: 'スペース で わけた にほんご が かんじ に なる ように しゅうせい',
-      text: 'Fixed the word lookup so Japanese words separated by spaces are converted correctly in kanji mode, including long culture explanations.',
+    { id: 'v132-p12', d: [2026, 12, 19], icon: '🔤', link: 'manners.html',
+      title: 'Kanji mode now converts spaced Japanese words correctly',
+      titleJa: 'スペース で わけた にほんご も ただしく かんじ に へんかん',
+      text: 'Fixed word splitting in the kanji converter so dictionary lookups work for spaced Japanese text, including long culture explanations.',
       textJa: 'ことば の あいだ に スペース が ある にほんご でも、 かんじ モード で ただしく かんじ に かわる ように なおしました。 ながい ぶんか の せつめい にも はんえい します。' },
     { id: 'v132-p10', d: [2026, 12, 19], icon: '🔤', link: 'manners.html',
       title: 'Final kanji dictionary pass for new culture text',
