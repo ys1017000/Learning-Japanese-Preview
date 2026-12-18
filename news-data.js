@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p10', d: [2026, 12, 19], icon: '🔤', link: 'manners.html',
+      title: 'Final kanji dictionary pass for new culture text',
+      titleJa: 'あたらしい ぶんか の ことば の かんじ を さいご に かくにん',
+      text: 'Added kanji for the remaining key words in the expanded culture backgrounds, while keeping words with ambiguous meanings marked in context.',
+      textJa: 'くわしく なった ぶんか の はいけい で、 まだ ひらがな だった たいせつ な ことば に かんじ を ついか しました。' },
     { id: 'v132-p9', d: [2026, 12, 19], icon: '📖', link: 'manners.html',
       title: 'Every culture background is now 500–1,000 Japanese characters',
       titleJa: 'ぶんか の はいけい を 500〜1000もじ に',
