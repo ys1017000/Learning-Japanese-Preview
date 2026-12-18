@@ -52,7 +52,7 @@
 (function () {
   const M = window.CJ_MANNERS, $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
   const TABS = [['history','🏛️','History & politics','れきし ・ せいじ'],['economy','📈','Economy & society','けいざい ・ しゃかい'],['relationships','🤝','Relationships','にんげん かんけい'],['romance','❤️','Romance & family','れんあい ・ かぞく'],['work','💼','Work','しごと'],['manners','🙇','Manners & daily life','マナー ・ まいにち の くらし'],['religion','⛩️','Religion & beliefs','しゅうきょう ・ しんこう'],['traditions','🎎','Traditions & culture','でんとう ・ ぶんか'],['modern','🏙️','Modern Japan','いま の にほん']];
-  let tab = TABS.some(x => x[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'values';
+  let tab = TABS.some(x => x[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'relationships';
   const open = {};   // id → ひらいて いる か（描き直して も そのまま）
   const jpOn = {};   // 英語 の 画面 で「🇯🇵 日本語 で 読む」に した もの（id → true）
   // 👆 長い せつめい：日本語 の とき は ことば を タップ できる 文（v101）。en ＝ 英語、ja ＝ ひらがな の 文
@@ -93,7 +93,7 @@
   function mannersHtml() {
     return sec('mn.manners') + M.MANNERS.map(o => det(o.id, o.icon, '<b class="ja">' + CJ.jaHtml(o.ja) + '</b><span class="muted">' + esc(o.en) + '</span>',
       '<div class="romaji">' + esc(o.ja[1]) + '</div>' + CJ.sayBtns(o.ja[0]) + fromHtml(o) + jpBtn(o.id) + '<p>' + F(o.id, o, 'why') + '</p>' +
-      wordBox(o.say, 'ev-say', t('ev.say')))).join('') + closeCard('mn.closeT', 'mn.close');
+      wordBox(o.say, 'ev-say', t('ev.say')))).join('');
   }
   function safetyHtml() {
     return '<p class="muted mn-lead">' + TJ('sf.intro', 'sf.intro') + '</p>' + jpBtn('sf.intro') + M.SAFETY.map((o, i) => det(o.id, o.icon, '<b>' + (i + 1) + '. ' + esc(CJ.tx(o, 'title')) + '</b>',
@@ -153,15 +153,26 @@
     const pages = {
       history: rootsHtml() + cultureCards('history'),
       economy: cultureCards('economy'),
-      relationships: valuesHtml() + sidesHtml(),
+      relationships: valuesHtml() + sidesHtml() + cultureCards('relationships'),
       romance: cultureCards('romance'),
       work: cultureCards('work'),
-      manners: mannersHtml() + dailyCustomsHtml(),
+      manners: mannersHtml() + dailyCustomsHtml() + cultureCards('manners'),
       religion: cultureCards('religion'),
-      traditions: wordsHtml(),
+      traditions: wordsHtml() + cultureCards('traditions'),
       modern: safetyHtml() + cultureCards('modern')
     };
-    $('body').innerHTML = pages[tab] || pages.history;
+    const summaries = {
+      history: closeCard('mn.closeT', 'history'),
+      economy: closeCard('mn.closeT', 'economy'),
+      relationships: closeCard('mn.closeT', 'relationships'),
+      romance: closeCard('mn.closeT', 'romance'),
+      work: closeCard('mn.closeT', 'work'),
+      manners: closeCard('mn.closeT', 'mn.close'),
+      religion: closeCard('mn.closeT', 'religion'),
+      traditions: closeCard('mn.closeT', 'traditions'),
+      modern: closeCard('mn.closeT', 'modern')
+    };
+    $('body').innerHTML = (pages[tab] || pages.history) + (summaries[tab] || summaries.history);
   }
   function setTab(k) { tab = k; try { history.replaceState(null, '', '#' + k); } catch (e) {} render(); }
   document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.id) open[d.dataset.id] = d.open; }, true);
