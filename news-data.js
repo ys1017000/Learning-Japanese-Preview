@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p3', d: [2026, 12, 19], icon: '🧭', link: 'manners.html',
+      title: 'More background: why Japanese customs developed',
+      titleJa: 'にほん の しゅうかん の はいけい を くわしく',
+      text: 'Every culture topic now includes a clearer explanation of the historical and social conditions behind it. Numbering has been removed from topic headings, and the five roots are now presented as five useful lenses rather than the only origins of Japanese manners.',
+      textJa: 'それぞれ の ぶんか の はなし に、 れきし や しゃかい の じょうきょう から、 なぜ そう なった のか を くわしく ついか しました。 みだし の ばんごう を なくし、 5つ の ルーツ は、 マナー を かんがえる ため の 5つ の はいけい と して せつめい して います。' },
     { id: 'v132-p2', d: [2026, 12, 19], icon: '🗾', link: 'manners.html',
       title: 'More detail in all nine Japan culture topics', titleJa: '9つ の ジャンル の はなし を くわしく',
       text: 'Added new topics on history, social security, group relationships, dating, workplace decisions, omiyage, Obon, local festivals and disaster preparation. Each topic explains its background, good points and challenges. The one-sentence summary now appears at the bottom of each category.',
