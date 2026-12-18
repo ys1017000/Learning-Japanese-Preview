@@ -22,6 +22,8 @@
   .mn-tabs button { padding-left: 2px; padding-right: 2px; }
   .mn-ex li { margin-bottom: 0.45rem; }
   .mn-lead { margin: 0.8rem 0 0.4rem; font-size: 0.88rem; }
+  .mn-origin { border-radius:12px; padding:0.55rem 0.7rem; margin:0.55rem 0; background:var(--t-bg-f6faf7, #f6faf7); border:1px solid var(--border); }
+  .mn-origin p { margin:0.25rem 0 0; font-size:0.9rem; }
   .mn-good, .mn-bad { border-radius:12px; padding: 0.5rem 0.7rem; margin: 0.5rem 0; }
   .mn-good { background:var(--t-bg-fffbeb, #fffbeb); border:1px solid var(--t-bd-fde68a, #fde68a); }
   .mn-bad { background:var(--t-bg-f1f5f9, #f1f5f9); border:1px solid var(--t-bd-cbd5e1, #cbd5e1); }
@@ -95,12 +97,12 @@
       wordBox(o.say, 'ev-say', t('ev.say')))).join('');
   }
   function safetyHtml() {
-    return '<p class="muted mn-lead">' + TJ('sf.intro', 'sf.intro') + '</p>' + jpBtn('sf.intro') + M.SAFETY.map((o, i) => det(o.id, o.icon, '<b>' + (i + 1) + '. ' + esc(CJ.tx(o, 'title')) + '</b>',
+    return '<p class="muted mn-lead">' + TJ('sf.intro', 'sf.intro') + '</p>' + jpBtn('sf.intro') + M.SAFETY.map(o => det(o.id, o.icon, '<b>' + esc(CJ.tx(o, 'title')) + '</b>',
         fromHtml(o) + jpBtn(o.id) + '<p>' + F(o.id, o, 'jp') + '</p>' + wordBox(o.word, 'mn-word', t('mn.word')))).join('') +
       '<div class="card" style="margin-top:1rem;"><b>' + esc(t('sf.realT')) + '</b><ul class="mn-ul">' + M.SAFETY_REAL.map(x => '<li>' + B('real', x[0], x[1]) + '</li>').join('') + '</ul>' + jpBtn('real') + '</div>';
   }
   function sidesHtml() {
-    return '<p class="muted mn-lead">' + TJ('sd.intro', 'sd.intro') + '</p>' + jpBtn('sd.intro') + M.SIDES.map((o, i) => det(o.id, o.icon, '<b>' + (i + 1) + '. ' + esc(CJ.tx(o, 'title')) + '</b>',
+    return '<p class="muted mn-lead">' + TJ('sd.intro', 'sd.intro') + '</p>' + jpBtn('sd.intro') + M.SIDES.map(o => det(o.id, o.icon, '<b>' + esc(CJ.tx(o, 'title')) + '</b>',
         fromHtml(o) + jpBtn(o.id) + '<div class="mn-good"><b>☀️ ' + esc(t('sd.good')) + '</b><p>' + F(o.id, o, 'good') + '</p></div>' +
         '<div class="mn-bad"><b>🌙 ' + esc(t('sd.bad')) + '</b><p>' + F(o.id, o, 'bad') + '</p></div>' + wordBox(o.word, 'mn-word', t('mn.word')))).join('');
   }
@@ -110,7 +112,7 @@
     if (i < 0) return B(id, x[0], x[1]);
     return '<b>' + (ja ? CJ.tapText(s.slice(0, i)) : esc(s.slice(0, i))) + '</b>' + (ja ? '：' : ': ') + (ja ? CJ.tapText(s.slice(i + 1)) : esc(s.slice(i + 2))); };
   function valuesHtml() {
-    return '<p class="muted mn-lead">' + TJ('vl.intro', 'vl.intro') + '</p>' + jpBtn('vl.intro') + M.VALUES.map((o, i) => det(o.id, o.icon, '<b>' + (i + 1) + '. ' + esc(CJ.tx(o, 'title')) + '</b>',
+    return '<p class="muted mn-lead">' + TJ('vl.intro', 'vl.intro') + '</p>' + jpBtn('vl.intro') + M.VALUES.map(o => det(o.id, o.icon, '<b>' + esc(CJ.tx(o, 'title')) + '</b>',
         fromHtml(o) + jpBtn(o.id) + '<p>' + F(o.id, o, 'text') + '</p>' +
         '<div class="omi-sub">' + esc(t('vl.ex')) + '</div><ul class="mn-ul mn-ex">' + o.ex.map(x => '<li>' + exLine(o.id, x) + '</li>').join('') + '</ul>' +
         '<div class="mn-good"><b>' + esc(t('vl.tip')) + '</b><p>' + F(o.id, o, 'tip') + '</p></div>' + wordBox(o.word, 'mn-word', t('mn.word')))).join('');
@@ -124,13 +126,14 @@
   }
 
   function rootsHtml() {
-    return sec('mn.roots') + M.ROOTS.map((r, i) => det(r.id, r.icon, '<b>' + (i + 1) + '. ' + esc(CJ.tx(r, 'title')) + '</b>',
+    return sec('mn.roots') + '<p class="muted mn-lead">' + TJ('mn.rootsNote', 'mn.rootsNote') + '</p>' + jpBtn('mn.rootsNote') + M.ROOTS.map(r => det(r.id, r.icon, '<b>' + esc(CJ.tx(r, 'title')) + '</b>',
       jpBtn(r.id) + '<p>' + F(r.id, r, 'text') + '</p>' + wordBox(r.word, 'mn-word', t('mn.word')))).join('');
   }
   function cultureCards(category) {
     return M.CULTURE_TOPICS.filter(o => o.category === category).map(o =>
       det(o.id, o.icon, '<b>' + esc(CJ.lang() === 'ja' ? CJ.jaText(o.titleJa) : o.title) + '</b>',
         jpBtn(o.id) + '<p>' + F(o.id, o, 'text') + '</p>' +
+        (o.background ? '<div class="mn-origin"><b>🧭 ' + esc(t('mn.background')) + '</b><p>' + F(o.id, o, 'background') + '</p></div>' : '') +
         '<div class="mn-good"><b>☀️ ' + esc(t('sd.good')) + '</b><p>' + F(o.id, o, 'good') + '</p></div>' +
         '<div class="mn-bad"><b>🌙 ' + esc(t('sd.bad')) + '</b><p>' + F(o.id, o, 'bad') + '</p></div>')).join('');
   }
