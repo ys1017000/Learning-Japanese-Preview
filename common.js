@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v132-p11';
+  const APP_VERSION = 'v132-p12';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -66,7 +66,7 @@
     // HTML の タグ の 中 は さわらない。ことば は スペース と 句読点 で 区切る
     return String(str).split(/(<[^>]*>)/).map(part => {
       if (part.startsWith('<')) return part;
-      const s = part.split(/(\s+|[、。！？「」（）・：…—〜→←＋/]|[0-9０-９]+)).map(w => JK[w] || w).join('');
+      const s = part.split(/(\s+|[、。！？「」（）・：…—〜→←＋/]|[0-9０-９]+)/).map(w => JK[w] || w).join('');
       // 日本語 どうし の あいだ の スペース を 消す（英語・数字 の まわり は のこす）
       return s.replace(/([぀-ヿ一-鿿々ー、。！？「」（）・〜)])[ ]+(?=[぀-ヿ一-鿿々ー、。！？「」（）・〜])/g, '$1');
     }).join('')
@@ -80,7 +80,7 @@
   // ひらがな の 文（スペース 区切り）を、タップ できる 書き方（{漢字|よみ}）に する。CJ_JK と 文 の 中 の {漢字|よみ} を つかう（v101）
   function jaMarkup(s) {
     const JK = window.CJ_JK || {};
-    return String(s || '').split(/(\{[^{}]+\}|\s+|[、。！？「」（）・：…—〜→←＋/]|[0-9０-９]+)).map(w => (w && JK[w]) ? JK[w].replace(/([一-鿿々〆ヶ]+)\(([^)]+)\)/g, '{$1|$2}') : w).join('');
+    return String(s || '').split(/(\{[^{}]+\}|\s+|[、。！？「」（）・：…—〜→←＋/]|[0-9０-９]+)/).map(w => (w && JK[w]) ? JK[w].replace(/([一-鿿々〆ヶ]+)\(([^)]+)\)/g, '{$1|$2}') : w).join('');
   }
   // 長い せつめい を、ことば を タップ できる 日本語 で（ひらがな／ふりがな／漢字 は 日本語 の 見せ方 の 設定 で）
   const tapText = s => '<span class="ja">' + jaTapMarkup(jaMarkup(s)) + '</span>';
