@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v132-p13';
+  const APP_VERSION = 'v132-p14';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -30,9 +30,20 @@
   function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
 
   /* ---------- 設定 ---------- */
-  const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'ja', jaStyle: 'kanji', jaLevel: 'ruby', langPicked: false, readKanji: true, theme: 'matcha', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = かんりしゃ の録音があれば それ、'tts' = いつも 機械の声
+  const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'ja', jaStyle: 'kanji', jaLevel: 'ruby', langPicked: false, langInitV: 1, readKanji: true, theme: 'matcha', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = かんりしゃ の録音があれば それ、'tts' = いつも 機械の声
   const THEMES = ['pink', 'matcha', 'sky', 'night'];
-  function getPrefs() { try { return Object.assign({}, DEFAULT_PREFS, JSON.parse(safeGet(KEY_PREFS)) || {}); } catch (e) { return Object.assign({}, DEFAULT_PREFS); } }
+  function getPrefs() {
+    try {
+      const raw = JSON.parse(safeGet(KEY_PREFS)) || {};
+      const p = Object.assign({}, DEFAULT_PREFS, raw);
+      // v132-p14：これまで言語設定の選択済み状態を記録していなかったため、古いプレビュー設定は一度だけ日本語・漢字表示へそろえる。
+      if (Object.keys(raw).length && raw.langInitV !== 1) {
+        p.lang = 'ja'; p.jaStyle = 'kanji'; p.jaLevel = 'ruby'; p.readKanji = true; p.langInitV = 1;
+        safeSet(KEY_PREFS, JSON.stringify(p));
+      }
+      return p;
+    } catch (e) { return Object.assign({}, DEFAULT_PREFS); }
+  }
   function setPref(k, v) { const p = getPrefs(); p[k] = v; safeSet(KEY_PREFS, JSON.stringify(p)); applyPrefs(); }
   // ローマ字の表示/非表示は body のクラスで切り替える（.romaji を隠す）
   function applyPrefs() {
