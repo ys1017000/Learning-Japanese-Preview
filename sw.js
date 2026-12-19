@@ -1,7 +1,7 @@
 /* オフライン対応：一度開いたページ・ファイルを端末に保存して、電波がなくても使えるようにする
    v11：ネットにつながっているときは「いつも最新」を先に取りに行く（古い画面が出つづける問題の対策）。
         つながらない・遅い（3秒）ときだけ、保存しておいたものを使う */
-const CACHE = 'maru-pace-v132-p14';
+const CACHE = 'maru-pace-v132-p15';
 const ASSETS = ['./', 'index.html', 'practice.html', 'cards.html', 'endings.html', 'grammar.html', 'guide.html', 'basics.html', 'basics-data.js', 'help.html', 'kanji.html', 'words.html', 'map.html',
   'read.html', 'quiz.html', 'ask.html', 'record.html', 'pattern.html', 'switch.html', 'mywords.html', 'listen.html', 'listen-data.js', 'slang-data.js', 'packs-data.js', 'level-data.js', 'level-cards-n5.js', 'level-cards-n4.js', 'level-cards-n3.js', 'cardtips-data.js', 'kata-data.js', 'nuance-data.js', 'wt-dict.js', 'settings.html', 'stats.html', 'start.html', 'start-data.js', 'course.html', 'speak.html', 'strong.html', 'strong-data.js', 'speak-data.js', 'speak-data2.js', 'speak-data3.js', 'course-data.js', 'course-data2.js', 'course-data3.js', 'course-data4.js', 'holidays.html', 'holidays-data.js', 'events.html', 'events-data.js', 'manners.html', 'manners-data.js', 'news.html', 'news-data.js', 'pattern-data.js', 'pattern-run.js', 'i18n.js', 'data.js', 'grammar-data.js', 'read-data.js', 'examples-data.js', 'kanji-data.js', 'words-data.js', 'pref-data.js',
   'common.js', 'bank.js', 'hints-data.js', 'common.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'voices/index.json'];
