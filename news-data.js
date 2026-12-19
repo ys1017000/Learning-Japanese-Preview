@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p15', d: [2026, 12, 19], icon: '⚙️', link: 'settings.html',
+      title: 'Kept language choices when updating old preview settings',
+      titleJa: 'ふるい せってい の こうしん で ことば の えらびかた を ほぞん',
+      text: 'The one-time Japanese preview setup now respects an English choice already made in the older version.',
+      textJa: 'ふるい バージョン で えいご を えらんで いた とき は、 その せってい を そのまま のこす ように しました。' },
     { id: 'v132-p14', d: [2026, 12, 19], icon: '🔤', link: 'manners.html',
       title: 'Fixed a dictionary loading error affecting Japanese and kanji display',
       titleJa: 'にほんご と かんじ の じしょ の よみこみ エラー を しゅうせい',
