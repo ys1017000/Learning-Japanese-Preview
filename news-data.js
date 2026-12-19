@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p13', d: [2026, 12, 19], icon: '🔤', link: 'settings.html',
+      title: 'Japanese home language and kanji display fixed',
+      titleJa: 'ホーム の にほんご と かんじ モード を しゅうせい',
+      text: 'The Japanese display level now correctly controls kanji conversion, and a fresh preview starts in Japanese with kanji and furigana. English remains available in Settings.',
+      textJa: 'かんじ の ひょうじ せってい が、 ことば の かんじ へんかん に ただしく はんえい する ように しました。 あたらしい プレビュー は、 かんじ と よみがな つき の にほんご で はじまります。' },
     { id: 'v132-p12', d: [2026, 12, 19], icon: '🔤', link: 'manners.html',
       title: 'Kanji mode now converts spaced Japanese words correctly',
       titleJa: 'スペース で わけた にほんご も ただしく かんじ に へんかん',
