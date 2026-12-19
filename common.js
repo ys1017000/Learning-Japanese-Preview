@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v132-p12';
+  const APP_VERSION = 'v132-p13';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -30,7 +30,7 @@
   function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
 
   /* ---------- 設定 ---------- */
-  const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'en', readKanji: false, theme: 'matcha', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = かんりしゃ の録音があれば それ、'tts' = いつも 機械の声
+  const DEFAULT_PREFS = { romaji: true, rate: 0.9, autoSpeak: true, lang: 'ja', jaStyle: 'kanji', jaLevel: 'ruby', langPicked: false, readKanji: true, theme: 'matcha', drillSecs: 5, voiceMode: 'natural', voiceName: '', voiceNoted: false, voiceSrc: 'yoh' };   // voiceSrc: 'yoh' = かんりしゃ の録音があれば それ、'tts' = いつも 機械の声
   const THEMES = ['pink', 'matcha', 'sky', 'night'];
   function getPrefs() { try { return Object.assign({}, DEFAULT_PREFS, JSON.parse(safeGet(KEY_PREFS)) || {}); } catch (e) { return Object.assign({}, DEFAULT_PREFS); } }
   function setPref(k, v) { const p = getPrefs(); p[k] = v; safeSet(KEY_PREFS, JSON.stringify(p)); applyPrefs(); }
@@ -55,7 +55,7 @@
   function drillSecs() { const n = Number(getPrefs().drillSecs); return [3, 5, 8].includes(n) ? n : 5; }
 
   /* ---------- 画面の言語（英語 / 日本語） ---------- */
-  function lang() { return getPrefs().lang === 'ja' ? 'ja' : 'en'; }
+  function lang() { const p = getPrefs(); return p.lang === 'ja' || (p.lang === 'en' && !p.langPicked && (p.jaStyle === 'kanji' || ['ruby', 'kanji'].includes(p.jaLevel))) ? 'ja' : 'en'; }
   // 日本語 の 書き方：'kana'（ぜんぶ ひらがな）／ 'kanji'（今日(きょう)の練習(れんしゅう) の ように 漢字 ＋ 読み）
   const jaStyle = () => getPrefs().jaStyle === 'kanji' ? 'kanji' : 'kana';
   // {漢字|よみ}：同じ よみ で 意味 が ちがう ことば（はな＝花／鼻 など）は 文 の 中 に 直接 書く（v101）
@@ -76,7 +76,7 @@
   }
   // 「漢字だけ」（jaLevel = 'kanji'）の とき は、画面 の ことば も 漢字(よみ) の (よみ) を つけない（v113）
   const noYomi = s => String(s).replace(/([一-鿿々〆ヶ])\(([぀-ゟー]+)\)/g, '$1');
-  function jaText(s) { return lang() === 'ja' && jaStyle() === 'kanji' ? (jaLevel() === 'kanji' ? noYomi(kanjify(s)) : kanjify(s)) : String(s).replace(JK_MARK, '$2'); }
+  function jaText(s) { const level = jaLevel(); const useKanji = jaStyle() === 'kanji' || level !== 'kana'; return lang() === 'ja' && useKanji ? (level === 'kanji' ? noYomi(kanjify(s)) : kanjify(s)) : String(s).replace(JK_MARK, '$2'); }
   // ひらがな の 文（スペース 区切り）を、タップ できる 書き方（{漢字|よみ}）に する。CJ_JK と 文 の 中 の {漢字|よみ} を つかう（v101）
   function jaMarkup(s) {
     const JK = window.CJ_JK || {};
@@ -113,7 +113,8 @@
     // 🌐 で ひらがな／漢字 を 選んだら、日本語 の 文（カード・クイズ など）の 見せ方（jaLevel）も そろえる（v73）
     if (l === 'jk') { setPref('jaStyle', 'kanji'); setPref('lang', 'ja'); if (jaLevel() === 'kana') { setPref('jaLevel', 'ruby'); setPref('readKanji', true); } }
     else if (l === 'ja') { setPref('jaStyle', 'kana'); setPref('lang', 'ja'); setPref('jaLevel', 'kana'); setPref('readKanji', false); }
-    else setPref('lang', 'en');
+    else { setPref('lang', 'en'); setPref('jaStyle', 'kana'); setPref('jaLevel', 'kana'); setPref('readKanji', false); }
+    setPref('langPicked', true);
     applyI18n(); updateStreakBadge(); syncLevelSegs();
     document.dispatchEvent(new CustomEvent('cj:kanji'));
     document.dispatchEvent(new CustomEvent('cj:lang'));   // 各ページはこれを受けて、動きのある部分を描き直す
@@ -1185,7 +1186,7 @@
     e.preventDefault(); e.stopPropagation();
     setPref('jaLevel', b.dataset.jl); setPref('readKanji', b.dataset.jl !== 'kana'); syncLevelSegs();
     document.dispatchEvent(new CustomEvent('cj:kanji'));
-    if (lang() === 'ja' && jaStyle() === 'kanji') applyI18n();   // 画面 の ことば の (よみ) も つけ／はずし
+    if (lang() === 'ja' && (jaStyle() === 'kanji' || jaLevel() !== 'kana')) applyI18n();   // 画面 の ことば の (よみ) も つけ／はずし
   }, true);
   function syncKanjiToggles() { upgradeToggles(); syncLevelSegs(); }
   if (window.MutationObserver) new MutationObserver(() => { if (document.querySelector('[data-kanji-toggle]')) upgradeToggles(); }).observe(document.documentElement, { childList: true, subtree: true });
