@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v132-p22';
+  const APP_VERSION = 'v132-p23';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -1567,9 +1567,9 @@
   // 📚 レベル を その場 で えらぶ プルダウン（ホーム 用。v93）。えらぶ と 'cj:level' を 出す
   function levelPickHtml() {
     const cur = studyLevel();
-    return '<label class="lv-pick"><span class="lv-pick-h">📚 ' + esc(t('set.level').replace(/^\S+\s/, '')) + '</span><select class="pick" data-lv-pick>' +
+    return '<div class="lv-pick"><span class="lv-pick-h">📚 ' + esc(t('set.level').replace(/^\S+\s/, '')) + '</span><select class="pick" data-lv-pick aria-label="' + esc(t('set.level')) + '">' +
       '<option value="all"' + (cur === 'all' ? ' selected' : '') + '>' + esc(t('lv.all')) + '</option>' +
-      LEVELS.map(L => '<option value="' + L.id + '"' + (cur === L.id ? ' selected' : '') + '>' + L.jlpt + ' / ' + L.cefr + ' — ' + esc(tx({ l: L.en, lJa: L.ja }, 'l')) + '</option>').join('') + '</select></label>' +
+      LEVELS.map(L => '<option value="' + L.id + '"' + (cur === L.id ? ' selected' : '') + '>' + L.jlpt + ' / ' + L.cefr + ' — ' + esc(tx({ l: L.en, lJa: L.ja }, 'l')) + '</option>').join('') + '</select></div>' +
       (cur === 'all' ? '' : '<label class="lv-mix"><input type="checkbox" data-lv-mix' + (getPrefs().lvMix === true ? ' checked' : '') + '> ' + esc(t('lv.mix')) + '</label>');
   }
   document.addEventListener('change', e => {
@@ -1910,7 +1910,8 @@
       'cards.html': {filterSel:'pick.category'}, 'read.html': {pSel:'pick.conversation'},
       'words.html': {catSel:'pick.category'}, 'kanji.html': {catSel:'pick.kanji'},
       'quiz.html': {modeSel:'q.type'}, 'practice.html': {frG:'pr.genre',frF:'pr.filter',frN:'pr.count'},
-      'endings.html': {jumpSel:'end.jump'}
+      'endings.html': {jumpSel:'end.jump'}, 'ask.html': {typeSel:'ask.type'},
+      'record.html': {groupSel:'pick.category'}, 'stats.html': {}
     };
     const fields = pageFields[page]; if (!fields) return;
     const dialog = document.createElement('dialog');
@@ -1922,7 +1923,7 @@
     const search = dialog.querySelector('input'), list = dialog.querySelector('.pref-options');
     const buttons = new WeakMap();
     let active = null, trigger = null;
-    function label(sel) { return t(fields[sel.id]); }
+    function label(sel) { return t(sel.hasAttribute('data-lv-pick') ? 'set.level' : fields[sel.id]); }
     function refresh(sel) {
       const b = buttons.get(sel); if (!b || !sel.isConnected) return;
       const text = sel.selectedOptions[0]?.textContent || label(sel);
@@ -1987,7 +1988,10 @@
       }
       refresh(sel);
     }
-    function sync() { Object.keys(fields).forEach(id=>enhance(document.getElementById(id))); }
+    function sync() {
+      Object.keys(fields).forEach(id=>enhance(document.getElementById(id)));
+      document.querySelectorAll('select.pick[data-lv-pick]').forEach(enhance);
+    }
     // 各ページの render が option を作り直したり select を入れ替えたりしても追従する。
     let queued=false;
     const observer=new MutationObserver(records=>{

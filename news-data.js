@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p23', d: [2026, 12, 21], icon: '📚', link: 'quiz.html',
+      title: 'Easier level selection',
+      titleJa: 'レベル の えらびかた',
+      text: 'Choose quiz levels and question categories in the same themed panels as other learning screens.',
+      textJa: 'クイズ の レベル や {質問|しつもん} の しゅるい も、ほか の がくしゅう がめん と おなじ よう に えらべます。' },
     { id: 'v132-p20', d: [2026, 12, 20], icon: '📖', link: 'cards.html',
       title: 'Furigana above kanji',
       titleJa: '{漢字|かんじ} の {上|うえ} に ふりがな',

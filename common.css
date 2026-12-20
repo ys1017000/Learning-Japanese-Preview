@@ -694,7 +694,7 @@ button[hidden] { display: none !important; }
 /* v93：ホーム の レベル えらび（大きめ） */
 .lv-pick { display: flex; align-items: center; gap: 10px; background:var(--t-bg-fafafa, #fafafa); border:1px solid var(--border); border-radius:12px; padding: 0.55rem 0.7rem; }
 .lv-pick-h { font-weight: 800; font-size: 1rem; white-space: nowrap; }
-.lv-pick select.pick { flex: 1; margin: 0; font-size: 1rem; font-weight: 700; padding: 0.55rem 0.6rem; }
+.lv-pick select.pick, .lv-pick .study-pick-trigger { flex: 1; min-width: 0; margin: 0; font-size: 1rem; font-weight: 700; padding: 0.55rem 0.6rem; }
 .lv-mix { display: block; font-size: 0.8rem; color:var(--t-fg-666666, #666666); margin: 0.4rem 0.2rem 0; }
 
 /* v106：🔍 くわしく（英語 アプリ と 同じ 形） */
