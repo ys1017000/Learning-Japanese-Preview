@@ -2344,3 +2344,11 @@ Object.assign(window.CJ_I18N, {
   'prefs.theme.night':['Night','{夜|よる}'], 'prefs.theme.pink':['Pink','ピンク'],
   'prefs.theme.matcha':['Matcha','{抹茶|まっちゃ}'], 'prefs.theme.sky':['Pastel blue','パステルブルー']
 });
+
+Object.assign(window.CJ_I18N, {
+  'pick.category':['Choose category','カテゴリー を {選|えら}ぶ'],
+  'pick.conversation':['Choose conversation','{会話|かいわ} を {選|えら}ぶ'],
+  'pick.kanji':['Choose kanji list','{漢字|かんじ} の リスト を {選|えら}ぶ'],
+  'pick.search':['Search','{検索|けんさく}'],
+  'pick.none':['No matching options','みつかりませんでした']
+});

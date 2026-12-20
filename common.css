@@ -1571,3 +1571,15 @@ body.pref-modal-open { overflow:hidden; }
 @keyframes pref-rise { from{transform:translateY(35px);opacity:.4}to{transform:translateY(0);opacity:1} }
 @keyframes pref-enter { from{transform:translateX(15px);opacity:.4}to{transform:translateX(0);opacity:1} }
 @media(prefers-reduced-motion:reduce) { .pref-picker[open],.pref-picker.pref-page[open]{animation:none}.pref-switch,.pref-switch::after{transition:none} }
+
+
+/* v132-p19: learning selectors use the same choice panels as Settings */
+select.study-native-pick { display:none !important; }
+.study-pick-trigger { display:flex; align-items:center; gap:12px; text-align:left; min-height:50px; cursor:pointer; background:var(--card-bg); border-radius:14px; padding:.7rem .9rem; }
+.study-pick-trigger .pref-copy { display:block; overflow-wrap:anywhere; line-height:1.5; }
+.study-pick-trigger:active { background:var(--primary-soft); }
+.study-pick-trigger:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.study-pick-trigger:disabled { opacity:.5; cursor:default; }
+.study-picker .pref-search[hidden] { display:none; }
+.study-picker .pref-option { min-height:56px; }
+.study-picker .pref-label { font-weight:600; }

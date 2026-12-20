@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v132-p18';
+  const APP_VERSION = 'v132-p19';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -1837,6 +1837,100 @@
     observer.observe(document.body, {childList:true,subtree:true,characterData:true});
   }
 
+  // 学習の選択欄：元の select と change 処理は残し、表示だけアプリ内の選択 UI にする。
+  function initStudyPickers() {
+    if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+    const page = location.pathname.split('/').pop();
+    const pageFields = {
+      'cards.html': {filterSel:'pick.category'}, 'read.html': {pSel:'pick.conversation'},
+      'words.html': {catSel:'pick.category'}, 'kanji.html': {catSel:'pick.kanji'},
+      'quiz.html': {modeSel:'q.type'}, 'practice.html': {frG:'pr.genre',frF:'pr.filter',frN:'pr.count'},
+      'endings.html': {jumpSel:'end.jump'}
+    };
+    const fields = pageFields[page]; if (!fields) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'pref-picker study-picker';
+    dialog.setAttribute('aria-labelledby','studyPickerTitle'); dialog.setAttribute('data-no-kj','');
+    dialog.innerHTML = '<div class="pref-picker-inner"><div class="pref-picker-head"><button type="button" class="pref-picker-back" aria-label="'+esc(t('prefs.back'))+'">←</button><h2 id="studyPickerTitle"></h2></div><div class="pref-picker-body"><input class="pref-search" type="search" hidden autocomplete="off"><div class="pref-options"></div></div></div>';
+    document.body.appendChild(dialog);
+    const back = dialog.querySelector('.pref-picker-back'), title = dialog.querySelector('h2');
+    const search = dialog.querySelector('input'), list = dialog.querySelector('.pref-options');
+    const buttons = new WeakMap();
+    let active = null, trigger = null;
+    function label(sel) { return t(fields[sel.id]); }
+    function refresh(sel) {
+      const b = buttons.get(sel); if (!b || !sel.isConnected) return;
+      const text = sel.selectedOptions[0]?.textContent || label(sel);
+      if (b.querySelector('.pref-copy').textContent !== text) b.querySelector('.pref-copy').textContent = text;
+      b.disabled = sel.disabled || !sel.options.length;
+      b.setAttribute('aria-label',label(sel)+': '+text);
+    }
+    function draw() {
+      if (!active || !active.isConnected) return;
+      const q = search.value.trim().toLocaleLowerCase();
+      const selectedIndex = active.selectedIndex;
+      const options = Array.from(active.options).map((o,i)=>({o,i})).filter(({o}) => !q || o.textContent.toLocaleLowerCase().includes(q));
+      list.innerHTML = options.length ? options.map(({o,i}) => {
+        const selected=i===selectedIndex;
+        return '<button type="button" class="pref-option'+(selected?' selected':'')+'" data-choice="'+i+'" aria-pressed="'+selected+'" '+(o.disabled?'disabled':'')+'><span class="pref-copy"><span class="pref-label">'+esc(o.textContent)+'</span></span><span class="pref-check" aria-hidden="true">'+(selected?'✓':'')+'</span></button>';
+      }).join('') : '<p class="pref-empty">'+esc(t('pick.none'))+'</p>';
+    }
+    function open(sel, b) {
+      if (dialog.open || !sel.options.length || sel.disabled) return;
+      active=sel; trigger=b;
+      title.textContent=label(sel); back.setAttribute('aria-label',t('prefs.back'));
+      search.value=''; search.placeholder=t('pick.search'); search.setAttribute('aria-label',t('pick.search')); search.hidden=sel.options.length<=10;
+      dialog.classList.toggle('pref-page',sel.options.length>5);
+      draw(); dialog.showModal(); document.body.classList.add('pref-modal-open');
+      back.focus({preventScroll:true});
+      const chosen=list.querySelector('.selected'); if(chosen && !search.hidden) chosen.scrollIntoView({block:'nearest'});
+    }
+    function close() {
+      if (dialog.open) dialog.close();
+      document.body.classList.remove('pref-modal-open');
+      if(trigger?.isConnected) trigger.focus({preventScroll:true});
+      trigger=null;active=null;
+    }
+    back.addEventListener('click',close);
+    dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+    dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
+    search.addEventListener('input',draw);
+    list.addEventListener('click',e=>{
+      const b=e.target.closest('[data-choice]');if(!b || !active) return;
+      const sel=active,i=Number(b.dataset.choice),o=sel.options[i];
+      if(!o||o.disabled)return;
+      const changed=i!==sel.selectedIndex;
+      close();
+      if(changed){sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}));}
+      refresh(sel);
+    });
+    function enhance(sel) {
+      if(!sel || sel.multiple || !sel.matches('select.pick'))return;
+      if(!buttons.has(sel)){
+        const b=document.createElement('button');
+        b.type='button';b.className='pick study-pick-trigger';b.setAttribute('aria-haspopup','dialog');b.setAttribute('data-no-kj','');
+        b.innerHTML='<span class="pref-copy"></span><span class="pref-chevron" aria-hidden="true"></span>';
+        b.style.cssText=sel.style.cssText;
+        b.addEventListener('click',e=>{e.preventDefault();open(sel,b);});
+        sel.insertAdjacentElement('afterend',b);
+        buttons.set(sel,b);sel.classList.add('study-native-pick');
+        sel.addEventListener('change',()=>queueMicrotask(()=>refresh(sel)));
+      }
+      refresh(sel);
+    }
+    function sync() { Object.keys(fields).forEach(id=>enhance(document.getElementById(id))); }
+    // 各ページの render が option を作り直したり select を入れ替えたりしても追従する。
+    let queued=false;
+    const observer=new MutationObserver(records=>{
+      if(!records.some(r=>r.target instanceof Element && !r.target.closest('.study-picker,.study-pick-trigger') && (r.target.closest('select.pick') || Array.from(r.addedNodes).some(n=>n.nodeType===1 && (n.matches('select.pick')||n.querySelector('select.pick')))))) return;
+      if(!queued){queued=true;queueMicrotask(()=>{queued=false;sync();if(active){if(active.isConnected)draw();else close();}});}
+    });
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','selected']});
+    document.addEventListener('cj:lang',()=>queueMicrotask(sync));
+    document.addEventListener('cj:kanji',()=>queueMicrotask(sync));
+    sync();
+  }
+
   window.CJ = {
     speakKj,
     fuu, cheer, roadPath, dayPathNodes, resultSheet, closeSheet, drillTop, drillFocus,
@@ -1858,5 +1952,5 @@
 
   // common.js は各ページの <body> の最後で読むので、この時点でヘッダーなどはもうある。
   // ページ本体の <script> より前に言葉を入れておく（表示のちらつき防止）
-  addMenu(); addLangButton(); applyPrefs(); applyI18n(); applyDev(); updateStreakBadge(); syncKanjiToggles(); initUiIcons();
+  addMenu(); addLangButton(); applyPrefs(); applyI18n(); applyDev(); updateStreakBadge(); syncKanjiToggles(); initUiIcons(); initStudyPickers();
 })();

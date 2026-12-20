@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p19', d: [2026, 12, 20], icon: '📚', link: 'cards.html',
+      title: 'Easier learning choices',
+      titleJa: 'がくしゅう の えらびかた が あたらしく なりました',
+      text: 'Choose categories, conversations and quiz types in a panel that matches your theme. Longer lists can be searched.',
+      textJa: 'カテゴリー、 かいわ、 クイズ の しゅるい など を テーマ に あわせた がめん で えらべます。 ながい リスト は {検索|けんさく} できます。' },
     { id: 'v132-p17', d: [2026, 12, 20], icon: '⚙️', link: 'settings.html',
       title: 'Easier settings',
       titleJa: 'せってい が つかいやすく なりました',
