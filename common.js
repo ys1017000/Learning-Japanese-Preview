@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v132-p20';
+  const APP_VERSION = 'v132-p21';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -1193,7 +1193,7 @@
     const el = node.parentElement;
     if (!el || !node.isConnected || el.closest(UI_RUBY_SKIP)) return;
     const guard = el.closest('[data-no-kj]');
-    if (guard && !guard.matches('.pref-settings,.pref-picker,.study-pick-trigger') && !el.closest('.q-text,.feedback')) return;
+    if (guard && !el.closest('.pref-settings,.pref-picker,.study-pick-trigger') && !el.closest('.q-text,.feedback')) return;
     const value = node.data;
     if (!value || !value.includes('(')) return;
     const matches = Array.from(value.matchAll(UI_YOMI));
@@ -1935,7 +1935,10 @@
       if (!active || !active.isConnected) return;
       const q = search.value.trim().toLocaleLowerCase();
       const selectedIndex = active.selectedIndex;
-      const options = Array.from(active.options).map((o,i)=>({o,i})).filter(({o}) => !q || o.textContent.toLocaleLowerCase().includes(q));
+      const options = Array.from(active.options).map((o,i)=>({o,i})).filter(({o}) => {
+        const value = o.textContent.toLocaleLowerCase();
+        return !q || [value,value.replace(UI_YOMI,'$1'),value.replace(UI_YOMI,'$2')].some(v=>v.includes(q));
+      });
       list.innerHTML = options.length ? options.map(({o,i}) => {
         const selected=i===selectedIndex;
         return '<button type="button" class="pref-option'+(selected?' selected':'')+'" data-choice="'+i+'" aria-pressed="'+selected+'" '+(o.disabled?'disabled':'')+'><span class="pref-copy"><span class="pref-label">'+esc(o.textContent)+'</span></span><span class="pref-check" aria-hidden="true">'+(selected?'✓':'')+'</span></button>';
@@ -1945,7 +1948,7 @@
       if (dialog.open || !sel.options.length || sel.disabled) return;
       active=sel; trigger=b;
       title.textContent=label(sel); back.setAttribute('aria-label',t('prefs.back'));
-      search.value=''; search.placeholder=t('pick.search'); search.setAttribute('aria-label',t('pick.search')); search.hidden=sel.options.length<=10;
+      search.value=''; search.placeholder=lang()==='ja'&&jaLevel()==='ruby'?'けんさく':t('pick.search'); search.setAttribute('aria-label',t('pick.search')); search.hidden=sel.options.length<=10;
       dialog.classList.toggle('pref-page',sel.options.length>5);
       draw(); dialog.showModal(); document.body.classList.add('pref-modal-open');
       back.focus({preventScroll:true});

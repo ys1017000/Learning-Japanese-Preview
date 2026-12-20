@@ -138,7 +138,7 @@
     const c=cfg[active], list=c.options();
     $('pickerTitle').textContent=t(c.title);
     $('pickerFooter').hidden=!!c.page;
-    $('pickerBody').innerHTML=(c.search && list.length>5?'<input class="pref-search" id="pickerSearch" type="search" autocomplete="off" placeholder="'+esc(t('prefs.search'))+'" aria-label="'+esc(t('prefs.search'))+'">':'')+
+    $('pickerBody').innerHTML=(c.search && list.length>5?'<input class="pref-search" id="pickerSearch" type="search" autocomplete="off" placeholder="'+esc(CJ.lang()==='ja'&&CJ.jaLevel()==='ruby'?'けんさく':t('prefs.search'))+'" aria-label="'+esc(t('prefs.search'))+'">':'')+
       '<div class="pref-options" id="pickerOptions"></div>'+(c.help?'<p class="pref-picker-help">'+t(c.help)+'</p>':'');
     const search=$('pickerSearch');
     if(search){search.value=query;search.addEventListener('input',()=>{query=search.value;paintOptions();});}
