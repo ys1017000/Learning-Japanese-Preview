@@ -1354,7 +1354,7 @@ Object.assign(window.CJ_I18N, {
   'mn.intro': ['Explore Japan through history, politics, the economy, relationships, romance, work, manners, religion and modern society. Each topic looks at its background, everyday life, benefits and problems. Tap a topic to read more. Tap 🔗 to see how it connects.', 'にほん を、 れきし、 せいじ、 けいざい、 にんげん かんけい、 れんあい、 しごと、 マナー、 しゅうきょう、 げんだい の しゃかい から まなびます。 それぞれ の はいけい、 ふだん の くらし、 いい めん、 もんだい を みて いきましょう。'],
   'mn.manners': ['🙇 Everyday manners — and why', '🙇 ふだん の マナー と その りゆう'],
   'mn.roots': ['🌱 Five lenses for understanding Japanese manners', '🌱 マナー を かんがえる 5つ の はいけい'],
-  'mn.rootsNote': ['These five are useful lenses, not a complete list or a single explanation for every Japanese manner. Different customs developed through different histories and local conditions.', 'ここ に あげる 5つ は、 マナー の はいけい を かんがえる ため の しってん です。 すべて の マナー が この 5つ だけ から うまれた わけ では ありません。 しゅうかん ごと に、 ちがう れきし や ちいき の じょうきょう が あります。'],
+  'mn.rootsNote': ['These five are useful lenses, not a complete list or a single explanation for every Japanese manner. Different customs developed through different histories and local conditions.', 'ここ に あげる 5つ は、 マナー の はいけい を かんがえる ため の {視点|してん} です。 すべて の マナー が この 5つ だけ から うまれた わけ では ありません。 しゅうかん ごと に、 ちがう れきし や ちいき の じょうきょう が あります。'],
   'mn.background': ['Why did this develop?', 'なぜ こう なった？'],
   'mn.from': ['🔗 Comes from', '🔗 ここ から {来|き}て いる'],
   'mn.tabM': ['Manners', 'マナー'],
@@ -2351,4 +2351,21 @@ Object.assign(window.CJ_I18N, {
   'pick.kanji':['Choose kanji list','{漢字|かんじ} の リスト を {選|えら}ぶ'],
   'pick.search':['Search','{検索|けんさく}'],
   'pick.none':['No matching options','みつかりませんでした']
+});
+
+// 文化教材の未登録語。意味が分かれる同音語は本文で指定する。
+(function(A){Object.keys(A).forEach(k=>{if(!window.CJ_JK[k]) window.CJ_JK[k]=A[k];});})({
+  ひろがり:'広(ひろ)がり', たすけあい:'助(たす)け合(あ)い', おこないます:'行(おこな)います',
+  おこない:'行(おこな)い', おこなわれる:'行(おこな)われる', あつかう:'扱(あつか)う',
+  ふっこう:'復興(ふっこう)', ゆしゅつ:'輸出(ゆしゅつ)', はつでんしょ:'発電所(はつでんしょ)', さんけんぶんりつ:'三権分立(さんけんぶんりつ)', かいしゃく:'解釈(かいしゃく)',
+  あつめる:'集(あつ)める', としか:'都市化(としか)', はいちがえ:'配置換(はいちが)え',
+  きょうそ:'教祖(きょうそ)', きりはなされず:'切(き)り離(はな)されず', ほうしん:'方針(ほうしん)',
+  しゅうきょうてき:'宗教的(しゅうきょうてき)', うつりすみました:'移(うつ)り住(す)みました', がいこう:'外交(がいこう)', さんきんこうたい:'参勤交代(さんきんこうたい)', やしき:'屋敷(やしき)', しゅくばまち:'宿場町(しゅくばまち)',
+  きょてん:'拠点(きょてん)', たんとう:'担当(たんとう)', あるいたり:'歩(ある)いたり', じてんしゃ:'自転車(じてんしゃ)',
+  みちあんない:'道案内(みちあんない)', こうばんじょ:'交番所(こうばんじょ)', じょうけん:'条件(じょうけん)', ちゅうがっこう:'中学校(ちゅうがっこう)',
+  くばり:'配(くば)り', せきにんかん:'責任感(せきにんかん)', ととのえたり:'整(ととの)えたり',
+  うつりかわり:'移(うつ)り変(か)わり', ちょうちん:'提灯(ちょうちん)', おそなえ:'お供(そな)え', しげん:'資源(しげん)', やきもの:'焼(や)き物(もの)', すいさんぎょう:'水産業(すいさんぎょう)',
+  てんきん:'転勤(てんきん)', つきあう:'付(つ)き合(あ)う', あらわしかた:'表(あらわ)し方(かた)', つたえましょう:'伝(つた)えましょう',
+  つたえるか:'伝(つた)えるか', つたえられる:'伝(つた)えられる', なんどか:'何度(なんど)か', なんども:'何度(なんど)も',
+  かならずしも:'必(かなら)ずしも', かわりつづける:'変(か)わり続(つづ)ける'
 });

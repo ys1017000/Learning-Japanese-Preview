@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p24', d: [2026, 12, 21], icon: '❤️', link: 'manners.html#romance',
+      title: 'Culture: dating and sincerity',
+      titleJa: 'れんあい の ステップ と {誠実|せいじつ}さ',
+      text: 'Learn about relationship steps and sincerity. Japanese explanations across the culture section have also been edited for clarity.',
+      textJa: 'れんあい の ステップ と {誠実|せいじつ}さ の せつめい を くわしく し、 ぶんか の にほんご を {読|よ}みやすく なおしました。' },
     { id: 'v132-p23', d: [2026, 12, 21], icon: '📚', link: 'quiz.html',
       title: 'Easier level selection',
       titleJa: 'レベル の えらびかた',
