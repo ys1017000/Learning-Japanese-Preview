@@ -1583,3 +1583,8 @@ select.study-native-pick { display:none !important; }
 .study-picker .pref-search[hidden] { display:none; }
 .study-picker .pref-option { min-height:56px; }
 .study-picker .pref-label { font-weight:600; }
+
+/* v132-p20: UI labels use native ruby without altering stored readings. */
+.cj-ui-ruby { display:inline; }
+.cj-ui-ruby ruby { ruby-position:over; }
+.cj-ui-ruby rt { font-size:.55em; line-height:1.1; color:inherit; font-weight:500; }

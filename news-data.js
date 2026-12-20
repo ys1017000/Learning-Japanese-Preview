@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p20', d: [2026, 12, 20], icon: '📖', link: 'cards.html',
+      title: 'Furigana above kanji',
+      titleJa: '{漢字|かんじ} の {上|うえ} に ふりがな',
+      text: 'Japanese menus, explanations and choices now show furigana above kanji instead of in parentheses. You can still switch between hiragana, furigana and kanji only.',
+      textJa: 'メニュー や せつめい、 えらぶ もの の {漢字|かんじ} の {上|うえ} に ふりがな が でます。ひらがな、 {漢字|かんじ}＋ふりがな、 {漢字|かんじ} だけ も えらべます。' },
     { id: 'v132-p19', d: [2026, 12, 20], icon: '📚', link: 'cards.html',
       title: 'Easier learning choices',
       titleJa: 'がくしゅう の えらびかた が あたらしく なりました',

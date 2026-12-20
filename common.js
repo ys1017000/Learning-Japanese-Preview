@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v132-p19';
+  const APP_VERSION = 'v132-p20';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -91,7 +91,7 @@
   }
   // 「漢字だけ」（jaLevel = 'kanji'）の とき は、画面 の ことば も 漢字(よみ) の (よみ) を つけない（v113）
   const noYomi = s => String(s).replace(/([一-鿿々〆ヶ])\(([぀-ゟー]+)\)/g, '$1');
-  function jaText(s) { const level = jaLevel(); const useKanji = jaStyle() === 'kanji' || level !== 'kana'; return lang() === 'ja' && useKanji ? (level === 'kanji' ? noYomi(kanjify(s)) : kanjify(s)) : String(s).replace(JK_MARK, '$2'); }
+  function jaText(s) { const level = jaLevel(); const useKanji = level !== 'kana'; return lang() === 'ja' && useKanji ? (level === 'kanji' ? noYomi(kanjify(s)) : kanjify(s)) : String(s).replace(JK_MARK, '$2'); }
   // ひらがな の 文（スペース 区切り）を、タップ できる 書き方（{漢字|よみ}）に する。CJ_JK と 文 の 中 の {漢字|よみ} を つかう（v101）
   function jaMarkup(s) {
     const JK = window.CJ_JK || {};
@@ -1123,7 +1123,7 @@
      「漢字＋ふりがな」「漢字だけ」の とき、ページ の 中 の ひらがな の ことば（表・ヒント・説明 など）を
      CJ_JK（ふりがな表）で 漢字 に する。スペース・句読点 で 区切った ことば が 表 に ある とき だけ。
      ひらがな に もどす とき は data-orig の 元 の 文 に もどす */
-  const KJ_SKIP = 'script,style,textarea,input,select,header,nav,.romaji,.wt,.wt-pop,ruby,rt,.no-kj,[data-no-kj],[data-i18n],[contenteditable],.jl-seg,#langBtn';
+  const KJ_SKIP = 'script,style,textarea,input,select,header,nav,.romaji,.wt,.wt-pop,ruby,rt,.cj-ui-ruby,.no-kj,[data-no-kj],[data-i18n],[contenteditable],.jl-seg,#langBtn';
   function kjMarkup(text) {
     const JK = window.CJ_JK || {};
     let changed = false;
@@ -1175,6 +1175,69 @@
     kjObs.observe(root, { childList: true, subtree: true });
     document.addEventListener('cj:kanji', () => setTimeout(kjReset, 0));
   }
+  // UI の「漢字(よみ)」は文字列のまま保持し、表示時だけ本物のルビにする。
+  // select、入力欄、読みを問う問題、すでにルビのある文は書き換えない。
+  const UI_RUBY_SKIP = 'script,style,textarea,input,select,option,ruby,rt,rp,.cj-ui-ruby,.romaji,.cj-symbol,[contenteditable],.no-kj,[data-no-ruby]';
+  const UI_YOMI = /([一-鿿々〆ヵヶ]+)\(([ぁ-ゖー]+)\)/g;
+  function uiRubyPaint(span, level) {
+    const base = span.dataset.base, reading = span.dataset.reading;
+    if (span.dataset.level === level) return;
+    span.dataset.level = level;
+    if (level !== 'ruby') { span.textContent = level === 'kana' ? reading : base; return; }
+    const rubyEl = document.createElement('ruby'), rt = document.createElement('rt');
+    rubyEl.appendChild(document.createTextNode(base));
+    rt.textContent = reading; rubyEl.appendChild(rt);
+    span.replaceChildren(rubyEl);
+  }
+  function uiRubyNode(node, level) {
+    const el = node.parentElement;
+    if (!el || !node.isConnected || el.closest(UI_RUBY_SKIP)) return;
+    const guard = el.closest('[data-no-kj]');
+    if (guard && !guard.matches('.pref-settings,.pref-picker,.study-pick-trigger') && !el.closest('.q-text,.feedback')) return;
+    const value = node.data;
+    if (!value || !value.includes('(')) return;
+    const matches = Array.from(value.matchAll(UI_YOMI));
+    if (!matches.length) return;
+    const frag = document.createDocumentFragment(); let end = 0;
+    for (const m of matches) {
+      if (m.index > end) frag.appendChild(document.createTextNode(value.slice(end, m.index)));
+      const span = document.createElement('span');
+      span.className = 'cj-ui-ruby'; span.dataset.base = m[1]; span.dataset.reading = m[2];
+      uiRubyPaint(span, level); frag.appendChild(span);
+      end = m.index + m[0].length;
+    }
+    if (end < value.length) frag.appendChild(document.createTextNode(value.slice(end)));
+    node.replaceWith(frag);
+  }
+  function uiRubyScan(root, level) {
+    if (!root || !root.isConnected) return;
+    if (root.nodeType === 3) return uiRubyNode(root, level);
+    if (root.nodeType !== 1 || root.closest(UI_RUBY_SKIP)) return;
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+    let n; while ((n = walk.nextNode())) nodes.push(n);
+    nodes.forEach(n => uiRubyNode(n, level));
+  }
+  function uiRubyStart() {
+    if (!document.body || !window.MutationObserver) return;
+    const redraw = () => {
+      if (lang() !== 'ja') return;
+      const level = jaLevel();
+      document.querySelectorAll('.cj-ui-ruby').forEach(s => uiRubyPaint(s, level));
+      uiRubyScan(document.body, level);
+    };
+    redraw();
+    const obs = new MutationObserver(records => {
+      if (lang() !== 'ja') return;
+      const level = jaLevel();
+      records.forEach(r => {
+        if (r.type === 'characterData') uiRubyNode(r.target, level);
+        else r.addedNodes.forEach(n => uiRubyScan(n, level));
+      });
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    document.addEventListener('cj:kanji', () => queueMicrotask(redraw));
+    document.addEventListener('cj:lang', () => queueMicrotask(redraw));
+  }
   function plain(s) { return String(s || '').replace(/\{([^|}]+)\|([^}]+)\}/g, '$1'); }
   // 「かんじ で みる」：どのページでも同じ設定（readKanji）。オンなら漢字＋ふりがな、オフならひらがな
   /* 日本語 の 見せ方 を 3段階 で（どのページ でも 同じ 設定 jaLevel）：
@@ -1199,9 +1262,11 @@
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-jl]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    setPref('jaLevel', b.dataset.jl); setPref('readKanji', b.dataset.jl !== 'kana'); syncLevelSegs();
+    setPref('jaLevel', b.dataset.jl); setPref('readKanji', b.dataset.jl !== 'kana');
+    if (lang() === 'ja') setPref('jaStyle', b.dataset.jl === 'kana' ? 'kana' : 'kanji');
+    syncLevelSegs();
     document.dispatchEvent(new CustomEvent('cj:kanji'));
-    if (lang() === 'ja' && (jaStyle() === 'kanji' || jaLevel() !== 'kana')) applyI18n();   // 画面 の ことば の (よみ) も つけ／はずし
+    if (lang() === 'ja') { applyI18n(); updateStreakBadge(); }   // 画面 の ことば の (よみ) も つけ／はずし
   }, true);
   function syncKanjiToggles() { upgradeToggles(); syncLevelSegs(); }
   if (window.MutationObserver) new MutationObserver(() => { if (document.querySelector('[data-kanji-toggle]')) upgradeToggles(); }).observe(document.documentElement, { childList: true, subtree: true });
@@ -1861,7 +1926,8 @@
     function refresh(sel) {
       const b = buttons.get(sel); if (!b || !sel.isConnected) return;
       const text = sel.selectedOptions[0]?.textContent || label(sel);
-      if (b.querySelector('.pref-copy').textContent !== text) b.querySelector('.pref-copy').textContent = text;
+      const copy = b.querySelector('.pref-copy');
+      if (copy.dataset.label !== text) { copy.dataset.label = text; copy.textContent = text; }
       b.disabled = sel.disabled || !sel.options.length;
       b.setAttribute('aria-label',label(sel)+': '+text);
     }
@@ -1952,5 +2018,5 @@
 
   // common.js は各ページの <body> の最後で読むので、この時点でヘッダーなどはもうある。
   // ページ本体の <script> より前に言葉を入れておく（表示のちらつき防止）
-  addMenu(); addLangButton(); applyPrefs(); applyI18n(); applyDev(); updateStreakBadge(); syncKanjiToggles(); initUiIcons(); initStudyPickers();
+  addMenu(); addLangButton(); applyPrefs(); applyI18n(); applyDev(); updateStreakBadge(); syncKanjiToggles(); initUiIcons(); initStudyPickers(); uiRubyStart();
 })();

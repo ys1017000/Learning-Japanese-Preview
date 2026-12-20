@@ -145,7 +145,7 @@ window.CJ_I18N = {
   'rd.listening': ['🎙️ Listening… read now!', '🎙️ きいて います… よんで！'],
   'rd.heard': ['Heard: {t}', 'きこえた ことば：{t}'],
   'rd.pass': ['{s} points — great! 🎉', '{s}てん — すごい！ 🎉'],
-  'home.notPerfect': ['🙏 This app is not perfect — some explanations, translations or the computer voice may be wrong or a little unnatural. If something feels strange, ask with ✉️ Ask a question.', '🙏 この アプリ は かんぺき では ありません。せつめい・やく・きかい の こえ が まちがって いる こと も あります。へん だな と おもったら、✉️「しつもん する」から きいて ね。'],
+  'home.notPerfect': ['🙏 This app is not perfect — some explanations, translations or the computer voice may be wrong or a little unnatural. If something feels strange, ask with ✉️ Ask a question.', '🙏 この アプリ は かんぺき では ありません。せつめい・やく・{機械|きかい} の こえ が まちがって いる こと も あります。へん だな と おもったら、✉️「しつもん する」から きいて ね。'],
   'po.label': ['Polite:', 'ていねい だと：'],
   'sl.label': ['In slang:', 'スラング だと：'],
   'pos.noun': ['noun', 'めいし（名詞）'], 'pos.verb': ['verb', 'どうし（動詞）'], 'pos.i': ['い-adjective', 'いけいようし（い形容詞）'], 'pos.na': ['な-adjective', 'なけいようし（な形容詞）'],
@@ -619,12 +619,12 @@ window.CJ_I18N = {
   'vmode.kana': ['Exact kana', 'ひらがな どおり'],
   'set.vmodeHelp': ['"Natural" reads the sentence with its kanji, so the voice knows where words start and end — the intonation is usually much better. "Exact kana" reads the hiragana letter by letter.', '「しぜん」 は かんじ の ぶん を よむ ので、ことば の くぎり が わかり、イントネーション が ずっと しぜん に なります。「ひらがな どおり」 は ひらがな を そのまま よみます。'],
   'set.voiceHelp': ['<b>🤖 This is a computer voice.</b> It is good for practice, but sometimes the intonation (pitch) is not natural. To learn real intonation:<br>• Tap 🎧 YouGlish to hear real people say it<br>• Ask a native speaker to say it (✉️ → "The voice sounded strange")<br><br><b>Get a better voice (free):</b><br>• iPhone: Settings → Accessibility → Spoken Content → Voices → Japanese → download an "Enhanced" or "Premium" voice (e.g. Kyoko, O-ren), then choose it above<br>• Android: Settings → Text-to-speech → Google → install Japanese voice data',
-    '<b>🤖 これ は きかい の こえ です。</b> れんしゅう には べんり です が、イントネーション（こえ の たかさ） が しぜん で ない こと が あります。ほんとう の イントネーション は：<br>• 🎧 YouGlish で ほんもの の ひと の こえ を きく<br>• にほんじん に いって もらう（✉️ →「こえ が へん だった」）<br><br><b>もっと いい こえ（むりょう）：</b><br>• iPhone：せってい → アクセシビリティ → よみあげコンテンツ → こえ → にほんご →「かくちょう」 や 「プレミアム」 の こえ（Kyoko、O-ren など） を ダウンロード して、うえ で えらぶ<br>• Android：せってい → テキストよみあげ → Google → にほんご の こえ を いれる'],
-  'voice.caution': ['🤖 Computer voice — the intonation can be a little off. For real voices, use 🎧 YouGlish or ask a native speaker.', '🤖 きかい の こえ です。イントネーション が すこし ちがう ことも。ほんもの の こえ は 🎧 YouGlish か にほんじん に きいて ね。'],
+    '<b>🤖 これ は {機械|きかい} の こえ です。</b> れんしゅう には べんり です が、イントネーション（こえ の たかさ） が しぜん で ない こと が あります。ほんとう の イントネーション は：<br>• 🎧 YouGlish で ほんもの の ひと の こえ を きく<br>• にほんじん に いって もらう（✉️ →「こえ が へん だった」）<br><br><b>もっと いい こえ（むりょう）：</b><br>• iPhone：せってい → アクセシビリティ → よみあげコンテンツ → こえ → にほんご →「かくちょう」 や 「プレミアム」 の こえ（Kyoko、O-ren など） を ダウンロード して、うえ で えらぶ<br>• Android：せってい → テキストよみあげ → Google → にほんご の こえ を いれる'],
+  'voice.caution': ['🤖 Computer voice — the intonation can be a little off. For real voices, use 🎧 YouGlish or ask a native speaker.', '🤖 {機械|きかい} の こえ です。イントネーション が すこし ちがう ことも。ほんもの の こえ は 🎧 YouGlish か にほんじん に きいて ね。'],
   'ask.t.voice': ['🤖 The voice sounded strange', '🤖 こえ が へん だった'],
   // v9: ろくおん した こえ
   'rec.link': ['🎙️ Recorded voice — recording mode', '🎙️ ろくおん の こえ — ろくおん モード'],
-  'rec.linkDesc': ['When a sentence is recorded, 🔊 plays the real voice instead of the computer voice. Buttons with a small green dot ● have a recorded voice.', 'ろくおん した ぶん は、🔊 で きかい の こえ ではなく ほんもの の こえ が ながれます。みどり の ちいさな てん ● が ついた ボタン は ろくおん の こえ です。'],
+  'rec.linkDesc': ['When a sentence is recorded, 🔊 plays the real voice instead of the computer voice. Buttons with a small green dot ● have a recorded voice.', 'ろくおん した ぶん は、🔊 で {機械|きかい} の こえ ではなく ほんもの の こえ が ながれます。みどり の ちいさな てん ● が ついた ボタン は ろくおん の こえ です。'],
   'rec.title': ['🎙️ Record a voice', '🎙️ こえ を ろくおん'],
   'rec.intro': ['Tap 🎙️, read the sentence naturally, then tap ⏹. The recording plays on this phone right away. To add it to the app for everyone, download the zip below and upload it to GitHub.', '🎙️ を おして、しぜん に よんで、⏹ で とめる。ろくおん は この スマホ で すぐ つかえます。アプリ に のせて みんな に とどける には、した の zip を GitHub に アップロード して ね。'],
   'rec.onlyTodo': ['Only sentences not recorded yet', 'まだ ろくおん して いない ぶん だけ'],
@@ -1317,7 +1317,7 @@ Object.assign(window.CJ_I18N, {
   'slot.doneSets': ['✓ {n} set(s) done', '✓ {n}セット できた'],
   'ct.swap': ['Say it another way', 'べつ の いいかた']
 });
-Object.assign(window.CJ_I18N, { 'say.tts': ['Computer voice', 'きかい の こえ'] });
+Object.assign(window.CJ_I18N, { 'say.tts': ['Computer voice', '{機械|きかい} の こえ'] });
 /* v89：レベル */
 Object.assign(window.CJ_I18N, {
   'set.level': ['📚 Level', '📚 レベル'],
