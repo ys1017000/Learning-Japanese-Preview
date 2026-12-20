@@ -2325,3 +2325,22 @@ Object.assign(window.CJ_JK, {
 });
 
 Object.assign(window.CJ_JK, { いき:'行(い)き' });
+
+/* Settings summaries and picker labels */
+Object.assign(window.CJ_I18N, {
+  'prefs.title':['Settings','{設定|せってい}'], 'prefs.general':['General','{一般|いっぱん}'],
+  'prefs.learning':['Learning','{学習|がくしゅう}'], 'prefs.audio':['Audio','{音声|おんせい}'],
+  'prefs.theme':['Theme','テーマ'], 'prefs.level':['Learning level','{学習|がくしゅう} レベル'],
+  'prefs.daily':["Today's practice cards",'{今日|きょう} の {練習|れんしゅう} カード の {数|かず}'],
+  'prefs.quiz':['Questions per quiz','クイズ の {問題|もんだい} の {数|かず}'],
+  'prefs.mix':['Mix in easier cards (~30%)','やさしい カード も まぜる（やく 3わり）'],
+  'prefs.romaji':['Show romaji','ローマ{字|じ} を {出|だ}す'],
+  'prefs.auto':['Read answers automatically','{答|こた}え を {自動|じどう} で {読|よ}み {上|あ}げる'],
+  'prefs.voiceHelp':['Voice help','{音声|おんせい} の ヘルプ'],
+  'prefs.back':['Back','もどる'], 'prefs.confirm':['Apply','{決定|けってい}'],
+  'prefs.search':['Search voices','{声|こえ} を {検索|けんさく}'], 'prefs.noResults':['No matching voices','みつかりませんでした'],
+  'prefs.cards':['{n} cards','{n} {枚|まい}'], 'prefs.questions':['{n} questions','{n} {問|もん}'],
+  'prefs.recorded':['Recorded voice','{録音|ろくおん} の {声|こえ}'], 'prefs.computer':['Computer','{機械|きかい}'],
+  'prefs.theme.night':['Night','{夜|よる}'], 'prefs.theme.pink':['Pink','ピンク'],
+  'prefs.theme.matcha':['Matcha','{抹茶|まっちゃ}'], 'prefs.theme.sky':['Pastel blue','パステルブルー']
+});

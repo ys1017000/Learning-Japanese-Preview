@@ -16,31 +16,45 @@
 <header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
 
 <main class="container">
-  <div class="card">
-    <h2 data-i18n="set.title"></h2>
-    <div class="setting-row"><span data-i18n="set.lang"></span><span class="seg" id="langSeg"><button data-lang="en">English</button><button data-lang="ja">ひらがな</button><button data-lang="jk">漢字(かんじ)</button></span></div>
-    <div class="setting-row"><span data-i18n="set.level"></span><select class="pick" id="levelSel" style="max-width:60%; margin:0;"></select></div>
-    <div class="setting-row"><label for="optLvMix" data-i18n="lv.mix"></label><input type="checkbox" id="optLvMix"></div>
-    <p class="muted" style="font-size:0.78rem;" data-i18n="set.levelHelp"></p>
-    <div class="setting-row"><span data-i18n="set.theme"></span><span class="seg" id="themeSeg"><button data-theme="night" data-i18n="theme.night"></button><button data-theme="pink" data-i18n="theme.pink"></button><button data-theme="matcha" data-i18n="theme.matcha"></button><button data-theme="sky" data-i18n="theme.sky"></button></span></div>
-    <div class="setting-row"><span data-i18n="set.dailyN"></span><span class="seg" id="dailyNSeg"><button data-n="5">5</button><button data-n="8">8</button><button data-n="10">10</button><button data-n="15">15</button></span></div>
-    <div class="setting-row"><span data-i18n="set.quizN"></span><span class="seg" id="quizNSeg"><button data-n="5">5</button><button data-n="10">10</button><button data-n="15">15</button><button data-n="20">20</button></span></div>
-    <div class="setting-row"><span data-i18n="set.secs"></span><span class="seg" id="secsSeg"><button data-secs="3"></button><button data-secs="5"></button><button data-secs="8"></button></span></div>
-    <div class="setting-row"><label for="optRomaji" data-i18n="set.romaji"></label><input type="checkbox" id="optRomaji"></div>
-    <div class="setting-row"><label for="optAuto" data-i18n="set.auto"></label><input type="checkbox" id="optAuto"></div>
-    <div class="setting-row"><span data-i18n="set.rate"></span><span class="seg" id="rateSeg"><button data-rate="0.75" data-i18n="rate.slow"></button><button data-rate="0.9" data-i18n="rate.normal"></button><button data-rate="1.05" data-i18n="rate.fast"></button></span></div>
-    <div class="setting-row"><span data-i18n="set.voice"></span><select id="voiceSel" style="max-width:60%; font-size:16px; padding:4px; border:1px solid var(--border); border-radius:8px;"></select></div>
-    <div class="setting-row"><span data-i18n="set.vmode"></span><span class="seg" id="vmodeSeg"><button data-vm="natural" data-i18n="vmode.natural"></button><button data-vm="kana" data-i18n="vmode.kana"></button></span></div>
-    <p class="muted" style="font-size:0.78rem;" data-i18n="set.vmodeHelp"></p>
-    <div class="setting-row"><span data-i18n="set.vsrc"></span><span class="seg" id="vsrcSeg"><button data-vs="yoh" data-i18n="vsrc.yoh"></button><button data-vs="tts" data-i18n="vsrc.tts"></button></span></div>
-    <p class="muted" style="font-size:0.78rem;" data-i18n="set.vsrcHelp"></p>
-    <div class="setting-row"><span data-i18n="set.test"></span><span><button class="tiny-btn" id="testYoh">🔊 <span data-i18n="vsrc.yohShort"></span></button> <button class="tiny-btn" id="testVoice">🔊 <span data-i18n="vsrc.ttsShort"></span></button></span></div>
-    <div class="notice" style="font-size:0.8rem;" data-i18n="set.voiceHelp"></div>
-    <div data-dev style="display:none;"><a class="btn btn-secondary" href="record.html" style="margin-top:0.6rem;" data-i18n="rec.link"></a>
-    <p class="muted" style="font-size:0.78rem; margin-top:0.3rem;" data-i18n="rec.linkDesc"></p></div>
-    <div class="notice" id="voiceNotice" style="display:none;"></div>
-    <p class="muted" style="margin-top:0.6rem;" data-i18n="set.spaces"></p>
-    <p class="muted" id="verText" style="margin-top:0.4rem; font-size:0.75rem; text-align:right;"></p>
+  <div class="pref-settings" data-no-kj>
+    <h1 class="pref-title"><span class="cj-symbol cj-symbol-settings" data-sheet="extra" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">⚙️</span></span><span data-i18n="prefs.title"></span></h1>
+    <section class="pref-section" aria-labelledby="generalHeading">
+      <h2 id="generalHeading" data-i18n="prefs.general"></h2>
+      <div class="pref-group">
+      <button type="button" class="pref-row" data-picker="lang" aria-haspopup="dialog"><span class="cj-symbol cj-symbol-translate" data-sheet="extra" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">🌐</span></span><span class="pref-copy"><span class="pref-label" data-i18n="set.lang"></span><span class="pref-value" id="value-lang" data-no-kj></span></span><span class="pref-chevron" aria-hidden="true"></span></button>
+      <button type="button" class="pref-row" data-picker="theme" aria-haspopup="dialog"><span class="cj-symbol cj-symbol-palette" data-sheet="tools" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">🎨</span></span><span class="pref-copy"><span class="pref-label" data-i18n="prefs.theme"></span><span class="pref-value" id="value-theme" data-no-kj></span></span><span class="pref-chevron" aria-hidden="true"></span></button>
+      </div>
+    </section>
+    <section class="pref-section" aria-labelledby="learnHeading">
+      <h2 id="learnHeading" data-i18n="prefs.learning"></h2>
+      <div class="pref-group">
+      <button type="button" class="pref-row" data-picker="level" aria-haspopup="dialog"><span class="cj-symbol cj-symbol-books" data-sheet="tools" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">📚</span></span><span class="pref-copy"><span class="pref-label" data-i18n="prefs.level"></span><span class="pref-value" id="value-level" data-no-kj></span></span><span class="pref-chevron" aria-hidden="true"></span></button>
+      <label class="pref-row pref-toggle" for="optLvMix"><span class="cj-symbol cj-symbol-review" data-sheet="extra" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">🔄</span></span><span class="pref-copy"><span class="pref-label" data-i18n="prefs.mix"></span></span><input id="optLvMix" type="checkbox" role="switch"><span class="pref-switch" aria-hidden="true"></span></label>
+      <button type="button" class="pref-row" data-picker="daily" aria-haspopup="dialog"><span class="cj-symbol cj-symbol-cards" data-sheet="extra" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">🃏</span></span><span class="pref-copy"><span class="pref-label" data-i18n="prefs.daily"></span><span class="pref-value" id="value-daily" data-no-kj></span></span><span class="pref-chevron" aria-hidden="true"></span></button>
+      <button type="button" class="pref-row" data-picker="quiz" aria-haspopup="dialog"><span class="cj-symbol cj-symbol-question" data-sheet="tools" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">❓</span></span><span class="pref-copy"><span class="pref-label" data-i18n="prefs.quiz"></span><span class="pref-value" id="value-quiz" data-no-kj></span></span><span class="pref-chevron" aria-hidden="true"></span></button>
+      <button type="button" class="pref-row" data-picker="secs" aria-haspopup="dialog"><span class="cj-symbol cj-symbol-timer" data-sheet="extra" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">⏱️</span></span><span class="pref-copy"><span class="pref-label" data-i18n="set.secs"></span><span class="pref-value" id="value-secs" data-no-kj></span></span><span class="pref-chevron" aria-hidden="true"></span></button>
+      <label class="pref-row pref-toggle" for="optRomaji"><span class="cj-symbol cj-symbol-kana" data-sheet="japanese" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">🔤</span></span><span class="pref-copy"><span class="pref-label" data-i18n="prefs.romaji"></span></span><input id="optRomaji" type="checkbox" role="switch"><span class="pref-switch" aria-hidden="true"></span></label>
+      </div>
+    </section>
+    <section class="pref-section" aria-labelledby="audioHeading">
+      <h2 id="audioHeading" data-i18n="prefs.audio"></h2>
+      <div class="pref-group">
+      <label class="pref-row pref-toggle" for="optAuto"><span class="cj-symbol cj-symbol-speaker" data-sheet="tools" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">🔊</span></span><span class="pref-copy"><span class="pref-label" data-i18n="prefs.auto"></span></span><input id="optAuto" type="checkbox" role="switch"><span class="pref-switch" aria-hidden="true"></span></label>
+      <button type="button" class="pref-row" data-picker="rate" aria-haspopup="dialog"><span class="cj-symbol cj-symbol-timer" data-sheet="extra" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">⏱️</span></span><span class="pref-copy"><span class="pref-label" data-i18n="set.rate"></span><span class="pref-value" id="value-rate" data-no-kj></span></span><span class="pref-chevron" aria-hidden="true"></span></button>
+      <button type="button" class="pref-row" data-picker="source" aria-haspopup="dialog"><span class="cj-symbol cj-symbol-mic" data-sheet="extra" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">🎙️</span></span><span class="pref-copy"><span class="pref-label" data-i18n="set.vsrc"></span><span class="pref-value" id="value-source" data-no-kj></span></span><span class="pref-chevron" aria-hidden="true"></span></button>
+      <button type="button" class="pref-row" data-picker="voice" aria-haspopup="dialog"><span class="cj-symbol cj-symbol-conversation" data-sheet="extra" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">💬</span></span><span class="pref-copy"><span class="pref-label" data-i18n="set.voice"></span><span class="pref-value" id="value-voice" data-no-kj></span></span><span class="pref-chevron" aria-hidden="true"></span></button>
+      <button type="button" class="pref-row" data-picker="mode" aria-haspopup="dialog"><span class="cj-symbol cj-symbol-register" data-sheet="japanese" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">🔄</span></span><span class="pref-copy"><span class="pref-label" data-i18n="set.vmode"></span><span class="pref-value" id="value-mode" data-no-kj></span></span><span class="pref-chevron" aria-hidden="true"></span></button>
+        <div class="pref-test">
+          <span class="pref-label" data-i18n="set.test"></span>
+          <div class="pref-test-buttons"><button type="button" class="tiny-btn" id="testYoh"><span class="cj-symbol cj-symbol-speaker" data-sheet="tools" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">🔊</span></span> <span data-i18n="vsrc.yohShort"></span></button><button type="button" class="tiny-btn" id="testVoice"><span class="cj-symbol cj-symbol-speaker" data-sheet="tools" data-no-kj aria-hidden="true"><span class="cj-symbol-fallback">🔊</span></span> <span data-i18n="vsrc.ttsShort"></span></button></div>
+        </div>
+      </div>
+      <div class="notice" id="voiceNotice" style="display:none;"></div>
+      <details class="pref-help"><summary data-i18n="prefs.voiceHelp"></summary><div class="notice" data-i18n="set.voiceHelp"></div></details>
+      <div data-dev style="display:none;"><a class="btn btn-secondary" href="record.html" style="margin-top:0.6rem;" data-i18n="rec.link"></a><p class="muted" data-i18n="rec.linkDesc"></p></div>
+    </section>
+    <p class="muted pref-note" data-i18n="set.spaces"></p>
+    <button type="button" class="pref-version" id="verText"></button>
   </div>
 
   <div class="card" data-dev style="display:none;">
@@ -60,6 +74,20 @@
   </div>
 </main>
 
+<dialog id="prefPicker" class="pref-picker" aria-labelledby="pickerTitle" data-no-kj>
+  <div class="pref-picker-inner">
+    <div class="pref-picker-head">
+      <button type="button" class="pref-picker-back" id="pickerBack" data-i18n-aria="prefs.back"><span aria-hidden="true">←</span></button>
+      <h2 id="pickerTitle"></h2>
+    </div>
+    <div class="pref-picker-body" id="pickerBody"></div>
+    <div class="pref-picker-footer" id="pickerFooter" hidden>
+      <button type="button" class="pref-confirm" id="pickerConfirm" data-i18n="prefs.confirm"></button>
+    </div>
+  </div>
+</dialog>
+
+
 <script src="i18n.js"></script>
 <script src="data.js"></script>
 <script src="wt-dict.js"></script>
@@ -69,67 +97,131 @@
 (function () {
   const $ = id => document.getElementById(id), esc = CJ.esc, t = CJ.t;
 
-  // 📚 レベル（v89）
-  function renderLevel() {
-    const cur = CJ.studyLevel();
-    $('optLvMix').checked = CJ.getPrefs().lvMix === true;
-    $('levelSel').innerHTML = '<option value="all"' + (cur === 'all' ? ' selected' : '') + '>' + CJ.esc(CJ.t('lv.all')) + '</option>' +
-      CJ.LEVELS.map(L => '<option value="' + L.id + '"' + (cur === L.id ? ' selected' : '') + '>' + L.jlpt + ' / ' + L.cefr + ' — ' + CJ.esc(CJ.tx({ l: L.en, lJa: L.ja }, 'l')) + '</option>').join('') +
-      '<option disabled>N2 / B2 — ' + CJ.esc(CJ.t('lv.soon')) + '</option><option disabled>N1 / C1 — ' + CJ.esc(CJ.t('lv.soon')) + '</option>';
-  }
-  $('levelSel').addEventListener('change', e => { CJ.setPref('stLevel', e.target.value); renderLevel(); });
-  $('optLvMix').addEventListener('change', e => CJ.setPref('lvMix', e.target.checked));
-  document.addEventListener('cj:lang', renderLevel); renderLevel();
+  // 選択画面とシートは同じ設定の保存方法を使う。選択中はまだ保存しない。
+  const option = (value, label, extra = {}) => ({value, label, ...extra});
+  const tr = (value, key, extra) => option(value, t(key), extra);
+  const langOptions = () => [option('en', 'English'), option('ja', 'ひらがな'), option('jk', '漢字(かんじ)')];
+  const themeColors = {night:['#1a0b3d','#a78bfa'],pink:['#2a0c22','#f472b6'],matcha:['#0f261a','#86d39a'],sky:['#0d1f38','#7cc4fa']};
+  const levelOptions = () => [tr('all','lv.all'), ...CJ.LEVELS.map(L => option(L.id, L.jlpt + ' / ' + L.cefr, {description:CJ.tx({l:L.en,lJa:L.ja},'l')})),
+    option('N2','N2 / B2',{description:t('lv.soon'),disabled:true}), option('N1','N1 / C1',{description:t('lv.soon'),disabled:true})];
+  const voiceOptions = () => {
+    const list = CJ.jaVoices();
+    return [option('',t('set.voiceAuto'),{description:list[0]?.name || ''}), ...list.map(v => option(v.name,v.name))];
+  };
+  const numOptions = (values,key) => values.map(n => option(n,t(key,{n})));
+  const cfg = {
+    lang:{title:'set.lang',page:true,options:langOptions,current:()=>CJ.lang()==='en'?'en':CJ.jaStyle()==='kanji'?'jk':'ja',save:v=>CJ.setLang(v)},
+    theme:{title:'prefs.theme',page:true,options:()=>Object.keys(themeColors).map(v=>tr(v,'prefs.theme.'+v,{colors:themeColors[v]})),current:()=>CJ.getPrefs().theme || 'matcha',save:v=>{CJ.setPref('themePicked',true);CJ.setPref('theme',v);}},
+    level:{title:'prefs.level',page:true,options:levelOptions,current:()=>CJ.studyLevel(),save:v=>CJ.setPref('stLevel',v),help:'set.levelHelp'},
+    daily:{title:'prefs.daily',options:()=>numOptions([5,8,10,15],'prefs.cards'),current:CJ.dailyN,save:v=>CJ.setPref('dailyN',v)},
+    quiz:{title:'prefs.quiz',options:()=>numOptions([5,10,15,20],'prefs.questions'),current:CJ.quizN,save:v=>CJ.setPref('quizN',v)},
+    secs:{title:'set.secs',options:()=>numOptions([3,5,8],'secs'),current:CJ.drillSecs,save:v=>CJ.setPref('drillSecs',v)},
+    rate:{title:'set.rate',options:()=>[tr(.75,'rate.slow',{description:'0.75×'}),tr(.9,'rate.normal',{description:'0.9×'}),tr(1.05,'rate.fast',{description:'1.05×'})],current:()=>Number(CJ.getPrefs().rate),save:v=>{CJ.setPref('rate',v);CJ.speak('こんにちは');}},
+    source:{title:'set.vsrc',options:()=>[tr('yoh','prefs.recorded'),tr('tts','prefs.computer')],current:()=>CJ.getPrefs().voiceSrc || 'yoh',save:v=>{CJ.setPref('voiceSrc',v);CJ.markVoiceButtons();},help:'set.vsrcHelp'},
+    voice:{title:'set.voice',page:true,options:voiceOptions,current:()=>CJ.getPrefs().voiceName || '',save:v=>{CJ.setPref('voiceName',v);CJ.ttsSpeak('いま どこ？');},search:true},
+    mode:{title:'set.vmode',options:()=>[tr('natural','vmode.natural'),tr('kana','vmode.kana')],current:()=>CJ.getPrefs().voiceMode || 'natural',save:v=>{CJ.setPref('voiceMode',v);CJ.ttsSpeak('いま どこ？');},help:'set.vmodeHelp'}
+  };
+  const dialog=$('prefPicker');
+  let active=null, draft=null, trigger=null, query='', historyOpen=false;
   function renderSettings() {
-    const p = CJ.getPrefs();
-    $('optRomaji').checked = !!p.romaji;
-    $('optAuto').checked = p.autoSpeak !== false;
-    document.querySelectorAll('#rateSeg button').forEach(b => b.classList.toggle('active', Math.abs(Number(b.dataset.rate) - Number(p.rate)) < 0.01));
-    const lc = CJ.lang() === 'en' ? 'en' : CJ.jaStyle() === 'kanji' ? 'jk' : 'ja';
-    document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('active', b.dataset.lang === lc));
-    document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('active', b.dataset.theme === (p.theme || 'matcha')));
-    document.querySelectorAll('#vsrcSeg button').forEach(b => b.classList.toggle('active', b.dataset.vs === (p.voiceSrc || 'yoh')));
-    document.querySelectorAll('#vmodeSeg button').forEach(b => b.classList.toggle('active', b.dataset.vm === (p.voiceMode || 'natural')));
-    renderVoices();
-    document.querySelectorAll('#dailyNSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.n) === CJ.dailyN()));
-    document.querySelectorAll('#quizNSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.n) === CJ.quizN()));
-    document.querySelectorAll('#secsSeg button').forEach(b => { b.textContent = t('secs', { n: b.dataset.secs }); b.classList.toggle('active', Number(b.dataset.secs) === CJ.drillSecs()); });
+    const p=CJ.getPrefs();
+    $('optLvMix').checked=p.lvMix===true;
+    $('optRomaji').checked=!!p.romaji;
+    $('optAuto').checked=p.autoSpeak!==false;
+    Object.entries(cfg).forEach(([key,c])=>{
+      const opts=c.options(), current=opts.find(o=>o.value===c.current()) || opts[0];
+      $('value-'+key).textContent=current.label;
+    });
   }
-  $('themeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('themePicked', true); CJ.setPref('theme', b.dataset.theme); renderSettings(); } });
-  $('dailyNSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('dailyN', Number(b.dataset.n)); renderSettings(); } });
-  $('quizNSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('quizN', Number(b.dataset.n)); renderSettings(); } });
-  $('secsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CJ.setPref('drillSecs', Number(b.dataset.secs)); renderSettings(); } });
-
-  $('langSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) CJ.setLang(b.dataset.lang); });
-  $('optRomaji').addEventListener('change', e => CJ.setPref('romaji', e.target.checked));
-  $('optAuto').addEventListener('change', e => CJ.setPref('autoSpeak', e.target.checked));
-  $('rateSeg').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    CJ.setPref('rate', Number(b.dataset.rate)); renderSettings();
-    CJ.speak('こんにちは');
+  function renderChoices() {
+    if (!active) return;
+    const c=cfg[active], list=c.options();
+    $('pickerTitle').textContent=t(c.title);
+    $('pickerFooter').hidden=!!c.page;
+    $('pickerBody').innerHTML=(c.search && list.length>5?'<input class="pref-search" id="pickerSearch" type="search" autocomplete="off" placeholder="'+esc(t('prefs.search'))+'" aria-label="'+esc(t('prefs.search'))+'">':'')+
+      '<div class="pref-options" id="pickerOptions"></div>'+(c.help?'<p class="pref-picker-help">'+t(c.help)+'</p>':'');
+    const search=$('pickerSearch');
+    if(search){search.value=query;search.addEventListener('input',()=>{query=search.value;paintOptions();});}
+    paintOptions();
+  }
+  function paintOptions() {
+    const c=cfg[active], choices=c.options(), needle=query.trim().toLocaleLowerCase();
+    const shown=choices.map((o,i)=>({o,i})).filter(({o})=>!needle||(o.label+' '+(o.description||'')).toLocaleLowerCase().includes(needle));
+    $('pickerOptions').innerHTML=shown.length?shown.map(({o,i})=>{
+      const selected=o.value===draft;
+      return '<button type="button" class="pref-option'+(selected?' selected':'')+'" data-choice="'+i+'" aria-pressed="'+selected+'" '+(o.disabled?'disabled':'')+'>'+
+        (o.colors?'<span class="pref-swatch" aria-hidden="true" style="--swatch-bg:'+o.colors[0]+';--swatch-ink:'+o.colors[1]+'"><i></i><i></i></span>':'')+
+        '<span class="pref-copy"><span class="pref-label">'+esc(o.label)+'</span>'+(o.description?'<span class="pref-value">'+esc(o.description)+'</span>':'')+'</span><span class="pref-check" aria-hidden="true">'+(selected?'✓':'')+'</span></button>';
+    }).join(''):'<p class="pref-empty">'+esc(t('prefs.noResults'))+'</p>';
+    $('pickerConfirm').disabled=!choices.some(o=>o.value===draft&&!o.disabled);
+  }
+  function openPicker(key, push=true) {
+    if(!cfg[key]) return;
+    active=key; query=''; const c=cfg[key], options=c.options();
+    draft=options.some(o=>o.value===c.current()&&!o.disabled)?c.current():options[0].value;
+    trigger=document.querySelector('[data-picker="'+key+'"]');
+    dialog.classList.toggle('pref-page',!!c.page);
+    renderChoices();
+    if(!dialog.open) {dialog.showModal(); document.body.classList.add('pref-modal-open');}
+    if(push) {history.pushState({cjSettingsPicker:key},''); historyOpen=true;}
+    else historyOpen=true;
+    $('pickerBack').focus({preventScroll:true});
+  }
+  function hidePicker() {
+    if(dialog.open) dialog.close();
+    document.body.classList.remove('pref-modal-open'); active=null; query='';
+    if(trigger) trigger.focus({preventScroll:true});
+    trigger=null;
+  }
+  function closePicker() {
+    hidePicker();
+    if(historyOpen && history.state?.cjSettingsPicker){historyOpen=false;history.back();}
+  }
+  function commitChoice() {
+    if(!active) return;
+    const c=cfg[active], chosen=draft;
+    if(!c.options().some(o=>o.value===chosen&&!o.disabled)) return;
+    closePicker();
+    c.save(chosen);renderSettings();
+  }
+  document.querySelectorAll('[data-picker]').forEach(b=>b.addEventListener('click',()=>openPicker(b.dataset.picker)));
+  $('pickerBody').addEventListener('click',e=>{
+    const b=e.target.closest('[data-choice]');if(!b||!active)return;
+    const c=cfg[active], o=c.options()[Number(b.dataset.choice)];if(!o||o.disabled)return;
+    draft=o.value;
+    if(c.page) commitChoice(); else {
+      $('pickerOptions').querySelectorAll('[data-choice]').forEach(item=>{
+        const on=c.options()[Number(item.dataset.choice)]?.value===draft;
+        item.classList.toggle('selected',on);item.setAttribute('aria-pressed',String(on));
+        item.querySelector('.pref-check').textContent=on?'✓':'';
+      });
+      $('pickerConfirm').disabled=false;
+    }
   });
+  $('pickerBack').addEventListener('click',closePicker);
+  $('pickerConfirm').addEventListener('click',commitChoice);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();closePicker();});
+  dialog.addEventListener('click',e=>{if(e.target===dialog)closePicker();});
+  window.addEventListener('popstate',e=>{
+    if(e.state?.cjSettingsPicker && cfg[e.state.cjSettingsPicker]) openPicker(e.state.cjSettingsPicker,false);
+    else {historyOpen=false;hidePicker();}
+  });
+  if(history.state?.cjSettingsPicker)history.replaceState(null,'');
+  [['optLvMix','lvMix'],['optRomaji','romaji'],['optAuto','autoSpeak']].forEach(([id,key])=>$(id).addEventListener('change',e=>CJ.setPref(key,e.target.checked)));
 
-  let voiceChecked = false;
+  let voiceChecked=false;
   function checkVoice() {
-    voiceChecked = true;
-    const n = $('voiceNotice');
-    if (!('speechSynthesis' in window)) { n.style.display = ''; n.textContent = t('voice.noTts'); return; }
-    if (!CJ.hasJaVoice()) { n.style.display = ''; n.innerHTML = t('voice.none'); }
-    else n.style.display = 'none';
+    voiceChecked=true;
+    const n=$('voiceNotice');
+    if(!('speechSynthesis' in window)){n.style.display='';n.textContent=t('voice.noTts');return;}
+    if(!CJ.hasJaVoice()){n.style.display='';n.innerHTML=t('voice.none');}
+    else n.style.display='none';
   }
-  $('testVoice').addEventListener('click', () => { CJ.ttsSpeak('いま どこ？'); setTimeout(checkVoice, 500); });
-  // 声のえらびかた（端末に入っている日本語の声）
-  function renderVoices() {
-    const list = CJ.jaVoices(), want = CJ.getPrefs().voiceName;
-    $('voiceSel').innerHTML = '<option value="">' + esc(t('set.voiceAuto')) + (list[0] ? '：' + esc(list[0].name) : '') + '</option>' +
-      list.map(v => '<option value="' + esc(v.name) + '"' + (v.name === want ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('');
-  }
-  if ('speechSynthesis' in window) window.speechSynthesis.addEventListener('voiceschanged', renderVoices);
-  $('voiceSel').addEventListener('change', e => { CJ.setPref('voiceName', e.target.value); CJ.ttsSpeak('いま どこ？'); });
-  $('vmodeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; CJ.setPref('voiceMode', b.dataset.vm); renderSettings(); CJ.ttsSpeak('いま どこ？'); });
-  // 録音 の 声 ／ 機械の声 の切り替え と、聞きくらべ
-  $('vsrcSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; CJ.setPref('voiceSrc', b.dataset.vs); renderSettings(); CJ.markVoiceButtons(); });
-  $('testYoh').addEventListener('click', () => { const was = CJ.getPrefs().voiceSrc; CJ.setPref('voiceSrc', 'yoh'); if (!CJ.hasVoice('いま どこ？')) CJ.toast(t('vsrc.noYoh')); else CJ.speak('いま どこ？'); CJ.setPref('voiceSrc', was); });
+  $('testVoice').addEventListener('click',()=>{CJ.ttsSpeak('いま どこ？');setTimeout(checkVoice,500);});
+  if('speechSynthesis' in window)window.speechSynthesis.addEventListener('voiceschanged',()=>{
+    renderSettings();if(active==='voice')renderChoices();if(voiceChecked)checkVoice();
+  });
+  $('testYoh').addEventListener('click',()=>{const was=CJ.getPrefs().voiceSrc;CJ.setPref('voiceSrc','yoh');if(!CJ.hasVoice('いま どこ？'))CJ.toast(t('vsrc.noYoh'));else CJ.speak('いま どこ？');CJ.setPref('voiceSrc',was);});
   // version を 5回 タップ → かんり モード（録音・バックアップ を表示）
   let verTaps = 0, verTimer = 0;
   $('verText').addEventListener('click', () => {
@@ -153,7 +245,7 @@
     r.readAsText(f);
   });
 
-  function renderAll() { $('verText').textContent = 'version ' + CJ.APP_VERSION; renderSettings(); if (voiceChecked) checkVoice(); }
+  function renderAll() { $('verText').textContent = 'version ' + CJ.APP_VERSION; renderSettings(); if (active) renderChoices(); if (voiceChecked) checkVoice(); }
   document.addEventListener('cj:lang', renderAll);
   renderAll();
   setTimeout(checkVoice, 800);

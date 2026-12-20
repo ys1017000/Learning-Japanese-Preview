@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p17', d: [2026, 12, 20], icon: '⚙️', link: 'settings.html',
+      title: 'Easier settings',
+      titleJa: 'せってい が つかいやすく なりました',
+      text: 'Settings are grouped by topic. Tap a row to choose a value, or use a switch to turn a setting on or off.',
+      textJa: 'せってい が かんたん に なりました。 こうもく を タップ して えらぶ か、 スイッチ で オン と オフ を きりかえられます。' },
     { id: 'v132-p16', d: [2026, 12, 20], icon: '🎨', link: 'index.html',
       title: 'New learning icons',
       titleJa: 'あたらしい アイコン',
