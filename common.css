@@ -1433,3 +1433,78 @@ body.dk .toast { border-radius: 14px; }
 .st-lv i { font-style: normal; opacity: 0.25; }
 .st-lv.l1 { color: #fcd34d; } .st-lv.l2 { color: #fb923c; } .st-lv.l3 { color: #f87171; }
 .st-help .st-w b { color: #86efac; }
+
+
+/* v132-p16: 姉妹アプリ共通 ＋ 日本語版 専用 UI アイコン */
+.cj-symbol { --cj-icon-size:1.32em; display:inline-flex; align-items:center; justify-content:center; width:var(--cj-icon-size); height:var(--cj-icon-size); flex:0 0 auto; line-height:1; vertical-align:-0.27em; overflow:hidden; background-repeat:no-repeat; pointer-events:none; }
+.cj-symbol .cj-symbol-fallback { display:inline-block; font-size:1em !important; line-height:1 !important; text-align:center; transform:none !important; filter:none !important; padding:0 !important; }
+.hub-tab>span>.cj-symbol { --cj-icon-size:34px; font-size:1rem; transform:none; filter:none; opacity:1; vertical-align:middle; }
+.hub-tic>.cj-symbol { --cj-icon-size:45px; vertical-align:middle; }
+.hub-title .cj-symbol { --cj-icon-size:1.35em; }
+.hub-sub .cj-symbol, #streakBadge .cj-symbol, #langBtn .cj-symbol { --cj-icon-size:1.45em; }
+.drawer-panel .di .cj-symbol { --cj-icon-size:26px; }
+.sa-medal>span>.cj-symbol { --cj-icon-size:42px; font-size:1rem; }
+.sa-tabs button .cj-symbol { --cj-icon-size:1.35em; }
+.co-play .cj-symbol, .co-mplay .cj-symbol { --cj-icon-size:1.2em; }
+.sk-day i .cj-symbol { --cj-icon-size:1.3em; }
+.ex-ic .cj-symbol { --cj-icon-size:1.35em; }
+.cj-icons-core .cj-symbol[data-sheet="core"] { background-image:url("ui-icons-core.webp"); background-size:400% 200%; }
+.cj-icons-core .cj-symbol[data-sheet="core"] .cj-symbol-fallback { opacity:0 !important; }
+.cj-symbol-pattern { background-position:0.000000% 0.000000%; }
+.cj-symbol-instant { background-position:33.333333% 0.000000%; }
+.cj-symbol-listen { background-position:66.666667% 0.000000%; }
+.cj-symbol-grammar { background-position:100.000000% 0.000000%; }
+.cj-symbol-preposition { background-position:0.000000% 100.000000%; }
+.cj-symbol-stats { background-position:33.333333% 100.000000%; }
+.cj-symbol-trophy { background-position:66.666667% 100.000000%; }
+.cj-symbol-fire { background-position:100.000000% 100.000000%; }
+.cj-icons-extra .cj-symbol[data-sheet="extra"] { background-image:url("ui-icons-extra.webp"); background-size:400% 400%; }
+.cj-icons-extra .cj-symbol[data-sheet="extra"] .cj-symbol-fallback { opacity:0 !important; }
+.cj-symbol-settings { background-position:0.000000% 0.000000%; }
+.cj-symbol-mic { background-position:33.333333% 0.000000%; }
+.cj-symbol-write { background-position:66.666667% 0.000000%; }
+.cj-symbol-review { background-position:100.000000% 0.000000%; }
+.cj-symbol-roadmap { background-position:0.000000% 33.333333%; }
+.cj-symbol-cards { background-position:33.333333% 33.333333%; }
+.cj-symbol-search { background-position:66.666667% 33.333333%; }
+.cj-symbol-goal { background-position:100.000000% 33.333333%; }
+.cj-symbol-calendar { background-position:0.000000% 66.666667%; }
+.cj-symbol-diary { background-position:33.333333% 66.666667%; }
+.cj-symbol-message { background-position:66.666667% 66.666667%; }
+.cj-symbol-conversation { background-position:100.000000% 66.666667%; }
+.cj-symbol-translate { background-position:0.000000% 100.000000%; }
+.cj-symbol-roleplay { background-position:33.333333% 100.000000%; }
+.cj-symbol-timer { background-position:66.666667% 100.000000%; }
+.cj-symbol-star { background-position:100.000000% 100.000000%; }
+.cj-icons-tools .cj-symbol[data-sheet="tools"] { background-image:url("ui-icons-tools.webp"); background-size:400% 400%; }
+.cj-icons-tools .cj-symbol[data-sheet="tools"] .cj-symbol-fallback { opacity:0 !important; }
+.cj-symbol-books { background-position:0.000000% 0.000000%; }
+.cj-symbol-add { background-position:33.333333% 0.000000%; }
+.cj-symbol-palette { background-position:66.666667% 0.000000%; }
+.cj-symbol-puzzle { background-position:100.000000% 0.000000%; }
+.cj-symbol-shuffle { background-position:0.000000% 33.333333%; }
+.cj-symbol-rescue { background-position:33.333333% 33.333333%; }
+.cj-symbol-chunk { background-position:66.666667% 33.333333%; }
+.cj-symbol-simplify { background-position:100.000000% 33.333333%; }
+.cj-symbol-question { background-position:0.000000% 66.666667%; }
+.cj-symbol-article { background-position:33.333333% 66.666667%; }
+.cj-symbol-japanese { background-position:66.666667% 66.666667%; }
+.cj-symbol-checklist { background-position:100.000000% 66.666667%; }
+.cj-symbol-thought { background-position:0.000000% 100.000000%; }
+.cj-symbol-speaker { background-position:33.333333% 100.000000%; }
+.cj-symbol-play { background-position:66.666667% 100.000000%; }
+.cj-symbol-pin { background-position:100.000000% 100.000000%; }
+.cj-icons-japanese .cj-symbol[data-sheet="japanese"] { background-image:url("ui-icons-japanese.webp"); background-size:400% 300%; }
+.cj-icons-japanese .cj-symbol[data-sheet="japanese"] .cj-symbol-fallback { opacity:0 !important; }
+.cj-symbol-culture { background-position:0.000000% 0.000000%; }
+.cj-symbol-kanji { background-position:33.333333% 0.000000%; }
+.cj-symbol-kana { background-position:66.666667% 0.000000%; }
+.cj-symbol-particles { background-position:100.000000% 0.000000%; }
+.cj-symbol-manners { background-position:0.000000% 50.000000%; }
+.cj-symbol-holidays { background-position:33.333333% 50.000000%; }
+.cj-symbol-events { background-position:66.666667% 50.000000%; }
+.cj-symbol-japan-map { background-position:100.000000% 50.000000%; }
+.cj-symbol-vocabulary { background-position:0.000000% 100.000000%; }
+.cj-symbol-register { background-position:33.333333% 100.000000%; }
+.cj-symbol-guide { background-position:66.666667% 100.000000%; }
+.cj-symbol-caution { background-position:100.000000% 100.000000%; }

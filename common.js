@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v132-p15';
+  const APP_VERSION = 'v132-p16';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -1723,6 +1723,120 @@
   }
   function drillFocus(on) { document.body.classList.toggle('drill-focus', !!on); if (!on) closeSheet(false); }
 
+  /* 姉妹アプリ共通の立体アイコン ＋ 日本語学習専用12種。
+     教材や正誤、進捗の星、ふぅ、各ボタンの動作には触れない。
+     画像の読込が成功したときだけ絵文字を隠す。 */
+  const UI_SHEETS = {
+    core: ['pattern','instant','listen','grammar','preposition','stats','trophy','fire'],
+    extra: ['settings','mic','write','review','roadmap','cards','search','goal','calendar','diary','message','conversation','translate','roleplay','timer','star'],
+    tools: ['books','add','palette','puzzle','shuffle','rescue','chunk','simplify','question','article','japanese','checklist','thought','speaker','play','pin'],
+    japanese: ['culture','kanji','kana','particles','manners','holidays','events','japan-map','vocabulary','register','guide','caution']
+  };
+  const UI_KIND = Object.create(null);
+  Object.entries(UI_SHEETS).forEach(([sheet, names]) => names.forEach(name => { UI_KIND[name] = sheet; }));
+  const UI_EMOJI = {
+    '📚':'books','📖':'grammar','📘':'books','🎧':'listen','👂':'listen','🗣':'mic','🎙':'mic','🎤':'mic','📝':'vocabulary',
+    '✍':'kanji','🈶':'kanji','🔤':'kana','🔡':'kana','🧷':'particles','🧩':'puzzle','✏':'write','🧱':'chunk',
+    '💬':'conversation','🗨':'conversation','👥':'conversation','🔄':'register','🔁':'pattern','🔀':'shuffle',
+    '🎯':'goal','❓':'question','❔':'question','🎨':'palette','🔥':'fire','⭐':'star','🌟':'star','📊':'stats','📈':'stats','🏆':'trophy',
+    '🗺':'roadmap','🗾':'japan-map','🏠':'roadmap','⚙':'settings','🍵':'culture','🙇':'manners','🎌':'holidays',
+    '🎉':'events','💡':'guide','⚠':'caution','🌐':'translate','🃏':'cards','📜':'article','📅':'calendar','🗓':'calendar',
+    '🔍':'search','🔎':'search','✉':'message','💾':'diary','▶':'play','🔊':'speaker','🔉':'speaker','⚡':'instant','🆕':'article',
+    '➕':'add','⏱':'timer','⏰':'timer'
+  };
+  const UI_KEYS = Object.keys(UI_EMOJI).sort((a,b) => b.length-a.length);
+  const UI_PAGES = {
+    'index.html':'roadmap','course.html':'books','speak.html':'mic','practice.html':'fire','cards.html':'cards',
+    'switch.html':'register','pattern.html':'pattern','read.html':'article','listen.html':'listen','words.html':'vocabulary',
+    'kanji.html':'kanji','mywords.html':'conversation','grammar.html':'grammar','endings.html':'register','guide.html':'guide',
+    'basics.html':'chunk','manners.html':'manners','holidays.html':'holidays','events.html':'events','map.html':'japan-map',
+    'strong.html':'caution','settings.html':'settings','stats.html':'trophy','news.html':'article','help.html':'books','ask.html':'message','record.html':'mic'
+  };
+  const UI_QUIZ = {who:'conversation',lvmean:'books',fill:'write',nuance:'palette',endings:'register',particles:'particles',sounds:'listen',kanji:'kanji',onkun:'kana',words:'vocabulary',mistakes:'goal'};
+  const UI_TABS = {course:'books',speak:'mic',listen:'listen',gram:'grammar',free:'goal',cult:'culture'};
+  const UI_I18N = {'gr.title':'grammar','wd.title':'vocabulary','gd.title':'guide','end.title':'register','set.title':'settings','sa.stats':'stats','sa.ach':'trophy','sa.can':'goal','map.title':'japan-map','bk.title':'diary'};
+  const UI_SELECT = [
+    '.hub-tab>span','.hub-tic','.hub-title','.hub-sub','.hub-btn','.hub-btn2',
+    '.drawer-panel .di','.drawer-link>[data-i18n]','#streakBadge','#langBtn',
+    '.sa-tabs button','.sa-medal>span','.sa-bar-h>span','.sk-day i','.can-score',
+    'main h2[data-i18n]','#topBox h2','#stTop h2','.st-head h1','#saLevel h2','#modeTitle',
+    '.ex-ic','.ex-head>b','.st-ic','.co-ins-ic','.co-play','.co-mplay',
+    'button[data-say]','button[data-wsay]','button[data-ssay]','button[data-a="play"]',
+    '.mn-tabs button>span','.home-news1 a>span'
+  ].join(',');
+  function uiLinkIcon(link) {
+    if (!link) return null;
+    const href = link.getAttribute('href') || '';
+    const page = href.split(/[?#]/)[0];
+    if (page === 'quiz.html') return UI_QUIZ[new URLSearchParams(href.split('?')[1] || '').get('mode')] || 'question';
+    return UI_PAGES[page] || null;
+  }
+  function decorateUiIcon(el) {
+    if (!el.matches(UI_SELECT) || el.closest('.cj-symbol,.fuu,.wt-pop,[contenteditable]')) return;
+    const first = Array.from(el.childNodes).find(n => n.nodeType === 1 || (n.nodeType === 3 && n.data.trim()));
+    if (!first || first.nodeType !== 3) return;
+    const raw = first.data, s = raw.trimStart();
+    let prefix = UI_KEYS.find(k => s.startsWith(k) && (!s.slice(k.length).replace(/^\uFE0F/, '') || /^\s/.test(s.slice(k.length).replace(/^\uFE0F/, ''))));
+    if (!prefix) return;
+    let name = UI_EMOJI[prefix];
+    if (s[prefix.length] === '\uFE0F') prefix += '\uFE0F';
+    if (el.matches('.hub-tic,.drawer-panel .di,.drawer-link>[data-i18n]')) {
+      name = uiLinkIcon(el.closest('a[href]')) || name;
+    }
+    if (el.matches('.hub-tab>span')) name = UI_TABS[el.parentElement.dataset.tab] || (el.parentElement.matches('.hub-gear') ? 'settings' : name);
+    if (el.matches('.hub-title')) name = UI_TABS[el.closest('[data-pane]')?.dataset.pane] || name;
+    if (el.matches('.mn-tabs button>span')) {
+      const key = el.parentElement.dataset.tab;
+      // カテゴリごとの絵文字は意味を保つ。専用素材のある分類だけを差し替える。
+      const cat = {manners:'manners',traditions:'culture',economy:'stats'};
+      if (!cat[key]) return;
+      name = cat[key];
+    }
+    if (el.matches('#topBox h2') && location.pathname.endsWith('/manners.html')) name = 'culture';
+    if (el.dataset.i18n && UI_I18N[el.dataset.i18n]) name = UI_I18N[el.dataset.i18n];
+    if (el.matches('#modeTitle') && UI_QUIZ[new URLSearchParams(location.search).get('mode')]) name = UI_QUIZ[new URLSearchParams(location.search).get('mode')];
+    if (!UI_KIND[name]) return;
+    const icon = document.createElement('span');
+    icon.className = 'cj-symbol cj-symbol-' + name;
+    icon.dataset.sheet = UI_KIND[name];
+    icon.setAttribute('data-no-kj','');
+    const fallback = document.createElement('span');
+    fallback.className = 'cj-symbol-fallback';
+    fallback.textContent = prefix;
+    icon.appendChild(fallback);
+    // 元のラベルと絵文字をテキストとして残すので、読み上げとイベント処理を保てる。
+    // 既存の日本語翻訳の付け直しにも対応する。
+    const leading = raw.length - s.length, tail = s.slice(prefix.length), after = first.nextSibling;
+    first.data = raw.slice(0, leading);
+    el.insertBefore(icon, after);
+    if (tail) el.insertBefore(document.createTextNode(tail), after);
+    if (!first.data) first.remove();
+  }
+  function initUiIcons() {
+    Object.keys(UI_SHEETS).forEach(sheet => {
+      const img = new Image();
+      img.onload = () => document.documentElement.classList.add('cj-icons-' + sheet);
+      img.src = 'ui-icons-' + sheet + '.webp';
+    });
+    function scan(root) {
+      if (!root || root.nodeType !== 1 || root.closest('.cj-symbol')) return;
+      decorateUiIcon(root);
+      root.querySelectorAll(UI_SELECT).forEach(decorateUiIcon);
+    }
+    scan(document.body);
+    if (!window.MutationObserver) return;
+    const observer = new MutationObserver(records => {
+      const roots = new Set();
+      records.forEach(r => {
+        const el = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+        if (el?.matches(UI_SELECT)) roots.add(el);
+        r.addedNodes.forEach(n => { if (n.nodeType === 1 && !n.closest('.cj-symbol')) roots.add(n); });
+      });
+      roots.forEach(scan);
+    });
+    observer.observe(document.body, {childList:true,subtree:true,characterData:true});
+  }
+
   window.CJ = {
     speakKj,
     fuu, cheer, roadPath, dayPathNodes, resultSheet, closeSheet, drillTop, drillFocus,
@@ -1744,5 +1858,5 @@
 
   // common.js は各ページの <body> の最後で読むので、この時点でヘッダーなどはもうある。
   // ページ本体の <script> より前に言葉を入れておく（表示のちらつき防止）
-  addMenu(); addLangButton(); applyPrefs(); applyI18n(); applyDev(); updateStreakBadge(); syncKanjiToggles();
+  addMenu(); addLangButton(); applyPrefs(); applyI18n(); applyDev(); updateStreakBadge(); syncKanjiToggles(); initUiIcons();
 })();

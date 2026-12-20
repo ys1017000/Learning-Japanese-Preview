@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v132-p16', d: [2026, 12, 20], icon: '🎨', link: 'index.html',
+      title: 'New learning icons',
+      titleJa: 'あたらしい アイコン',
+      text: 'The home menu and progress screens now use soft 3D icons. Japanese learning has its own icons for kanji, kana, culture and more.',
+      textJa: 'ホーム の メニュー や きろく の アイコン が あたらしく なりました。 かんじ や かな、 ぶんか にも あたらしい アイコン が あります。' },
     { id: 'v132-p15', d: [2026, 12, 19], icon: '⚙️', link: 'settings.html',
       title: 'Kept language choices when updating old preview settings',
       titleJa: 'ふるい せってい の こうしん で ことば の えらびかた を ほぞん',
