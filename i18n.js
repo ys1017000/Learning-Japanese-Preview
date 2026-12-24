@@ -70,7 +70,7 @@ window.CJ_I18N = {
   'bk.load': ['⬆️ Load file', '⬆️ よみこむ'],
   'bk.merge': ['Merge with my current progress', 'いま の きろく と あわせる'],
   'bk.replace': ['Replace my current progress', 'いま の きろく と いれかえる'],
-  'bk.confirm': ['Replace your current progress with this file?', 'いま の きろく を この ファイル で いれかえますか？'],
+  'bk.confirm': ['Replace your current progress with this file? (With a new backup file, your new practice records are replaced too.)', 'いま の きろく を この ファイル で いれかえますか？（あたらしい バックアップ なら、 あたらしい れんしゅう の きろく も いれかわります）'],
   'bk.done': ['Backup downloaded 💾', 'バックアップ を ほぞん しました 💾'],
   'bk.added': ['Added {n} new cards! You\'ll find them in practice (➕ Added cards).', '{n} まい の カード を ついか しました！ れんしゅう の「➕ ついか の カード」に あります。'],
   'bk.loaded': ['Loaded! Cards learned: {c} / Kanji learned: {k}', 'よみこみ ました！ おぼえた カード：{c} ／ かんじ：{k}'],
@@ -78,6 +78,19 @@ window.CJ_I18N = {
   'err.app': ['This is not a Casual Japanese backup file.', 'これ は この アプリ の バックアップ では ありません。'],
   'err.newer': ['This backup is from a newer version of the app. Please reload the app and try again.', 'あたらしい バージョン の バックアップ です。アプリ を よみこみ なおして から ためして ね。'],
   'err.save': ['Could not save. Your browser storage may be full.', 'ほぞん できません でした。ブラウザ の ようりょう が いっぱい かも しれません。'],
+  'err.space': ['Not enough storage to load this file. Nothing was changed.', 'ようりょう が たりない ので よみこめません。 なにも かわって いません。'],
+  'err.rolled': ['Could not load the file. Your current progress is unchanged.', 'よみこめません でした。 いま の きろく は そのまま です。'],
+  'err.recover': ['Loading stopped halfway. Please restore your progress first.', 'よみこみ が とちゅう で {止|と}まりました。 さき に きろく を もとに もどして ください。'],
+  'rc.title': ['Your progress needs to be restored', 'きろく を もとに もどす ひつよう が あります'],
+  'rc.body': ['Loading a backup stopped halfway, and the app could not put your progress back automatically. To keep your progress safe, nothing will be saved until it is restored.', 'バックアップ の よみこみ が とちゅう で {止|と}まり、 じどう で もとに もどせません でした。 きろく を まもる ため、 もとに もどす まで ほぞん しません。'],
+  'rc.retry': ['Try to restore again', 'もう いちど もとに もどす'],
+  'rc.save': ['Download my progress (before loading)', 'よみこむ まえ の きろく を ダウンロード'],
+  'rc.done': ['Restored. Reloading…', 'もとに もどしました。 よみこみ {直|なお}します…'],
+  'rc.still': ['Still could not restore. Please download your progress and free up storage.', 'まだ もどせません。 きろく を ダウンロード して、 ようりょう を {空|あ}けて ください。'],
+  'rc.auto': ['Loading a backup stopped halfway last time, so your progress was put back to how it was before.', 'まえ の よみこみ が とちゅう で おわった ので、 よみこむ まえ の きろく に もどしました。'],
+  'rn.save': ['Could not save your new practice records (storage may be full). Your other progress is safe.', 'あたらしい れんしゅう の きろく を ほぞん できません でした（ようりょう が いっぱい かも）。 ほか の きろく は ぶじ です。'],
+  'rn.full': ['Your practice record is full. Please download a backup.', 'れんしゅう の きろく が いっぱい です。 バックアップ を ダウンロード して ください。'],
+  'rn.size': ['Your practice record is very large. Please download a backup.', 'れんしゅう の きろく が とても おおきく なりました。 バックアップ を ダウンロード して ください。'],
 
   // カード
   'cards.all': ['✨ All ({n})', '✨ ぜんぶ（{n}）'],
@@ -739,7 +752,7 @@ window.CJ_I18N = {
    辞書 に ない ことば は ひらがな の まま（ふつう の 日本語 でも ひらがな で 書く ことば が 多い） */
 window.CJ_JK = {
   'あいさつ': '挨拶(あいさつ)', 'あたま': '頭(あたま)', 'あやまり': '謝(あやま)り', 'あらわす': '表(あらわ)す', 'あんてい': '安定(あんてい)',
-  'いねかり': '稲刈(いねか)り', 'おぼえます': '覚(おぼ)えます', 'かいがん': '海岸(かいがん)', 'かいぎ': '会議(かいぎ)', 'かいじょう': '会場(かいじょう)',
+  'いねかり': '稲刈(いねか)り', 'よみこめません': '読(よ)み込(こ)めません', 'とちゅう': '途中(とちゅう)', 'もとに': '元(もと)に', 'もどして': '戻(もど)して', 'もどせません': '戻(もど)せません', 'もどしました': '戻(もど)しました', 'ぶじ': '無事(ぶじ)', 'なにも': '何(なに)も', 'いれかわります': '入(い)れ替(か)わります', 'おぼえます': '覚(おぼ)えます', 'かいがん': '海岸(かいがん)', 'かいぎ': '会議(かいぎ)', 'かいじょう': '会場(かいじょう)',
   'かかわり': '関(かか)わり', 'かぎられた': '限(かぎ)られた', 'かくど': '角度(かくど)', 'かちかん': '価値観(かちかん)', 'きこう': '気候(きこう)',
   'きづいたり': '気(き)づいたり', 'きびしい': '厳(きび)しい', 'きまり': '決(き)まり', 'きまって': '決(き)まって', 'きめず': '決(き)めず', 'きめる': '決(き)める',
   'きょうゆう': '共有(きょうゆう)', 'きょうりょく': '協力(きょうりょく)', 'ぎょうじ': '行事(ぎょうじ)', 'ぎれい': '儀礼(ぎれい)', 'けいい': '敬意(けいい)',

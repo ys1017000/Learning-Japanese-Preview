@@ -4,15 +4,20 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v134';
+  const APP_VERSION = 'v134-p1';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
   const BACKUP_APP_ID = 'casual-japanese-backup';
-  const BACKUP_VERSION = 7;           // v7：📚 コース の 進み(course) を 追加。v1〜v6 の バックアップ も 読み込める
+  const BACKUP_VERSION = 8;           // v8（v134-p1）：🧠 新しい 学習 記録（rec ＝ cj_rec）を 追加。v1〜v7 の バックアップ も 読み込める（cj_rec は 消さない）
+  // まえ：BACKUP_VERSION 7;           // v7：📚 コース の 進み(course) を 追加。v1〜v6 の バックアップ も 読み込める
   // まえ：BACKUP_VERSION 6;           // v6：fav・rest・srs・notes・custom を 追加。v1〜v5 の バックアップ も 読み込める
   const BACKUP_VERSION_OLD = 5;           // v5：型 の 記録（patterns）を 追加。v1〜v4 の バックアップ も 読み込める
   const KEY_PT = 'cj_pt';             // 🔁 型 の 記録（⭕△❌ の 回数・最後 の 結果・日付）。バックアップ 対象
+  const KEY_REC = 'cj_rec';           // 🧠 新しい 学習 記録（rec.js）。バックアップ 形式 8 から 対象
+  const KEY_TX = 'cj_import_tx';      // 読みこみ の 途中 の 目じるし ＋ 読みこむ 前 の 中身（途中 で 終わったら 次 に 開いた とき 元 に もどす）
+  // 🛟 復旧 が 終わる まで は 記録 を 保存 しない（不整合 な 記録 で 学習 を 続けない）
+  let RECOVERY_PENDING = false;
 
   /* ---------- 基本ユーティリティ ---------- */
   function esc(s) {
@@ -632,7 +637,7 @@
     return out.slice(0, 1000);
   }
   function getData() { try { return normalizeData(JSON.parse(safeGet(KEY_DATA))); } catch (e) { return defaultData(); } }
-  function saveData(d) { return safeSet(KEY_DATA, JSON.stringify(normalizeData(d))); }
+  function saveData(d) { if (RECOVERY_PENDING) return false; return safeSet(KEY_DATA, JSON.stringify(normalizeData(d))); }
 
   function touchToday(d) { d.history[dateKey()] = true; }
   // 📚 コース の 記録（v117）：レッスン を おえる と ★（0〜3）。前 より ★ が 多い とき だけ 上書き。勉強 した 日 にも なる
@@ -1405,7 +1410,7 @@
   /* ---------- 🔁 型 の 記録 ----------
      { 型ID: { ok, mid, ng（⭕△❌ の 回数）, l（最後 の 結果 'ok'|'mid'|'ng'）, d（日付）, said, total（カード で 言えた 数 ／ ぜんぶ） } } */
   function getPtRec() { try { const o = JSON.parse(safeGet(KEY_PT)); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
-  function savePtRec(o) { return safeSet(KEY_PT, JSON.stringify(o || {})); }
+  function savePtRec(o) { if (RECOVERY_PENDING) return false; return safeSet(KEY_PT, JSON.stringify(o || {})); }
   function recordPattern(pid, res, said, total) {
     const all = getPtRec(), r = all[pid] || { ok: 0, mid: 0, ng: 0, l: '', d: '', said: 0, total: 0 };
     if (res) { r[res] = (r[res] || 0) + 1; r.l = res; }
@@ -1418,7 +1423,9 @@
 
   /* ---------- バックアップ ---------- */
   function buildBackup() {
-    return { app: BACKUP_APP_ID, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), data: getData(), patterns: getPtRec() };
+    const b = { app: BACKUP_APP_ID, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), data: getData(), patterns: getPtRec() };
+    if (window.CJ_REC) b.rec = window.CJ_REC.forExport();   // 自分 の 30日 より 前 の イベント は 集計 して から 入れる
+    return b;
   }
   function downloadBackup() {
     const blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: 'application/json' });
@@ -1477,10 +1484,18 @@
         ['lunch', 'night', 'pat'].forEach(sl => { if (!b[sl] || (a[sl] && a[sl].s && !b[sl].s)) b[sl] = a[sl]; });
       });
     }
-    if (!saveData(out)) throw new Error(t('err.save'));
+    if (RECOVERY_PENDING) throw new Error(t('err.recover'));
+    // 💾 3つ（cj_rec・cj_pt・cj_data）を ぜんぶ 作って から、順番 に 書く（v134-p1。途中 で 失敗 したら 元 に もどす）
+    const writes = [];
+    // 🧠 新しい 学習 記録：形式 8 の ファイル だけ。形式 7 まで の ファイル では いま の cj_rec を 残す（置きかえ でも 消さない）
+    if (Number(obj.version) >= 8 && obj.rec && typeof obj.rec === 'object' && window.CJ_REC) {
+      const R = window.CJ_REC;
+      const nr = mode === 'replace' ? R.normalize(obj.rec) : R.merge(R.load(), obj.rec);
+      writes.push([KEY_REC, JSON.stringify(nr)]);
+    }
     // 型 の 記録（v5 から）。v4 以前 の ファイル には ない ので、今 の 記録 を そのまま 残す
     if (obj.patterns && typeof obj.patterns === 'object') {
-      if (mode === 'replace') savePtRec(obj.patterns);
+      if (mode === 'replace') writes.push([KEY_PT, JSON.stringify(obj.patterns || {})]);
       else {
         const cur = getPtRec();
         Object.keys(obj.patterns).forEach(k => {
@@ -1490,11 +1505,66 @@
           cur[k] = { ok: Math.max(a.ok || 0, b.ok || 0), mid: Math.max(a.mid || 0, b.mid || 0), ng: Math.max(a.ng || 0, b.ng || 0),
             said: Math.max(a.said || 0, b.said || 0), total: Math.max(a.total || 0, b.total || 0), l: later ? b.l : a.l, d: later ? b.d : a.d };
         });
-        savePtRec(cur);
+        writes.push([KEY_PT, JSON.stringify(cur)]);
       }
     }
+    writes.push([KEY_DATA, JSON.stringify(normalizeData(out))]);
+    txWrite(writes);
     updateStreakBadge();
     return normalizeData(out);
+  }
+  // まとめて 書く。① 前 の 中身 と 目じるし（cj_import_tx）を 書く → ② 順番 に 書く → ③ 目じるし を 消す
+  // ② の 途中 で 失敗 したら、書いた キー を 前 の 中身 に もどす。もどせ なかったら 目じるし を 残し、次 に 開いた とき に もどす
+  function txWrite(writes) {
+    let ls; try { ls = window.localStorage; } catch (e) { throw new Error(t('err.save')); }
+    const prev = {}; writes.forEach(w => { prev[w[0]] = safeGet(w[0]); });
+    try { ls.setItem(KEY_TX, JSON.stringify({ ts: Date.now(), prev })); }
+    catch (e) { throw new Error(t('err.space')); }   // まだ 何も 変えて いない
+    const done = [];
+    try { writes.forEach(w => { ls.setItem(w[0], w[1]); done.push(w[0]); }); }
+    catch (e) {
+      let ok = true;
+      done.reverse().forEach(k => { try { if (prev[k] == null) ls.removeItem(k); else ls.setItem(k, prev[k]); } catch (e2) { ok = false; } });
+      if (ok) { try { ls.removeItem(KEY_TX); } catch (e3) {} throw new Error(t('err.rolled')); }
+      RECOVERY_PENDING = true; if (window.CJ_REC) window.CJ_REC.blocked = true;
+      throw new Error(t('err.recover'));
+    }
+    try { ls.removeItem(KEY_TX); } catch (e) {}
+  }
+  // 🛟 起動 の とき：目じるし が 残って いたら、読みこむ 前 の 中身 に もどす
+  function recoverImport() {
+    const raw = safeGet(KEY_TX); if (raw == null) return 'none';
+    let tx; try { tx = JSON.parse(raw); } catch (e) { tx = null; }
+    if (!tx || !tx.prev || typeof tx.prev !== 'object') { try { localStorage.removeItem(KEY_TX); } catch (e) {} return 'none'; }
+    let ok = true;
+    Object.keys(tx.prev).forEach(k => {
+      if ([KEY_DATA, KEY_PT, KEY_REC].indexOf(k) < 0) return;
+      try { if (tx.prev[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, tx.prev[k]); } catch (e) { ok = false; }
+    });
+    if (ok) { try { localStorage.removeItem(KEY_TX); } catch (e) {} RECOVERY_PENDING = false; if (window.CJ_REC) window.CJ_REC.blocked = false; return 'restored'; }
+    RECOVERY_PENDING = true; if (window.CJ_REC) window.CJ_REC.blocked = true;
+    return 'failed';
+  }
+  // もどせ なかった とき：学習 を 止めて、もう一度 ためす か、読みこむ 前 の 中身 を ダウンロード して もらう
+  function showRecovery() {
+    if (document.getElementById('cjRecovery')) return;
+    const box = document.createElement('div');
+    box.id = 'cjRecovery'; box.setAttribute('role', 'alertdialog'); box.setAttribute('data-no-kj', '');
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:1rem;';
+    box.innerHTML = '<div class="card" style="max-width:420px;background:var(--dk-panel, #1f2a24);"><h2 style="margin-top:0">' + esc(t('rc.title')) + '</h2><p>' + esc(t('rc.body')) + '</p>' +
+      '<button type="button" class="btn" id="cjRcRetry">' + esc(t('rc.retry')) + '</button><div style="height:.6rem"></div>' +
+      '<button type="button" class="btn" id="cjRcSave" style="background:var(--t-bg-555555, #555555)">' + esc(t('rc.save')) + '</button><p id="cjRcMsg" style="margin-bottom:0"></p></div>';
+    document.body.appendChild(box);
+    document.getElementById('cjRcRetry').addEventListener('click', () => {
+      if (recoverImport() === 'restored') { box.remove(); toast(t('rc.done')); setTimeout(() => location.reload(), 600); }
+      else document.getElementById('cjRcMsg').textContent = t('rc.still');
+    });
+    document.getElementById('cjRcSave').addEventListener('click', () => {
+      const raw = safeGet(KEY_TX) || '{}';
+      const blob = new Blob([raw], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'casual-japanese-before-import-' + dateKey().replace(/-/g, '') + '.json';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
   }
 
   /* ---------- オフライン対応（Service Worker） ---------- */
@@ -2020,11 +2090,15 @@
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
     nuanceOf, nuanceHtml, slangHtml, politeHtml, dueKeys, isFav, isResting, toggleFav, toggleRest, noteOfKey, setNote, addCustomCards, SRS_DAYS, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, stopListen, sentRuby, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
-    courseRec, courseSave, explain, sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
+    courseRec, courseSave, explain, sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, buildBackup, recoverImport, isRecovering: () => RECOVERY_PENDING, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION
   };
 
   // common.js は各ページの <body> の最後で読むので、この時点でヘッダーなどはもうある。
   // ページ本体の <script> より前に言葉を入れておく（表示のちらつき防止）
+  const REC_STATE = recoverImport();
+  if (window.CJ_REC) window.CJ_REC.onNotice = kind => toast(t('rn.' + kind));
   addMenu(); addLangButton(); applyPrefs(); applyI18n(); applyDev(); updateStreakBadge(); syncKanjiToggles(); initUiIcons(); initStudyPickers(); uiRubyStart();
+  if (REC_STATE === 'restored') setTimeout(() => toast(t('rc.auto')), 300);
+  if (REC_STATE === 'failed') showRecovery();
 })();

@@ -30,6 +30,9 @@
 <script src="data.js"></script>
 <script src="words-data.js"></script>
 <script src="wt-dict.js"></script>
+<script src="lex.js"></script>
+<script src="lex-n5.js"></script>
+<script src="rec.js"></script>
 <script src="common.js"></script>
 <script>
 /* 📚 コース（v117）：ユニット → レッスン（10もん）→ ★。
@@ -405,8 +408,19 @@
     autoPlay();
   }
   function autoPlay() { const q = L && !L.end && L.qs[L.i]; if (q && !L.intro && (q.kind === 'klisten' || q.kind === 'listen' || q.kind === 'tiles' || q.kind === 'order')) setTimeout(() => CJ.speak(q.x[0]), 350); }
+  // 🧠 新しい 学習 記録（v134-p1、P2 の 基盤。いま は 索引 の ある ことば＝u9 だけ）。★・解放・テスト・srs には かかわらない
+  const REC_SKILL = { ja2en: 'c:know', listen: 'c:know', en2ja: 'c:recall', tiles: 'c:recall' };
+  function recAns(q, ok) {
+    try {
+      if (!window.CJ_REC || !window.CJ_LEX_CORE || !q || !Array.isArray(q.x) || !REC_SKILL[q.kind]) return;
+      const uid = L.mode === 'skip' ? null : L.u.id, lid = L.mode === 'lesson' ? L.l.id : null;
+      const hit = CJ_LEX_CORE.all().find(x => (x.refs || []).some(r => r.f === 'course' && r.k === q.x[0] && (!uid || r.u === uid) && (!lid || r.l === lid)));
+      if (hit) CJ_REC.record(hit.id, REC_SKILL[q.kind], ok ? 'ok' : 'ng', L.mode === 'skip' ? CJ_REC.F.EXAM : 0);
+    } catch (e) {}
+  }
   function result(ok) {
     const q = L.qs[L.i];
+    recAns(q, ok);
     if (!ok && L.i < L.base && !L.retried.has(L.i)) { L.miss++; L.retried.add(L.i); L.qs.push(Object.assign({}, q)); }   // もう いちど は 1かい だけ   // まちがい → 最後 に もう いちど
     L.combo = ok ? L.combo + 1 : 0;
     let say = q.x ? q.x[0] : null, sub = q.x ? [showRomaji() ? q.x[1] : '', q.x[3]].filter(Boolean).join(' · ') : '', shown = q.x && q.x[2] ? CJ.plain(q.x[2]) : say;
