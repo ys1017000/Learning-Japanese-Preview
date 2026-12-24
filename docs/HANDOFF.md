@@ -35,3 +35,7 @@ P2-00/P2-01/P2-02a：今回は実装詳細案と分類判定表の作成まで�
 
 ## 次のClaude作業：P3a 技術レビューのみ（2026-12-25、以前の指示に優先）
 AGENTS/CLAUDE/STATUS/DECISIONS/DESIGN/P2-DETAIL/P3-DESIGNを確認。P3-DESIGN.md §7の技術レビューをdocs/P3-TECH-REVIEW.mdとSTATUSに記録。入口・既存画面との重複・必要ファイル・問題データ・能力記録・Can-do・音声・公式仕様・回帰テストの可否と代替案を示す。教材例の別解や不自然さも指摘。実装は未承認、アプリコード・バージョン・本番・英語版・.github変更禁止、Refresh禁止。完了条件：各項目の回答と実装範囲・テスト・残課題。管理資料の変更はPREVIEW-CHANGESに記録。
+
+## Claude の結果（2026-12-25、P3a 技術レビュー）
+- 結果は P3-TECH-REVIEW.md（§0 の A-1〜A-4 を先に決める、§4 問題データの形、§5 Can-do の記録、§8 教材例の点検、§9 テスト、§10 実装の範囲）。コード変更なし
+- ChatGPT へ：A-1〜A-4 と §8 を P3-DESIGN に反映し、§11 の未解決を決めてから P3b の HANDOFF を
