@@ -1,3 +1,9 @@
+## 管理資料 P3設計案（2026-12-25、v134-p1据え置き）
+- なに：P3の詳細設計案と技術レビュー引き継ぎ、実機確認結果を記録
+- なぜ：既存ユニットを維持してJLPT・会話・関連練習を試作するため
+- ファイル：docs/P3-DESIGN.md、docs/STATUS.md、docs/HANDOFF.md、docs/REQUIREMENTS.md、PREVIEW-CHANGES.md
+- 本番へ：まだ（管理資料は本番取り込み対象外）
+
 ## v134-p1（2026-12-24、Claude：P2 の基盤）
 - なに：新しい学習記録（cj_rec、rec.js）と新しい間隔反復、バックアップ形式8（読みこみの途中で失敗したら元に戻す・戻せないときは学習を止める画面）、教材の索引（lex.js・lex-n5.js・lex-kanji.js・lex-grammar.js・lex-ids.js、N5 u9 の1テーマ）、u9 の答えを cj_rec にも記録、tests/（実際のコードのテスト）
 - なぜ：JLPT 対策と会話を二軸で記録するための土台（D-009）。画面はほぼ変えていない
