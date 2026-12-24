@@ -1,3 +1,9 @@
+## v134-p2（2026-12-25、Claude：P3b の試作）
+- なに：📝 JLPT 形式の練習（jlpt.html・jlpt-data-n5.js、u9 の24問、独自作問と明示、模擬試験なし）、☕ カフェの場面会話6つ・🔗 関連表現・🔁 復習（talk.html・talk-data.js）、共通の出題（qkit.js）、索引に19件、ホーム・u9 の結果・s3 の結果からの任意リンク、設定に新しい練習の記録の大きさ、おしらせ1件
+- なぜ：JLPT 対策と会話を二軸で練習する形を、u9 だけで試すため（D-010）。保存の形は変えていない
+- ファイル：qkit.js・jlpt.html・jlpt-data-n5.js・talk.html・talk-data.js（新）、lex-n5.js、lex-ids.js、index.html、course.html、speak.html、settings.html、i18n.js、common.js、sw.js、news-data.js、tests/（qdata.test.js・p3.test.py 新、pages.test.py・run.sh）
+- 本番へ：まだ（実機チェックと教材レビュー P3c のあと。v134-p1 の P2 の基盤といっしょに入れる必要がある）
+
 ## 管理資料 P3設計v2（2026-12-25、v134-p1据え置き）
 - なに：技術レビューA-1〜A-4と教材例の指摘を設計に反映
 - なぜ：既存スピーキングとの重複、答え漏れ、音声制約、別解を防ぐため

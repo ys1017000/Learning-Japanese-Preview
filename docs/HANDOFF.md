@@ -42,3 +42,8 @@ AGENTS/CLAUDE/STATUS/DECISIONS/DESIGN/P2-DETAIL/P3-DESIGNを確認。P3-DESIGN.m
 
 ## P3設計v2（2026-12-25）
 P3-TECH-REVIEW §0 A-1〜A-4・§8をP3-DESIGN v2へ反映済み。P3a技術レビュー完了。次は本人のP3b実装承認待ち。組立問題の別解、Can-do長期判定、記録サイズ表示、音声条件を確認する。承認前はアプリコード変更禁止。
+
+## Claude の結果（2026-12-25、P3b 試作 v134-p2）
+- 記録：P3B-REPORT.md（作ったもの・きまり・★の点検・テスト 174 OK）。STATUS.md に未確認と次
+- ChatGPT へ（P3c の材料）：①jlpt-data-n5.js の24問と talk-data.js の文・解説の日本語 ②talkImp・talkWhen ③表記の選択肢・情報検索の記号化 ④N5 全体に広げるときの各形式の問題数 ⑤30日より前の Can-do をどう扱うか（形式の変更が要るか）
+- 問題を足す・直すときのきまり：中身を変えたら新しい id。`node tests/qdata.test.js --add-new` で新しい id の署名を台帳に足す（今の署名は書きかえない）
