@@ -203,7 +203,8 @@
     const s = starsOf(), pass = passed();
     return '<div class="card co-end">' + CJ.fuu(pass ? 'cheer' : 'oops', 96) + '<div class="co-endstars">' + (pass ? '★★★'.slice(0, s) + '<i>' + '★★★'.slice(s) + '</i>' : '') + '</div>' +
       '<div class="score-big">' + got() + ' / ' + total() + '</div><p style="text-align:center;">' + esc(t(!pass ? 'sp.testNg' : L.mode === 'lesson' ? 'sp.endOk' : L.mode === 'skip' ? 'sp.skipOk' : 'sp.testOk')) + '</p>' +
-      '<button class="btn" data-map>' + esc(t('sp.toMap')) + '</button><button class="btn btn-secondary" data-again style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button></div>';
+      '<button class="btn" data-map>' + esc(t('sp.toMap')) + '</button><button class="btn btn-secondary" data-again style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button>' +
+      (L.u && L.u.id === 's3' ? '<a class="btn btn-secondary" href="talk.html#cafe" style="margin-top:0.6rem;">☕ ' + esc(t('sp.toTalk')) + '</a>' : '') + '</div>';   // v134-p2：任意
   }
   function finish() {
     L.end = true;

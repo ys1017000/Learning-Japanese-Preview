@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v134-p2', d: [2026, 12, 25], icon: '☕', link: 'talk.html',
+      title: 'Try: café conversations and JLPT-style practice',
+      titleJa: 'ためし：カフェ の かいわ と JLPT の かたち の れんしゅう',
+      text: 'For the "Drinks & café" unit: answer the staff in 6 café scenes, practice related phrases, and try original JLPT-style questions (not official questions).',
+      textJa: '「のみもの と カフェ」の ユニット で：6つ の ばめん で てんいん に こたえる、かんれん ひょうげん、JLPT の かたち の オリジナル もんだい（こうしき の もんだい では ありません）。' },
     { id: 'v134', d: [2026, 12, 24], icon: '📚', link: 'course.html',
       title: 'New: N4 course units',
       titleJa: 'コース に N4 の ユニット',

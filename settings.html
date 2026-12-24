@@ -72,6 +72,12 @@
     <div class="status-msg" id="importStatus"></div>
     <p class="muted" style="font-size:0.78rem; margin-top:0.4rem;" data-i18n="bk.packNote"></p>
   </div>
+  <!-- v134-p2：新しい 学習 記録（cj_rec）の 大きさ -->
+  <div class="card" id="recUseCard">
+    <h2 data-i18n="set.recT"></h2>
+    <p id="recUse"></p>
+    <p class="muted" style="font-size:0.78rem;" data-i18n="set.recNote"></p>
+  </div>
 </main>
 
 <dialog id="prefPicker" class="pref-picker" aria-labelledby="pickerTitle" data-no-kj>
@@ -230,6 +236,16 @@
     if (verTaps >= 5) { verTaps = 0; CJ.setDev(!CJ.isDev()); CJ.toast(t(CJ.isDev() ? 'dev.on' : 'dev.off')); }
   });
 
+  // 📦 v134-p2：新しい 学習 記録（cj_rec）の 大きさ。読む だけ（形 は 変えない）
+  function recUse() {
+    const el = $('recUse'); if (!el || !window.CJ_REC) return;
+    let raw = null; try { raw = localStorage.getItem('cj_rec'); } catch (e) {}
+    const r = CJ_REC.load(), n = Object.keys(r.items).length;
+    if (!raw && !n && !r.ev.length) { el.textContent = t('set.recNone'); return; }
+    const kb = Math.round((raw ? raw.length : CJ_REC.sizeOf(r)) / 1024 * 10) / 10;
+    el.textContent = t('set.recUse', { kb, lim: Math.round(CJ_REC.SOFT_BYTES / 1024), i: n, imax: CJ_REC.LIMIT_ITEMS, e: r.ev.length });
+  }
+  recUse(); document.addEventListener('cj:lang', recUse);
   $('exportBtn').addEventListener('click', () => { CJ.downloadBackup(); CJ.toast(t('bk.done')); });
   $('importBtn').addEventListener('click', () => $('importFile').click());
   $('importFile').addEventListener('change', e => {

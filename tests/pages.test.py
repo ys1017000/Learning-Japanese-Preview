@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 
 BASE = 'http://localhost:8766/'
 PAGES = ('index course speak practice cards switch pattern read listen words kanji mywords grammar endings guide basics manners '
-         'holidays events map strong settings stats news help ask record quiz start').split()
+         'holidays events map strong settings stats news help ask record quiz start jlpt talk').split()   # v134-p2：jlpt・talk を 足した（31ページ）
 OK = NG = 0
 def ok(name, cond, info=None):
   global OK, NG
@@ -33,7 +33,7 @@ async def main():
       ctx, pg, errs = await fresh(b, prefs)
       for u in PAGES:
         await pg.goto(BASE + u + '.html'); await pg.wait_for_timeout(450)
-      ok(name + '：29ページ で エラー 0', not errs, errs[:3])
+      ok(name + '：%dページ で エラー 0' % len(PAGES), not errs, errs[:3])
       await ctx.close()
 
     print('\n■ 既存 の 記録（cj_data）と 機能 が 変わらない')

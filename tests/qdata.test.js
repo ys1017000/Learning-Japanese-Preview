@@ -1,0 +1,77 @@
+// 🧪 T-1：問題 データ の 点検（jlpt-data-n5.js・talk-data.js）。実行：node tests/qdata.test.js
+//   新しい 問題 を 足した とき だけ：node tests/qdata.test.js --add-new（台帳 に まだ ない id の 署名 を 足す。今 ある 署名 は 書きかえない）
+const path = require('path'), fs = require('fs'), vm = require('vm');
+const { ok, done } = require('./_util');
+const ROOT = path.join(__dirname, '..');
+const ctx = { window: {}, console }; ctx.window.window = ctx.window; vm.createContext(ctx);
+['level-data.js', 'course-data.js', 'course-data2.js', 'words-data.js', 'kanji-data.js', 'pattern-data.js', 'lex.js', 'lex-n5.js', 'lex-kanji.js', 'lex-grammar.js', 'lex-ids.js', 'rec.js', 'jlpt-data-n5.js', 'talk-data.js']
+  .forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\bconst (CJ_[A-Z_]+)\s*=/g, 'window.$1 ='), ctx, { filename: f }));
+const W = ctx.window, LC = W.CJ_LEX_CORE, J = W.CJ_JLPT, T = W.CJ_TALK, R = W.CJ_REC, LED = W.CJ_LEX.ledger;
+const lexIds = new Set(LC.all().map(x => x.id));
+const plain = s => String(s).replace(/\[\[|\]\]/g, '').replace(/\{([^|}]+)\|([^}]+)\}/g, '$1').replace(/[\s。、？！]/g, '');
+const kana = s => String(s).replace(/\[\[|\]\]/g, '').replace(/\{([^|}]+)\|([^}]+)\}/g, '$2').replace(/[\s。、？！]/g, '');
+const sigQ = q => LC.hash(JSON.stringify(['fmt', 'type', 'stem', 'pre', 'post', 'passage', 'table', 'pieces', 'order', 'alts', 'star', 'opts', 'optsTx', 'ans', 'ok', 'orders', 'audio', 'cue', 'model', 'tgt', 'sk'].map(k => q[k] === undefined ? null : q[k])));
+const sigSc = sc => LC.hash(JSON.stringify([sc.dlg, sc.know, sc.resp, sc.say, sc.use]));
+const SCID = new Set(T.SCENES.map(s => s.id));
+
+const JQ = J.Q, REL = T.REL, STEPS = T.SCENES.reduce((a, s) => a.concat(T.sceneSteps(s, false)), []);
+const ALLQ = JQ.concat(REL);
+
+console.log('■ id と 台帳');
+const ids = ALLQ.map(q => q.id).concat(T.SCENES.map(s => s.id));
+ok('問題・場面 の id の 形（cj_rec の 項目 id と 同じ きまり）', ids.every(id => R.ID_RE.test(id)), ids.filter(id => !R.ID_RE.test(id)));
+ok('id の 重複 なし', new Set(ids).size === ids.length);
+const Q = LED.Q || {};
+if (process.argv.includes('--add-new')) {
+  let n = 0; ALLQ.forEach(q => { if (!(q.id in Q)) { Q[q.id] = sigQ(q); n++; } }); T.SCENES.forEach(s => { if (!(s.id in Q)) { Q[s.id] = sigSc(s); n++; } });
+  LED.Q = Q; const p = path.join(ROOT, 'lex-ids.js'), src = fs.readFileSync(p, 'utf8');
+  fs.writeFileSync(p, src.slice(0, src.indexOf('X.ledger = ') + 'X.ledger = '.length) + JSON.stringify(LED, null, 1) + ';\n})();\n'); console.log('  台帳 に 足した：' + n);
+}
+const changed = ALLQ.filter(q => Q[q.id] !== sigQ(q)).map(q => q.id).concat(T.SCENES.filter(s => Q[s.id] !== sigSc(s)).map(s => s.id));
+ok('台帳（lex-ids.js の Q）と 中身 が 同じ（変えた なら 新しい id に。--add-new で 新しい id だけ 足せる）', !changed.length, changed);
+ok('索引 の id（w・c・k・g）と 問題 の id が かさならない', ids.every(id => !lexIds.has(id)));
+
+console.log('\n■ ねらい（tgt）と 能力（sk）');
+ok('JLPT は 形式 → 能力 の 表 どおり', JQ.every(q => q.sk === J.SK[q.fmt]));
+ok('JLPT の 能力 は j: だけ、会話 は c: だけ', JQ.every(q => q.sk.indexOf('j:') === 0) && REL.concat(STEPS).every(q => q.sk.indexOf('c:') === 0));
+ok('能力 キー は rec.js に ある もの', ALLQ.concat(STEPS).every(q => R.SKILLS.includes(q.sk)), ALLQ.concat(STEPS).filter(q => !R.SKILLS.includes(q.sk)).map(q => q.id));
+const badTgt = ALLQ.filter(q => !(lexIds.has(q.tgt) || q.tgt === q.id)).map(q => q.id + '→' + q.tgt);
+ok('tgt は 索引 に ある 教材 か、問題 そのもの（読解・聴解・文章 の 文法）', !badTgt.length, badTgt);
+ok('場面 の 4問 は 場面 の id を tgt に（know/recall/speak/use）', STEPS.every(q => SCID.has(q.tgt)) && T.SCENES.every(s => ['c:know', 'c:recall', 'c:speak', 'c:use'].every(k => STEPS.some(q => q.tgt === s.id && q.sk === k))));
+const keys = arr => arr.map(q => q.tgt + '|' + q.sk), dupK = a => keys(a).filter((k, i, x) => x.indexOf(k) !== i);
+ok('JLPT の中 で tgt|sk が 重ならない（同じ 回答 を 二重 に 数えない）', !dupK(JQ).length, dupK(JQ));
+ok('会話（関連 表現 ＋ 場面）の 中 で tgt|sk が 重ならない', !dupK(REL.concat(STEPS)).length, dupK(REL.concat(STEPS)));
+ok('JLPT の 練習 で u9 の 問題 に「食べる」を ねらい に しない（P3-DESIGN §2）', !JQ.some(q => q.tgt === 'w000024'));
+
+console.log('\n■ 選択肢');
+const choice = ALLQ.concat(STEPS).filter(q => q.type === 'choice' || q.type === 'star');
+const optsOf = q => q.type === 'star' ? q.pieces : q.opts;
+ok('正解 の 番号 が 選択肢 の 中', choice.every(q => q.ans >= 0 && q.ans < optsOf(q).length && (!q.ok || (q.ok.includes(q.ans) && q.ok.every(i => i >= 0 && i < optsOf(q).length)))));
+const dupO = choice.filter(q => { const a = optsOf(q).map(plain), b = optsOf(q).map(kana); return new Set(a).size !== a.length || new Set(b).size !== b.length; }).map(q => q.id);
+ok('同じ 選択肢 が 2つ ない（漢字・かな どちら で 見ても）', !dupO.length, dupO);
+ok('optsTx（意味 を 選ぶ）は 英語 も ひらがな も 重ならない', STEPS.filter(q => q.optsTx).every(q => new Set(q.optsTx.map(o => o[0])).size === q.optsTx.length && new Set(q.optsTx.map(o => o[1])).size === q.optsTx.length));
+ok('JLPT の 選択肢 は 3つ か 4つ', JQ.every(q => [3, 4].includes(optsOf(q).length)));
+ok('聴解 で 音声 で 選択肢 を 聞く もの は 3つ（1〜3）', JQ.filter(q => q.audio && q.audio.optAudio).every(q => q.opts.length === 3));
+ok('漢字読み：ねらい の 語 は [[ ]] で、ふりがな の 印 を つけない', JQ.filter(q => q.fmt === 'yomi').every(q => /\[\[[^\]{]+\]\]/.test(q.stem) && q.opts.every(o => !/[一-龯]/.test(o))));
+ok('表記：ねらい の 語 は かな、選択肢 は 漢字 を ふくむ（ふりがな の 印 なし）', JQ.filter(q => q.fmt === 'hyoki').every(q => /\[\[[ぁ-んァ-ヶー]+\]\]/.test(q.stem) && q.opts.every(o => /[一-龯]/.test(o) && !/\{/.test(o))));
+ok('漢字読み・表記 の 問題文 に 答え の 読み・字 が 出て いない', JQ.filter(q => q.fmt === 'yomi' || q.fmt === 'hyoki').every(q => { const body = String(q.stem).replace(/\[\[[^\]]*\]\]/, ''); return q.fmt === 'yomi' ? !kana(body).includes(kana(q.opts[q.ans])) : !plain(body).includes(plain(q.opts[q.ans])); }));
+
+console.log('\n■ 文 の 組み立て（★）');
+const stars = JQ.filter(q => q.type === 'star');
+ok('★ の 問題 は 4片', stars.every(q => q.pieces.length === 4 && q.order.length === 4 && new Set(q.order).size === 4));
+ok('★ に 入る もの は、自然 な どの 並び（order と alts）でも 同じ（答え が 1つ に きまる）', stars.every(q => [q.order].concat(q.alts || []).every(o => o[q.star] === q.order[q.star])));
+// 自然 な 別 の 並び の 点検 は 人 が した（docs/P3B-REPORT.md）。ここ では、この 2問 の 並びかえ 24通り の うち 正しい の は order だけ と 書いた こと を 確かめる
+ok('star-1・star-2 は 別解 なし と 記録（alts が 空）', stars.every(q => Array.isArray(q.alts) && q.alts.length === 0));
+const tiles = REL.filter(q => q.type === 'tiles');
+ok('ならべる 問題 は 正しい 並び が 1つ 以上、片 の 番号 が ぜんぶ ある', tiles.every(q => q.orders.length >= 1 && q.orders.every(o => o.length === q.pieces.length && new Set(o).size === q.pieces.length)));
+
+console.log('\n■ 表示 の 文');
+const strs = []; (function walk(x) { if (typeof x === 'string') strs.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(walk); })([JQ, REL, T.SCENES]);
+const allText = strs.join('\n');
+ok('{漢字|よみ} の 印 が こわれて いない', strs.every(x => !/[{}]/.test(x.replace(/\{([^|{}]+)\|([^{}]+)\}/g, ''))), strs.filter(x => /[{}]/.test(x.replace(/\{([^|{}]+)\|([^{}]+)\}/g, ''))).slice(0, 3));
+ok('個人 の 名前 は 一般 の もの だけ（アンナ・ゆい）、「マルちゃん」は 出さない', !/マルちゃん|まるちゃん|恋人/.test(allText));
+ok('英語 と 日本語 の 説明 が そろって いる（why・prompt は [英, 日]）', ALLQ.concat(STEPS).every(q => (!q.why || (Array.isArray(q.why) && q.why.length === 2)) && (!q.prompt || q.prompt.length === 2)));
+ok('JLPT の 問題 は 20〜30問（u9 の 試作：各 形式 1〜3問）', JQ.length >= 20 && JQ.length <= 30 && Object.keys(J.FMT).every(f => { const n = JQ.filter(q => q.fmt === f).length; return n >= 1 && n <= 3; }));
+ok('カフェ の 場面 は 6つ', T.SCENES.length === 6);
+ok('関連 表現 は 1回 8問 まで 出せる 数（8〜12問）', REL.length >= 8 && REL.length <= 12);
+done('qdata.test.js');

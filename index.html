@@ -112,7 +112,7 @@
       btn: '<a class="btn hub-btn" href="speak.html' + (nx ? '#go=' + nx[0].id + '|' + nx[1].id : '') + '">▶ ' + esc(dn ? t('co.contShort') : t('hub.spStart')) + '</a>' +
         '<a class="btn btn-secondary hub-btn2" href="speak.html">🗺️ ' + esc(t('sp.units')) + '</a>' +
         '<a class="btn btn-secondary hub-btn2" href="practice.html' + (nextSl ? '#sl-' + nextSl : '') + '">🔥 ' + esc(t('sp.review')) + (nextSl ? ' · ' + esc(String(t('slot.' + nextSl)).replace(/^[^\p{L}]+\s/u, '')) : ' ✅') + '</a>',
-      extra: tilesHtml([['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read']]) });
+      extra: tilesHtml([['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read'], ['talk.html', '☕', 'hub.talk']]) });   // ☕ v134-p2：場面 会話（任意）
   }
   // 🎧 きく ／ 🧩 ぶんぽう ／ 🎯 れんしゅう：リング は いま の レベル の すすみぐあい
   function renderSimple(id, o) {
@@ -177,7 +177,8 @@
       box.innerHTML = heroHtml({ face: done ? 'cheer' : 'happy', say: helloMsg(), sub: '⭐ ' + starN + ' · ' + esc(t('co.done', { a: done, b: all })), title: '📚 ' + esc(t('co.title')),
         desc: esc(next ? nm(next[0]) + (next[1] ? ' · ' + nm(next[1]) : ' · ' + t('co.test')) : t('co.allDone')), ring: pct }) +
         '<a class="btn hub-btn" href="course.html' + (next ? '#go=' + next[0].id + '|' + (next[1] ? next[1].id : 'test') : '') + '">' + (next ? '▶ ' + esc(done ? t('co.contShort') : t('co.start')) : '📚 ' + esc(t('co.title'))) + '</a>' +
-        '<a class="btn btn-secondary hub-btn2" href="course.html">🗺️ ' + esc(t('co.units')) + '</a>';
+        '<a class="btn btn-secondary hub-btn2" href="course.html">🗺️ ' + esc(t('co.units')) + '</a>' +
+        '<a class="btn btn-secondary hub-btn2" href="jlpt.html">' + esc(t('hub.jlpt')) + '</a>';   // 📝 v134-p2：JLPT の 練習（任意）
       $('homeLvUp').innerHTML = CJ.levelUpHtml();
       return;
     }

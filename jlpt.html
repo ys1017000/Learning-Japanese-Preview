@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>JLPT practice – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="マルちゃんのペース">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div id="jlBox"></div>
+</main>
+
+<script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="rec.js"></script>
+<script src="common.js"></script>
+<script src="lex.js"></script>
+<script src="lex-n5.js"></script>
+<script src="qkit.js"></script>
+<script src="jlpt-data-n5.js"></script>
+<script>
+/* 📝 JLPT 形式 の 練習（v134-p2、P3b の 試作。N5 の u9 だけ）。独自 作問。模擬 試験 は まだ 作らない */
+(function () {
+  const J = window.CJ_JLPT, t = CJ.t, esc = CJ.esc, box = document.getElementById('jlBox');
+  const keyOf = q => q.tgt + '|' + q.sk;
+  function home() {
+    const rq = QK.queue(J.Q, keyOf);
+    let h = '<div class="card"><h1>📝 ' + esc(t('jp3.title')) + '</h1><p class="muted">⚠️ ' + esc(t('jp3.banner')) + '</p>' +
+      '<div class="qk-tabs">' + J.LEVELS.map(L => '<button type="button" class="tiny-btn' + (L.ready ? ' on' : '') + '"' + (L.ready ? '' : ' disabled') + '>' + L.id.toUpperCase() + (L.ready ? '' : ' · ' + esc(t('jp3.soon'))) + '</button>').join('') + '</div>' +
+      '<p><b>' + esc(t('jp3.n5u9')) + '</b></p><p class="muted" style="font-size:.82rem;">' + esc(t('jp3.u9note')) + '</p></div>';
+    h += '<div class="card"><h2>🔁 ' + esc(t('jp3.review')) + '</h2><p class="muted">' + esc(t('jp3.revN', { d: rq.due.length, w: rq.weak.length, f: rq.fresh.length })) + '</p>' +
+      '<button class="btn" data-rev>▶ ' + esc(t('jp3.start')) + ' · ' + esc(t('jp3.qn', { n: Math.min(8, J.Q.length) })) + '</button></div>';
+    J.SEC.forEach(sec => {
+      const qs = J.Q.filter(q => sec.fmts.includes(q.fmt)), st = QK.stats(Array.from(new Set(qs.map(q => q.sk))));
+      h += '<div class="card" data-secbox="' + sec.id + '"><h2>' + sec.icon + ' ' + QK.tx(sec.t) + '</h2><p class="muted" style="font-size:.85rem;">' + sec.fmts.map(f => QK.tx(J.FMT[f])).join(' · ') + '</p>' +
+        '<p>📊 ' + esc(st.n ? t('jp3.rate', { a: st.ok, b: st.n }) : t('jp3.none')) + ' · ' + esc(t('jp3.qn', { n: qs.length })) + '</p>' +
+        (sec.id === 'chokai' ? '<p class="muted qk-note">🔊 ' + esc(t('jp3.lcNote')) + '</p>' : '') +
+        '<button class="btn" data-sec="' + sec.id + '">▶ ' + esc(t('jp3.start')) + '</button></div>';
+    });
+    h += '<p class="muted" style="font-size:.78rem;">' + esc(t('jp3.src')) + ' <a href="https://www.jlpt.jp/samples/forlearners.html" target="_blank" rel="noopener">jlpt.jp</a></p>';
+    box.innerHTML = h;
+    box.querySelectorAll('[data-sec]').forEach(b => { b.onclick = () => start(J.Q.filter(q => J.SEC.find(s => s.id === b.dataset.sec).fmts.includes(q.fmt))); });
+    box.querySelector('[data-rev]').onclick = () => start(QK.queue(J.Q, keyOf).order.slice(0, 8));
+  }
+  function start(list) {
+    list.forEach(q => { q.fmtName = QK.tx(J.FMT[q.fmt]); });
+    QK.run({ box, list, banner: t('jp3.bannerShort'), kind: 'jlpt', onEnd: () => { if (location.hash) history.replaceState(null, '', location.pathname); home(); } });
+  }
+  function fromHash() { const m = /^#sec=(\w+)/.exec(location.hash); const sec = m && J.SEC.find(s => s.id === m[1]); if (sec) { start(J.Q.filter(q => sec.fmts.includes(q.fmt))); return true; } return false; }
+  document.addEventListener('cj:lang', () => { if (!box.querySelector('.qk-card')) home(); });
+  document.addEventListener('cj:level', () => { if (!box.querySelector('.qk-card')) home(); });
+  if (!fromHash()) home();
+})();
+</script>
+</body>
+</html>

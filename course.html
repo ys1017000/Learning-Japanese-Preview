@@ -369,13 +369,19 @@
     return h;
   }
 
+  // 📝☕ v134-p2：u9 の あと に「もっと つかう」（任意。★・解放・テスト には かかわらない）
+  function p3Links() {
+    if (!L || !L.u || L.u.id !== 'u9') return '';
+    return '<div class="co-p3" style="margin-top:1rem;"><p class="muted" style="text-align:center;">' + esc(t('co.p3')) + '</p><div class="btn-row">' +
+      '<a class="btn btn-secondary" href="talk.html#rel">🔗 ' + esc(t('co.p3rel')) + '</a><a class="btn btn-secondary" href="talk.html#cafe">☕ ' + esc(t('co.p3talk')) + '</a><a class="btn btn-secondary" href="jlpt.html">📝 ' + esc(t('co.p3jlpt')) + '</a></div></div>';
+  }
   function endHtml() {
     const n = L.first, total = L.base, wrong = L.miss, pct = (total - wrong) / total;
     const pass = L.mode === 'lesson' ? true : pct >= C.PASS;
     const s = !pass ? 0 : wrong <= 1 ? 3 : wrong <= 3 ? 2 : 1;
     return '<div class="card co-end">' + CJ.fuu(pass ? 'cheer' : 'oops', 96) + '<div class="co-endstars">' + (pass ? '★★★'.slice(0, s) + '<i>' + '★★★'.slice(s) + '</i>' : '') + '</div>' +
       '<div class="score-big">' + (total - wrong) + ' / ' + total + '</div><p style="text-align:center;">' + esc(t(pass ? (L.mode === 'skip' ? 'co.skipOk' : 'co.endOk') : 'co.endRetry')) + '</p>' +
-      '<button class="btn" data-map>' + esc(t('co.toMap')) + '</button><button class="btn btn-secondary" data-again style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button></div>';
+      '<button class="btn" data-map>' + esc(t('co.toMap')) + '</button><button class="btn btn-secondary" data-again style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button>' + p3Links() + '</div>';
   }
 
   function render() {

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Café conversations – マルちゃんのペースでいいよ</title>
+<meta name="theme-color" content="#142f20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="マルちゃんのペース">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">🌸 マルちゃんのペースでいいよ</a><span class="streak-badge" id="streakBadge">🔥 0 days</span></header>
+
+<main class="container">
+  <div id="tkBox"></div>
+</main>
+
+<script src="i18n.js"></script>
+<script src="level-data.js"></script>
+<script src="data.js"></script>
+<script src="wt-dict.js"></script>
+<script src="rec.js"></script>
+<script src="common.js"></script>
+<script src="lex.js"></script>
+<script src="lex-n5.js"></script>
+<script src="qkit.js"></script>
+<script src="talk-data.js"></script>
+<script>
+/* ☕ 場面 会話 と 関連 表現（v134-p2、P3b の 試作。カフェ だけ）。スピーキング の s3 は 変えない */
+(function () {
+  const T = window.CJ_TALK, t = CJ.t, esc = CJ.esc, box = document.getElementById('tkBox');
+  const keyOf = q => q.tgt + '|' + q.sk;
+  const TABS = ['cafe', 'rel', 'review'];
+  let tab = 'cafe';
+  const tabsHtml = () => '<div class="qk-tabs">' + TABS.map(k => '<button type="button" class="tiny-btn' + (k === tab ? ' on' : '') + '" data-tab="' + k + '">' + esc(t('tk.tab.' + k)) + '</button>').join('') + '</div>';
+  const cdLabel = id => { const c = QK.cando(id); return { none: '○', tried: '◔', hint: '◑', self: '◕', use: '●', old: '？' }[c] + ' ' + t('tk.cd.' + c); };
+  const allSteps = () => T.SCENES.reduce((a, sc) => a.concat(T.sceneSteps(sc, false)), []);
+  function home() {
+    let h = '<div class="card"><h1>☕ ' + esc(t('tk.title')) + '</h1>' + tabsHtml();
+    if (tab === 'cafe') {
+      h += '<p class="muted">' + esc(t('tk.desc')) + '</p><p><a class="tiny-btn" href="speak.html#go=s3|l1">🗣️ ' + esc(t('tk.toS3')) + '</a></p></div>' +
+        '<div class="qk-list">' + T.SCENES.map(sc => '<button type="button" class="option-btn qk-row" data-sc="' + sc.id + '"><span style="font-size:1.4rem;">' + sc.icon + '</span><b>' + QK.tx(sc.t) + '</b><span class="qk-st" data-cd="' + sc.id + '">' + esc(cdLabel(sc.id)) + '</span></button>').join('') + '</div>' +
+        '<p class="muted qk-note" style="margin-top:.8rem;">' + esc(t('tk.cdNote')) + '</p>';
+    } else if (tab === 'rel') {
+      h += '<p class="muted">' + esc(t('tk.relDesc')) + '</p><button class="btn" data-relgo>▶ ' + esc(t('tk.go')) + ' · ' + esc(t('jp3.qn', { n: Math.min(8, T.REL.length) })) + '</button>' +
+        '<button class="btn btn-secondary" data-nuance style="margin-top:.6rem;">🎨 ' + esc(t('tk.nuance')) + '</button></div>';
+    } else {
+      const rq = QK.queue(T.REL.concat(allSteps()), keyOf);
+      const any = rq.due.length + rq.weak.length;
+      h += '<p class="muted">' + esc(t('tk.revDesc')) + '</p><p>' + esc(t('jp3.revN', { d: rq.due.length, w: rq.weak.length, f: rq.fresh.length })) + '</p>' +
+        '<button class="btn" data-revgo>▶ ' + esc(t('jp3.start')) + '</button>' + (any ? '' : '<p class="muted qk-note">' + esc(t('tk.revEmpty')) + '</p>') + '</div>';
+    }
+    box.innerHTML = h;
+    box.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; history.replaceState(null, '', '#' + tab); home(); }; });
+    box.querySelectorAll('[data-sc]').forEach(b => { b.onclick = () => scene(T.SCENES.find(s => s.id === b.dataset.sc)); });
+    const rg = box.querySelector('[data-relgo]'); if (rg) rg.onclick = () => run(QK.queue(T.REL, keyOf).order.slice(0, 8));
+    const nu = box.querySelector('[data-nuance]'); if (nu) nu.onclick = nuance;
+    const rv = box.querySelector('[data-revgo]'); if (rv) rv.onclick = () => run(QK.queue(T.REL.concat(allSteps()), keyOf).order.slice(0, 8));
+  }
+  function scene(sc) {
+    history.replaceState(null, '', '#scene=' + encodeURIComponent(sc.id));
+    const first = QK.evFor(sc.id).length === 0;
+    box.innerHTML = '<div class="card"><div class="qk-top"><button type="button" class="tiny-btn" data-back>← ' + esc(t('tk.back')) + '</button><span class="muted">' + esc(cdLabel(sc.id)) + '</span></div>' +
+      '<h2>' + sc.icon + ' ' + QK.tx(sc.t) + '</h2><p>' + QK.tx(sc.sit) + '</p><h3>' + esc(t('tk.dialog')) + '</h3>' +
+      '<div class="qk-q" data-no-kj data-no-ruby>' + sc.dlg.map(l => '<div class="qk-line"><b>' + QK.who(l.who) + '</b> ' + QK.jp(l.s) + '</div>').join('') + '</div>' +
+      '<button type="button" class="btn btn-secondary" data-playall>🔊 ' + esc(t('tk.playAll')) + '</button><p class="muted qk-note">' + esc(t('tk.ttsNote')) + '</p>' +
+      '<p><a class="tiny-btn" href="speak.html#go=s3|' + sc.s3 + '">🗣️ ' + esc(t('tk.toS3')) + '</a></p>' +
+      '<button type="button" class="btn" data-go>▶ ' + esc(t('tk.go')) + '</button></div>';
+    box.querySelector('[data-back]').onclick = () => { history.replaceState(null, '', '#cafe'); home(); };
+    box.querySelector('[data-playall]').onclick = () => QK.playLines(sc.dlg.map(l => l.s), ok => { if (!ok) CJ.toast(t('tk.noAudio')); });
+    box.querySelector('[data-go]').onclick = () => run(T.sceneSteps(sc, first), sc);
+  }
+  function run(list, sc) {
+    QK.run({ box, list, kind: 'talk', onEnd: () => { if (sc) scene(sc); else home(); } });
+  }
+  function nuance() {
+    CJ.explain([{ id: 'nu', head: '🎨 ' + t('tk.nuanceH'), body: '<div data-no-kj data-no-ruby>' + T.NUANCE.map(r => '<div class="ex-row" style="margin-bottom:.6rem;"><b style="font-size:1.1rem;">' + QK.jp(r[0]) + '</b><br><span class="muted">' + esc(CJ.lang() === 'en' ? r[1] : CJ.reading ? r[2] : r[2]) + '</span></div>').join('') + '</div>' }], t('tk.nuance'));
+  }
+  function fromHash() {
+    const h = location.hash.slice(1);
+    if (TABS.includes(h)) { tab = h; return false; }
+    const m = /^scene=(.+)$/.exec(h); const sc = m && T.SCENES.find(s => s.id === decodeURIComponent(m[1]));
+    if (sc) { scene(sc); return true; }
+    return false;
+  }
+  document.addEventListener('cj:lang', () => { if (!box.querySelector('.qk-card')) home(); });
+  document.addEventListener('cj:level', () => { if (!box.querySelector('.qk-card')) home(); });
+  if (!fromHash()) home();
+})();
+</script>
+</body>
+</html>
