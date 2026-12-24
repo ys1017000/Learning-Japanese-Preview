@@ -1,3 +1,9 @@
+## v134-p1（2026-12-24、Claude：P2 の基盤）
+- なに：新しい学習記録（cj_rec、rec.js）と新しい間隔反復、バックアップ形式8（読みこみの途中で失敗したら元に戻す・戻せないときは学習を止める画面）、教材の索引（lex.js・lex-n5.js・lex-kanji.js・lex-grammar.js・lex-ids.js、N5 u9 の1テーマ）、u9 の答えを cj_rec にも記録、tests/（実際のコードのテスト）
+- なぜ：JLPT 対策と会話を二軸で記録するための土台（D-009）。画面はほぼ変えていない
+- ファイル：rec.js・lex*.js・tests/（新）、common.js、course.html、i18n.js、sw.js、全29ページ（rec.js の script を追加）
+- 本番へ：まだ（基盤のレビューのあと。本番に入れるときは BACKUP_VERSION 8 になるので、本番の古い版では形式8のファイルを読めない点に注意）
+
 ## 管理資料（2026-12-24、Claude、アプリ版 v134 据え置き）
 - なに：docs/LEVEL-AUDIT.md v2（複数資料・確信度）、docs/P2-DETAIL.md v2（id・記録・バックアップ8の詳細の修正）、STATUS・REQUIREMENTS を更新
 - なぜ：ChatGPT のレビューで出た点を、実装の前に直すため

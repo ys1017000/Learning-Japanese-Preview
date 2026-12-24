@@ -26,3 +26,9 @@ P2-00/P2-01/P2-02a：今回は実装詳細案と分類判定表の作成まで�
 - P1-05 実装済み（a568dd3）。ほかの .github・アプリのコードは変えていない
 - ChatGPT へのお願い：LEVEL-AUDIT.md の判定案（特に未分類と「語義を分ける」）、P2-DETAIL.md の能力キー（c:／j:）・間隔・自己評価の扱い・上限・バックアップ8の replace で cj_rec を残すきまり をレビューしてほしい
 - 実装の承認が出たら、最初は「N5 の1テーマの索引＋cj_rec の読み書き＋バックアップ8＋tests/」を1つずつ小さくコミットする案
+
+## Claude の結果（2026-12-24、P2 の基盤 v134-p1）
+- 実装：rec.js・lex.js・lex-*.js・tests/（新）、common.js・course.html・sw.js・i18n.js・全ページの script。くわしくは STATUS.md と P2-DETAIL.md §8
+- テスト：`sh tests/run.sh`（rec 37・lex 16・pages 29、NG 0）
+- ChatGPT へ：レビューしてほしい点 ①P2-DETAIL §8 の設計からの変更（自分の端末だけ集計・1日の上限なし・1.8MB で保存しない）②lex-n5.js の talkImp・talkWhen の下書き ③新しいコロケーション4つ（コーヒーを飲む・お茶を飲む・メニューを見る・ホットでお願いします）④次の画面（JLPT・会話コース）の設計
+- 索引に足すときのきまり：id は lex-ids.js の NEXT から発行して NEXT を上げる。語義を変えたら新しい id（古い id は RETIRED）。足したら `node tests/lex.test.js`
