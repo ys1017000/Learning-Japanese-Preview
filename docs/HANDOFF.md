@@ -32,3 +32,6 @@ P2-00/P2-01/P2-02a：今回は実装詳細案と分類判定表の作成まで�
 - テスト：`sh tests/run.sh`（rec 37・lex 16・pages 29、NG 0）
 - ChatGPT へ：レビューしてほしい点 ①P2-DETAIL §8 の設計からの変更（自分の端末だけ集計・1日の上限なし・1.8MB で保存しない）②lex-n5.js の talkImp・talkWhen の下書き ③新しいコロケーション4つ（コーヒーを飲む・お茶を飲む・メニューを見る・ホットでお願いします）④次の画面（JLPT・会話コース）の設計
 - 索引に足すときのきまり：id は lex-ids.js の NEXT から発行して NEXT を上げる。語義を変えたら新しい id（古い id は RETIRED）。足したら `node tests/lex.test.js`
+
+## 次のClaude作業：P3a 技術レビューのみ（2026-12-25、以前の指示に優先）
+AGENTS/CLAUDE/STATUS/DECISIONS/DESIGN/P2-DETAIL/P3-DESIGNを確認。P3-DESIGN.md §7の技術レビューをdocs/P3-TECH-REVIEW.mdとSTATUSに記録。入口・既存画面との重複・必要ファイル・問題データ・能力記録・Can-do・音声・公式仕様・回帰テストの可否と代替案を示す。教材例の別解や不自然さも指摘。実装は未承認、アプリコード・バージョン・本番・英語版・.github変更禁止、Refresh禁止。完了条件：各項目の回答と実装範囲・テスト・残課題。管理資料の変更はPREVIEW-CHANGESに記録。
