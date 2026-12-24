@@ -24,6 +24,7 @@
 <script src="course-data2.js"></script>
 <script src="course-data3.js"></script>
 <script src="course-data4.js"></script>
+<script src="course-data5.js"></script>
 <script src="kanji-data.js"></script>
 <script src="level-data.js"></script>
 <script src="data.js"></script>
@@ -235,7 +236,8 @@
     }
     return out.slice(0, n);
   }
-  function mk(kind, x, Wall) { const others = pickN(Wall, 3, x); return { kind, x, opts: CJ.shuffle([x].concat(others)), ans: x }; }
+  // v134：Wall には いま の レッスン の ことば が 2回 入る ので、同じ 選択肢 が 出ない よう に かな・英語 で 1つ に する
+  function mk(kind, x, Wall) { const seen = new Set([x[0], x[3]]); const others = pickN(Wall, Wall.length, x).filter(w => !seen.has(w[0]) && !seen.has(w[3]) && seen.add(w[0]) && seen.add(w[3])).slice(0, 3); return { kind, x, opts: CJ.shuffle([x].concat(others)), ans: x }; }
 
   // ---- 表示 ----
   const jaShow = (f, tap) => '<span class="ja">' + (tap ? CJ.jaTapHtml(f) : CJ.jaHtml(f)) + '</span>' + (showRomaji() && f[1] ? '<small class="romaji">' + esc(f[1]) + '</small>' : '');

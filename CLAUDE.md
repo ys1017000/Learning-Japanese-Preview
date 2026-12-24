@@ -70,7 +70,9 @@
 - course-data3.js（v119〜）：✏️文法ユニット g1〜g10（1行「文（かたまりをスペース区切り、漢字は{漢字|よみ}） / 英語」、レッスンの最初にポイント note）、✍️漢字ユニット k1〜k6（kanji-data.js の字。ない字は KJ_EXTRA）、ならび順 ORDER、レベル lv、「N4・おまけ」のレッスン（opt：やらなくても先に進める）
 - 出題（v119〜）：🧱文を並べる（order）・✏️助詞を入れる（gfill）・✍️漢字の意味／読み／どの漢字。まちがいは最後にもう1回だけ
 - ユニットは「前のユニットが終わった」か「もう始めている」と開く（ならび順を変えてもロックに戻らない）
-- コース：u21〜u28（のこりのN5単語、course-data4.js、v128。/tmp ではなく手書きの一覧から作成。romaji は CJ_LV.romaji）。予定：⑤ N4・N3
+- コース：u21〜u28（のこりのN5単語、course-data4.js、v128。/tmp ではなく手書きの一覧から作成。romaji は CJ_LV.romaji）。
+- コース N4（v134）：u29〜u36（course-data5.js、lv 'n4'、1ユニット＝レッスン4つ×10語）。病院・銀行と郵便局・家事・交通・スマホ・気持ち2・旅行2・お祝い。テーマは他アプリのユニット一覧を参考に、日本の生活で使うものを選んだ（ファンタジー系は入れない）。言葉は既存と かな が重ならないようにした。予定：N3（仕事・教育・ニュース・自然と災害・映画や芸術・アウトドア・植物や虫・お金）
+- コースの選択肢（v134）：course.html の mk() で かな・英語が同じものを1つにする（前は同じ選択肢が2つ出ることがあった）
 - ホーム（v125〜）：右のタブは 📚コース／🗣️はなす（大きいボタン＝今日の練習）／🎧きく／🧩ぶんぽう／🎯れんしゅう／🍵ぶんか（今日の1分カルチャー＋学ぶ・知る）＋⚙️。どのタブも heroHtml＋まるいタイル（tilesHtml）。上のアプリ名のかわりにレベルのバッジ（#lvChip → stats.html）。おしらせは1行（.home-news1）。🔥きょう タブはなくした（homeTab 'today' は speak に読みかえ）
 - 色：さいしょは 🍵まっちゃ（v125。themeV 3。自分で選んだ端末は prefs.themePicked）
 - 結果のシート（CJ.resultSheet）は下の画面をさえぎらない（v124）。シートが出ている間に画面を作りなおすと次の問題に進んでしまうので、答えのカードはその場で書きかえる（practice.html の st.prev / flipInPlace）
@@ -81,6 +83,19 @@
 - ⚠️ 知っておく言葉（strong.html / strong-data.js、v132）：悪口・性的ないやがらせの言葉を「言われたときに分かる」ための読むだけのページ（🍵ぶんか→にほんを知る）。最初に注意を出し「わかりました」で表示（cj_prefs.strongOk）。使う前提では書かない。体の部分の俗語などこまかい性的な言葉は入れない
 - クイズ（quiz.html）の中で選ぶレベルは cj_prefs.quizLv（CJ.lvScope。ホームのレベル stLevel は変わらない、v126）
 - 問題の数は設定（`CJ.dailyN()` 今日の練習、`CJ.quizN()` クイズ・言いかえ・地図）
+- v133（プレビュー v132-p1〜p24・v134 系を取りこみ）：🍵文化ページは9カテゴリ（manners-data.js の CULTURE_TOPICS ほか、さいしょは relationships）。立体アイコン（ui-icons-*.webp、common.js の initUiIcons。読めないときは絵文字のまま）。設定の一覧＋選択シート、学習画面の select も選択シート（initStudyPickers。元の select と change は残す）。画面の「漢字(よみ)」は上のふりがなに（uiRubyStart）。漢字にするかは jaLevel（kana/ruby/kanji）で決まる
+- 言語（v133〜）：**はじめて開く人だけ** 日本語（漢字＋ふりがな）で始まる。v132 までの人は言語・漢字表示をそのまま（cj_prefs の langInitV:1 と langPicked:true を一度だけ書く）。🌐で言語を選ぶと langPicked:true
+
+## 9. プレビュー版（チャットGPT で ためす → Claude が本番に取りこむ）
+- プレビュー版：**ys1017000/Learning-Japanese-Preview**（本番のコピー＋【Preview】の目じるし）。チャットGPT はそこで作業する。ルールはプレビュー側の `AGENTS.md`、変更の記録は `PREVIEW-CHANGES.md`
+- プレビュー専用で**本番に持ちこまないもの**：`AGENTS.md`・`PREVIEW-CHANGES.md`・`.github/`・index.html の【Preview】タイトル／apple-mobile-web-app-title／PREVIEW バッジ・manifest の name／short_name・バージョン番号（プレビューは `v本番-pN`）
+- **取りこみの手順**
+  1. 本番で `git pull`。プレビューを clone して、`PREVIEW-CHANGES.md` の「本番へ：まだ」を読む
+  2. `diff -rq --exclude=.git --exclude=.github` で本番とくらべ、上の「持ちこまないもの」以外の差だけを見る
+  3. 中身を CLAUDE.md の決め事（漢字モード・CJ_JK・id を変えない など）で確かめ、よいものを本番に入れる（大きいものは ようちゃん に確認）
+  4. 本番の手順どおり バージョンを上げて push（news-data.js も）
+  5. プレビューの `PREVIEW-CHANGES.md` を「vNNN で取りこみ済み」に直して push。そのあと ようちゃん に「プレビューの Actions → Refresh preview from production → Run workflow」を押してもらう（本番の最新をコピーしなおし、目じるしを つけなおす。AGENTS.md と PREVIEW-CHANGES.md は残る）
+- 本番のリポジトリは チャットGPT に さわらせない
 
 ## 7. 確認のしかた（Playwright）
 - テスト用サーバー：リポジトリで `python3 -m http.server 8765`
@@ -89,4 +104,5 @@
 - 音声・音声認識・iPhone 実機は確認できない。**そのことを正直に伝え、実機で見てほしい点を最後に書く**
 
 ## 8. くわしい引き継ぎ
-- claude.ai の「日本語学習プロジェクト」にある `claude/handoff-v96.md`（ファイルの地図・レベルの仕組みなど）
+- claude.ai の「日本語学習プロジェクト」にある `claude/handoff-v132.md`（いちばん新しい引き継ぎ：v132 までの流れ・プレビュー版・次の候補）と `claude/handoff-v96.md`（ファイルの地図・レベルの仕組みなど）
+- この環境では返事が英語で表示されることがある。大事な返事は SendUserMessage で日本語で送る
