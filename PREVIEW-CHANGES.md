@@ -1,3 +1,9 @@
+## 管理資料（2026-12-24、Claude、アプリ版 v134 据え置き）
+- なに：docs/LEVEL-AUDIT.md v2（複数資料・確信度）、docs/P2-DETAIL.md v2（id・記録・バックアップ8の詳細の修正）、STATUS・REQUIREMENTS を更新
+- なぜ：ChatGPT のレビューで出た点を、実装の前に直すため
+- ファイル：docs/
+- 本番へ：入れない（管理資料）
+
 ## 管理資料と同期設定（2026-12-24、Claude、アプリ版 v134 据え置き）
 - なに：Refresh で docs/ を消さない設定（.github/workflows/sync-preview.yml に `--exclude='docs/'`、D-008）、AGENTS.md に例外を記載、docs/LEVEL-AUDIT.md・P2-DETAIL.md を追加、STATUS・REQUIREMENTS を更新
 - なぜ：共通の管理資料を守るため。索引・新しい記録の実装前に詳細を確認するため
