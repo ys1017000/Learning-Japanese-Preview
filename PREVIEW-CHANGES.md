@@ -1,3 +1,9 @@
+## 管理資料と同期設定（2026-12-24、Claude、アプリ版 v134 据え置き）
+- なに：Refresh で docs/ を消さない設定（.github/workflows/sync-preview.yml に `--exclude='docs/'`、D-008）、AGENTS.md に例外を記載、docs/LEVEL-AUDIT.md・P2-DETAIL.md を追加、STATUS・REQUIREMENTS を更新
+- なぜ：共通の管理資料を守るため。索引・新しい記録の実装前に詳細を確認するため
+- ファイル：.github/workflows/sync-preview.yml、AGENTS.md、docs/
+- 本番へ：入れない（プレビュー専用の設定と管理資料）
+
 ## 管理資料 v0.3（2026-12-24、アプリ版 v134 据え置き）
 - なに：技術レビュー反映、既存ユニット維持、会話/JLPT二軸、バックアップ8と同期保護の承認記録
 - なぜ：段階実装の前提と安全条件を共有
