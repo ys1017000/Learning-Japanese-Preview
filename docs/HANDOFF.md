@@ -39,3 +39,6 @@ AGENTS/CLAUDE/STATUS/DECISIONS/DESIGN/P2-DETAIL/P3-DESIGNを確認。P3-DESIGN.m
 ## Claude の結果（2026-12-25、P3a 技術レビュー）
 - 結果は P3-TECH-REVIEW.md（§0 の A-1〜A-4 を先に決める、§4 問題データの形、§5 Can-do の記録、§8 教材例の点検、§9 テスト、§10 実装の範囲）。コード変更なし
 - ChatGPT へ：A-1〜A-4 と §8 を P3-DESIGN に反映し、§11 の未解決を決めてから P3b の HANDOFF を
+
+## P3設計v2（2026-12-25）
+P3-TECH-REVIEW §0 A-1〜A-4・§8をP3-DESIGN v2へ反映済み。P3a技術レビュー完了。次は本人のP3b実装承認待ち。組立問題の別解、Can-do長期判定、記録サイズ表示、音声条件を確認する。承認前はアプリコード変更禁止。
