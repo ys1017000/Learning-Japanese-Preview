@@ -2,7 +2,8 @@ name: Refresh preview from production
 
 # 本番（ys1017000/Learning-Japanese の main）の最新を、プレビューにコピーしなおす。
 # Claude が本番に取りこんだあと、手で動かす（Actions → Run workflow）。
-# プレビュー専用のもの（AGENTS.md・PREVIEW-CHANGES.md・.github）は残し、【Preview】の目じるし を つけなおす。
+# プレビュー専用のもの（AGENTS.md・PREVIEW-CHANGES.md・docs/・.github）は残し、【Preview】の目じるし を つけなおす。
+# docs/ は ChatGPT と Claude の共通の管理資料（D-008、2026-12-24 に docs/ の除外だけ追加を承認）。
 on:
   workflow_dispatch:
 
@@ -27,7 +28,7 @@ jobs:
         run: |
           rsync -a --delete \
             --exclude='.git/' --exclude='_source/' --exclude='.github/' \
-            --exclude='AGENTS.md' --exclude='PREVIEW-CHANGES.md' \
+            --exclude='AGENTS.md' --exclude='PREVIEW-CHANGES.md' --exclude='docs/' \
             _source/ ./
           rm -rf _source
 
