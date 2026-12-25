@@ -1588,3 +1588,21 @@ select.study-native-pick { display:none !important; }
 .cj-ui-ruby { display:inline; }
 .cj-ui-ruby ruby { ruby-position:over; }
 .cj-ui-ruby rt { font-size:.55em; line-height:1.1; color:inherit; font-weight:500; }
+
+/* 🧭 v134-p4：ホーム 以外 の ヘッダー（← ページ名 🌐 🏠）。上 の 余白 を 小さく */
+body.sub-page header { padding: 0.35rem 0.5rem; padding-top: calc(0.35rem + env(safe-area-inset-top, 0px)); gap: 6px; }
+body.sub-page .container { padding-top: 0.6rem; }
+.hd-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 1.15rem; text-decoration: none; cursor: pointer; font-family: inherit; }
+.hd-btn:active { background: var(--primary-soft); }
+.hd-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.hd-mid { flex: 1; min-width: 0; text-align: center; }
+.hd-title { display: block; font-weight: 800; font-size: 0.98rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hd-title rt { font-size: 0.5em; }
+.hd-prog { display: flex; align-items: center; gap: 8px; }
+.hd-prog[hidden], .hd-title[hidden] { display: none; }
+.hd-prog .hd-count { font-weight: 800; font-size: 0.85rem; white-space: nowrap; color: var(--text); }
+.hd-prog i { flex: 1; height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.hd-prog i b { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 999px; transition: width .25s; }
+body.sub-page .head-right { display: flex; align-items: center; gap: 6px; flex: none; }
+.lang-btn.hd-lang { padding: 3px 8px; font-size: 0.72rem; }
+@media (prefers-reduced-motion: reduce) { .hd-prog i b { transition: none; } }

@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v134-p3';
+  const APP_VERSION = 'v134-p4';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -158,6 +158,58 @@
     wrap.appendChild(b);
     if (badge) wrap.appendChild(badge);
     head.appendChild(wrap);
+  }
+
+  /* ---------- 🧭 ホーム 以外 の ヘッダー（v134-p4）----------
+     ホーム（index.html）は 今 の まま（☰・アプリ名・🔥・🌐）。ほか の ページ は
+       左：← 1つ 前 の 画面（ページ の 中 の 画面 → なければ 前 の ページ → なければ ホーム）
+       中：ページ名（学習中 は 進み「3 / 8」）
+       右：🌐（小さく。英語／ひらがな／漢字）と 🏠 ホーム
+     途中 で やめる と 消える もの が ある とき は、ページ が CJ.setLeaveGuard で 確認 の 文 を 出す */
+  const IS_HOME = /(^|\/)(index\.html)?$/.test(location.pathname);
+  const backHandlers = [];
+  let leaveGuard = null;   // () => 確認 の 文（いらない とき は ''）
+  function onBack(fn) { backHandlers.push(fn); }
+  function setLeaveGuard(fn) { leaveGuard = fn || null; }
+  function guardOk() { const m = leaveGuard && leaveGuard(); return !m || window.confirm(m); }
+  function goBack() {
+    for (let i = backHandlers.length - 1; i >= 0; i--) { try { if (backHandlers[i]()) return; } catch (e) {} }   // ページ の 中 の 画面 を もどる
+    if (!guardOk()) return;
+    // 前 の ページ が 同じ サイト の 別 の ページ の とき だけ 戻る（はじめて 開いた とき の 読み直し で「同じ ページ」が 前 に 入る ことが ある）
+    let same = false; try { const r = new URL(document.referrer); same = r.origin === location.origin && r.pathname !== location.pathname; } catch (e) {}
+    if (same && history.length > 1) history.back(); else location.href = 'index.html';
+  }
+  function goHome() { if (guardOk()) location.href = 'index.html'; }
+  function allNav() {
+    return [['practice.html', '🔥', 'home.m.today'], ['course.html', '📚', 'co.title'], ['speak.html', '🗣️', 'sp.title'], ['jlpt.html', '📝', 'jp3.title'], ['talk.html', '☕', 'tk.title']]
+      .concat(NAV_CATS.reduce((a, c) => a.concat(c.items), []), NAV_BOTTOM);
+  }
+  function pageTitleKey() {
+    const file = location.pathname.split('/').pop(), mode = new URLSearchParams(location.search).get('mode');
+    const list = allNav();
+    const hit = (mode && list.find(m => m[0] === file + '?mode=' + mode)) || list.find(m => m[0] === file);
+    return hit ? { icon: hit[1], key: hit[2] } : null;
+  }
+  function subHeader() {
+    const head = document.querySelector('header');
+    if (!head || document.getElementById('hdBack')) return;
+    document.body.classList.add('sub-page');
+    const tk = pageTitleKey();
+    const fallback = (document.title || '').split(' – ')[0];
+    head.innerHTML = '<button type="button" id="hdBack" class="hd-btn" data-i18n-aria="hd.back">←</button>' +
+      '<div class="hd-mid"><span class="hd-title" id="hdTitle">' + (tk ? (tk.icon ? tk.icon + ' ' : '') + '<span data-i18n="' + tk.key + '"></span>' : esc(fallback)) + '</span>' +
+      '<span class="hd-prog" id="hdProg" hidden><span class="hd-count"></span><i><b></b></i></span></div>' +
+      '<span class="head-right"><button id="langBtn" class="lang-btn hd-lang" type="button"></button><a id="hdHome" class="hd-btn" href="index.html" data-i18n-aria="hd.home">🏠</a></span>';
+    document.getElementById('hdBack').addEventListener('click', goBack);
+    document.getElementById('hdHome').addEventListener('click', e => { e.preventDefault(); goHome(); });
+    document.getElementById('langBtn').addEventListener('click', () => setLang(lang() === 'en' ? 'ja' : jaStyle() === 'kana' ? 'jk' : 'en'));
+    document.querySelectorAll('body > nav').forEach(n => n.remove());
+  }
+  // 学習中：ヘッダー の まん中 を 進み に（i ＝ いま の 問題 の 番号 0〜、n ＝ 問題 の 数。n が 0 なら ページ名 に もどす）
+  function headerProgress(i, n) {
+    const pr = document.getElementById('hdProg'), ti = document.getElementById('hdTitle'); if (!pr || !ti) return;
+    const on = n > 0; pr.hidden = !on; ti.hidden = on;
+    if (on) { pr.querySelector('.hd-count').textContent = (i + 1) + ' / ' + n; pr.querySelector('b').style.width = Math.round(i / n * 100) + '%'; }
   }
 
   /* ---------- ☰ メニュー（左上）。画面下 の バー の かわり ----------
@@ -2090,7 +2142,7 @@
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
     nuanceOf, nuanceHtml, slangHtml, politeHtml, dueKeys, isFav, isResting, toggleFav, toggleRest, noteOfKey, setNote, addCustomCards, SRS_DAYS, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, stopListen, sentRuby, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
-    courseRec, courseSave, explain, sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, buildBackup, recoverImport, isRecovering: () => RECOVERY_PENDING, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
+    courseRec, courseSave, explain, sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, onBack, setLeaveGuard, goBack, goHome, headerProgress, isHome: () => IS_HOME, buildBackup, recoverImport, isRecovering: () => RECOVERY_PENDING, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION
   };
 
@@ -2098,7 +2150,8 @@
   // ページ本体の <script> より前に言葉を入れておく（表示のちらつき防止）
   const REC_STATE = recoverImport();
   if (window.CJ_REC) window.CJ_REC.onNotice = kind => toast(t('rn.' + kind));
-  addMenu(); addLangButton(); applyPrefs(); applyI18n(); applyDev(); updateStreakBadge(); syncKanjiToggles(); initUiIcons(); initStudyPickers(); uiRubyStart();
+  if (IS_HOME) { addMenu(); addLangButton(); } else subHeader();   // v134-p4：アプリ名・🔥・☰ は ホーム だけ
+  applyPrefs(); applyI18n(); applyDev(); updateStreakBadge(); syncKanjiToggles(); initUiIcons(); initStudyPickers(); uiRubyStart();
   if (REC_STATE === 'restored') setTimeout(() => toast(t('rc.auto')), 300);
   if (REC_STATE === 'failed') showRecovery();
 })();

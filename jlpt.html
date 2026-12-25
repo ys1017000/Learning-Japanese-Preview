@@ -59,7 +59,16 @@
     history.pushState({ v: 'run' }, '', '#run');
     QK.run({ box, list, banner: t('jp3.bannerShort'), kind: 'jlpt', onEnd: () => { if (history.state && history.state.v === 'run') history.back(); else home(); } });
   }
-  window.addEventListener('popstate', () => { QK.stop(); if (location.hash === '#run') history.replaceState({ v: 'home' }, '', location.pathname); home(); });
+  window.addEventListener('popstate', () => {
+    // 練習 の 途中（答えた 問題 が ある）で 端末 の 戻る → 確認。「やめない」なら 練習 に のこる
+    const msg = QK.leaveMsg();
+    if (msg) { history.pushState({ v: 'run' }, '', '#run'); if (window.confirm(msg)) { QK.stop(); history.back(); } return; }
+    QK.stop(); if (location.hash === '#run') history.replaceState({ v: 'home' }, '', location.pathname); home();
+  });
+  // ヘッダー の ←：練習 中 は 一覧 へ、一覧 なら ページ の 外 へ
+  CJ.onBack(() => { if (QK.running() || (history.state && history.state.v === 'run')) { const msg = QK.leaveMsg(); if (msg && !window.confirm(msg)) return true; QK.stop(); if (history.state && history.state.v === 'run') history.back(); else home(); return true; } return false; });
+  CJ.setLeaveGuard(() => QK.leaveMsg());
+  window.addEventListener('pageshow', e => { if (e.persisted && (!QK.running() || QK.isDone()) && history.state && history.state.v === 'run') { QK.stop(); history.replaceState({ v: 'home' }, '', location.pathname); home(); } });
   document.addEventListener('cj:lang', () => { if (!QK.running()) home(); });
   document.addEventListener('cj:level', () => { if (!QK.running()) home(); });
   // #sec=moji などから 来た とき：一覧 を 下 に しいて から 練習 を 始める（戻る で 一覧 に）

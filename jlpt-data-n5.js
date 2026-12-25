@@ -98,7 +98,7 @@
     { id: 'q:n5c-lc-resp-2', fmt: 'lc-resp', tgt: 'q:n5c-lc-resp-2',
       audio: { lines: [{ who: 'friend', s: '{何|なに} {飲|の}む？' }], optAudio: true },
       opts: ['アイスコーヒーに する。', 'コーヒーは おいしいよ。', 'うん、{飲|の}もう。'], ans: 0,
-      why: ['The friend asks what you\'ll drink. 〜に する = "I\'ll have ~" (casual).', '「{何|なに} {飲|の}む？」＝ なに を {飲|の}む か。「〜に する」で こたえます。'], en: 'Friend: "What are you drinking?"' }
+      why: ['The friend asks which drink you\'ll have. 〜に する = "I\'ll have ~" (casual).', '「{何|なに} {飲|の}む？」＝ なに を {飲|の}む か。「〜に する」で こたえます。'], en: 'Friend: "What are you having?"' }
   ];
   Q.forEach(q => { q.sk = SK[q.fmt]; q.prompt = P[q.fmt]; if (q.type === 'star') q.ans = q.order[q.star]; if (!q.type) q.type = 'choice'; q.lv = 'n5'; q.scene = 'cafe'; q.unit = 'u9'; });
   window.CJ_JLPT = { FMT, SEC, SK, Q, LEVELS: [{ id: 'n5', ready: true, units: ['u9'] }, { id: 'n4', ready: false }, { id: 'n3', ready: false }] };

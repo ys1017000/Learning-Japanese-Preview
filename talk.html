@@ -58,6 +58,9 @@
   }
   function back(fallback) { if (cur && cur.d > 0) history.back(); else go(fallback || { v: 'home', tab: 'cafe' }, 'replace'); }
   window.addEventListener('popstate', e => {
+    // 練習 の 途中（答えた 問題 が ある）で 端末 の 戻る → 練習 を もどして 確認。「やめる」なら 1つ 前 へ
+    const msg = QK.leaveMsg();
+    if (msg && cur && cur.v === 'run') { history.pushState(cur, '', '#run'); if (window.confirm(msg)) { QK.stop(); history.back(); } return; }
     let st = e.state || fromHash();
     if (st.v === 'run') st = st.from || { v: 'home', tab: 'cafe', d: 0 };   // 終わった 練習 には もどらない（もう一度 は 一覧 から）
     if (st !== e.state) history.replaceState(st, '', hashOf(st));
@@ -65,6 +68,7 @@
   });
   function render(st) {
     if (st.v !== 'run') QK.stop();
+    if (st.v === 'run' && !QK.running()) st = st.from || { v: 'home', tab: 'cafe', d: 0 };   // 読みこみ・キャッシュ から の 復元 で 終わった 練習 を 出さない
     cur = st;
     if (st.v === 'scene') { const sc = T.SCENES.find(x => x.id === st.id); if (sc) return scene(sc); }
     if (st.v === 'run') return;   // run は 呼んだ ところ で 始める
@@ -98,13 +102,12 @@
   // ---- 場面 ----
   function scene(sc) {
     const first = QK.evFor(sc.id).length === 0;
-    box.innerHTML = '<div class="card"><div class="qk-top"><button type="button" class="tiny-btn" data-back aria-label="' + esc(t('tk.back')) + '">← ' + esc(t('tk.back')) + '</button><span class="muted">' + esc(cdLabel(sc.id)) + '</span></div>' +
+    box.innerHTML = '<div class="card"><p class="muted" style="text-align:right;margin:0;">' + esc(cdLabel(sc.id)) + '</p>' +
       '<h2>' + sc.icon + ' ' + QK.tx(sc.t) + '</h2><p>' + QK.tx(sc.sit) + '</p><h3>' + esc(t('tk.dialog')) + '</h3>' +
       '<div class="qk-q" data-no-kj data-no-ruby>' + sc.dlg.map(l => '<div class="qk-line"><b>' + QK.who(l.who) + '</b> ' + QK.jp(l.s) + '</div>').join('') + '</div>' +
       '<button type="button" class="btn btn-secondary" data-playall>🔊 ' + esc(t('tk.playAll')) + '</button><p class="muted qk-note">' + esc(t('tk.ttsNote')) + '</p>' +
       '<p><a class="tiny-btn" href="speak.html#go=s3|' + sc.s3 + '">🗣️ ' + esc(t('tk.toS3')) + '</a></p>' +
       '<button type="button" class="btn" data-go>▶ ' + esc(t('tk.go')) + '</button></div>';
-    box.querySelector('[data-back]').onclick = () => back({ v: 'home', tab: 'cafe' });
     box.querySelector('[data-playall]').onclick = () => QK.playLines(sc.dlg.map(l => l.s), ok => { if (!ok) CJ.toast(t('tk.noAudio')); });
     box.querySelector('[data-go]').onclick = () => run(T.sceneSteps(sc, first));
   }
@@ -114,9 +117,23 @@
     history.pushState({ v: 'run', from, d: (cur.d || 0) + 1 }, '', '#run'); cur = history.state;
     QK.run({ box, list, kind: 'talk', onEnd: () => back(from) });
   }
+  // ヘッダー の ←：ページ の 中 の 1つ 前 の 画面 へ（練習 → 場面 → 一覧）。一覧 なら ページ の 外 へ
+  CJ.onBack(() => {
+    if (cur && cur.d > 0) { const msg = QK.leaveMsg(); if (msg && !window.confirm(msg)) return true; QK.stop(); history.back(); return true; }
+    if (cur && cur.v === 'scene') { go({ v: 'home', tab: 'cafe' }, 'replace'); return true; }   // 場面 から じか に 開いた とき も、← は 一覧 へ
+    return false;
+  });
+  CJ.setLeaveGuard(() => QK.leaveMsg());   // 🏠 で やめる とき
+  // Android など：ほか の ページ から 戻ったら（キャッシュ から の 復元）、終わった・止めた 練習 を 出さない
+  window.addEventListener('pageshow', e => {
+    const hs = history.state;
+    if (e.persisted && hs && hs.v === 'run' && (!QK.running() || QK.isDone())) { QK.stop(); const st = hs.from || { v: 'home', tab: 'cafe', d: 0 }; history.replaceState(st, '', hashOf(st)); render(st); }
+  });
   document.addEventListener('cj:lang', () => { if (!QK.running()) render(cur); });
   document.addEventListener('cj:level', () => { if (!QK.running()) render(cur); });
-  go(fromHash(), 'replace');
+  // 読みこみ：履歴 に 状態 が あれば それ（練習 だった なら その 前 の 画面）、なければ #… から
+  const st0 = history.state && history.state.v ? history.state : fromHash();
+  go(st0.v === 'run' ? (st0.from || { v: 'home', tab: 'cafe' }) : st0, 'replace');
 })();
 </script>
 </body>

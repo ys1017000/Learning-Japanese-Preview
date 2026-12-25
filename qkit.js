@@ -90,7 +90,7 @@
   }
   const NUM = ['いち', 'に', 'さん', 'よん'];   // 聴解 の 選択肢 の 番号 の 読み
   let current = null;   // いま の 練習（戻る 操作 で 止める ため）
-  function stop() { if (current) { current.dead = true; current = null; } playTok++; playing = false; try { CJ.stopSpeak(); CJ.closeSheet(false); } catch (e) {} }
+  function stop() { if (current) { current.dead = true; current = null; } playTok++; playing = false; try { CJ.headerProgress(0, 0); } catch (e) {} try { CJ.stopSpeak(); CJ.closeSheet(false); } catch (e) {} }
   const canSpeak = () => !!window.speechSynthesis;   // 機械 の 声 が ない（録音 も ない）→ はじめ から 台本 の 練習
 
   // ---- 1回 の 練習 ----
@@ -100,12 +100,17 @@
     const S = { i: 0, list: opts.list.slice(), res: [], picked: null, combo: 0, retried: false, dead: false, ord: [] };
     current = S;
     const box = opts.box;
-    const draw = () => { if (S.dead) return; CJ.stopSpeak(); box.innerHTML = S.i >= S.list.length ? endHtml() : qHtml(S.list[S.i]); bind(); window.scrollTo(0, 0); };
+    const draw = () => {
+      if (S.dead) return; CJ.stopSpeak();
+      S.done = S.i >= S.list.length;
+      if (S.done && !S.first) S.first = summary();   // 1回目 の 結果（再挑戦 と 分ける）
+      box.innerHTML = S.done ? endHtml() : qHtml(S.list[S.i]); bind(); window.scrollTo(0, 0);
+      CJ.headerProgress(S.done ? 0 : S.i, S.done ? 0 : S.list.length);
+    };
 
     function head(q) {
-      return '<div class="qk-top"><button type="button" class="tiny-btn" data-qk-quit aria-label="' + esc(t('tk.back')) + '">← ' + esc(t('tk.back')) + '</button><span class="muted">' + (S.i + 1) + ' / ' + S.list.length + '</span></div>' +
-        '<div class="progress"><div style="width:' + Math.round(S.i / S.list.length * 100) + '%"></div></div>' +
-        (opts.banner ? '<p class="qk-banner muted">' + esc(opts.banner) + '</p>' : '') +
+      // 進み（3 / 8）は ヘッダー の まん中 に 出す（v134-p4）。もどる は ヘッダー の ←
+      return (opts.banner ? '<p class="qk-banner muted">' + esc(opts.banner) + '</p>' : '') +
         (q.fmtName ? '<div class="qk-fmt">' + q.fmtName + '</div>' : '') +
         (q.prompt ? '<p class="qk-prompt">' + tx(q.prompt) + '</p>' : '');
     }
@@ -175,9 +180,9 @@
 
     function bind() {
       const $q = sel => box.querySelector(sel), q = S.list[S.i];
-      const quit = $q('[data-qk-quit]'); if (quit) quit.onclick = () => { CJ.stopSpeak(); opts.onEnd && opts.onEnd(summary(), true); };
-      if (!q) { const a = $q('[data-qk-again]'); if (a) a.onclick = () => { S.i = 0; S.res = []; S.list = opts.list.slice(); draw(); };
+      if (!q) {
         const rw = $q('[data-qk-retry]'); if (rw) rw.onclick = () => { S.list = S.res.filter(r => r.ok === false).map(r => r.q); S.i = 0; S.res = []; S.retried = true; draw(); };
+        const ag = $q('[data-qk-again]'); if (ag) ag.onclick = () => { S.i = 0; S.res = []; S.first = null; S.retried = false; S.list = opts.list.slice(); draw(); };
         const b = $q('[data-qk-back]'); if (b) b.onclick = () => opts.onEnd && opts.onEnd(summary(), false); return; }
       box.querySelectorAll('[data-qk-opt]').forEach(b => { b.onclick = () => pick(q, S.ord[+b.dataset.qkOpt]); });
       const pl = $q('[data-qk-play]');
@@ -270,15 +275,20 @@
       if (q.type === 'say') CJ.resultSheet({ ok: result !== 'not', combo: 0, left: S.list.length - S.i - 1, last, anchor: after, onNext: go2 });
       else CJ.resultSheet({ ok: !!ok, combo: S.combo, left: S.list.length - S.i - 1, last, anchor: after, onNext: go2 });
     }
+    // 結果 の 数：all ＝ 答えた 問題、n ＝ 客観（正しい／まちがい が ある）問題、ok ＝ その 正解、self ＝ 自己評価 の 問題（good ＝ 言えた）、
+    //   notRec ＝ 聴解 で 記録 しなかった 問題（客観 の 数 には 入る が、記録 には 入らない）。答えて いない 問題 は 数えない
     function summary() {
       const obj = S.res.filter(r => r.ok !== null), self = S.res.filter(r => r.ok === null);
-      return { n: obj.length, ok: obj.filter(r => r.ok).length, self: self.length, notRec: S.res.filter(r => !r.rec).length, res: S.res };
+      return { all: S.res.length, total: S.list.length, n: obj.length, ok: obj.filter(r => r.ok).length, self: self.length, selfGood: self.filter(r => r.result !== 'not').length,
+        notRec: S.res.filter(r => r.ok !== null && !r.rec).length, res: S.res };
     }
     function endHtml() {
-      const s = summary(), wrong = s.n - s.ok;
-      return '<div class="card co-end">' + CJ.fuu(wrong ? 'happy' : 'cheer', 96) +
-        (s.n ? '<div class="score-big">' + s.ok + ' / ' + s.n + '</div>' : '') +
-        (s.self ? '<p style="text-align:center;">🗣️ ' + esc(t('tk.selfN', { n: s.self })) + '</p>' : '') +
+      const s = summary(), wrong = s.n - s.ok, f = S.retried ? S.first : null;
+      return '<div class="card co-end" data-qk-sum="' + esc(JSON.stringify({ all: s.all, n: s.n, ok: s.ok, self: s.self, selfGood: s.selfGood, notRec: s.notRec, retry: !!f })) + '">' + CJ.fuu(wrong ? 'happy' : 'cheer', 96) +
+        (f ? '<p class="muted" style="text-align:center;">' + esc(t('tk.sumFirst', { ok: f.ok, n: f.n })) + '</p><p style="text-align:center;font-weight:700;">🔁 ' + esc(t('tk.sumRetry')) + '</p>' : '') +
+        '<p class="muted" style="text-align:center;">' + esc(t('tk.sumAll', { n: s.all })) + '</p>' +
+        (s.n ? '<div class="score-big">' + s.ok + ' / ' + s.n + '</div><p class="muted" style="text-align:center;margin-top:-.4rem;">' + esc(t('tk.sumObj')) + '</p>' : '') +
+        (s.self ? '<p style="text-align:center;">🗣️ ' + esc(t('tk.sumSelf', { n: s.self, g: s.selfGood, b: s.self - s.selfGood })) + '</p>' : '') +
         (s.notRec ? '<p class="muted" style="text-align:center;">📄 ' + esc(t('tk.notRecN', { n: s.notRec })) + '</p>' : '') +
         (wrong && !S.retried ? '<button class="btn" data-qk-retry>🔁 ' + esc(t('tk.retry', { n: wrong })) + '</button>' : '') +
         '<button class="btn btn-secondary" data-qk-again style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button>' +
@@ -308,5 +318,7 @@
     '.qk-row[disabled]{opacity:.55}.qk-tabs{display:flex;gap:.4rem;margin-bottom:.8rem}.qk-tabs button{flex:1}.qk-tabs button.on{border-color:var(--primary);color:var(--primary);font-weight:700}';
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  window.QK = { jp, read, tx, who, rec, evFor, cando, stats, queue, run, stop, playLines, SELF, GOOD, NUM, running: () => !!current, isPlaying: () => playing };
+  // 途中 で やめる とき の 確認 の 文（答えた 問題 が あって、まだ 終わって いない とき だけ）
+  function leaveMsg() { if (!current || current.done || !current.res.length) return ''; return t('tk.leaveQ', { n: current.res.length }); }
+  window.QK = { jp, read, tx, who, rec, evFor, cando, stats, queue, run, stop, playLines, leaveMsg, SELF, GOOD, NUM, running: () => !!current, isDone: () => !!(current && current.done), isPlaying: () => playing };
 })();

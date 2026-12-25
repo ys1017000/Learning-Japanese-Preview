@@ -128,7 +128,56 @@
   "n:point": "a17699d9",
   "n:bill": "26d2306a",
   "n:again": "ca7d4688",
-  "n:friend": "95005044"
- }
+  "n:friend": "95005044",
+  "n:which-2": "8683fbc1",
+  "n:friend-2": "47d6c120",
+  "n:again-2": "9476e1e7",
+  "cd:cafe-friend-2": "b58b3918",
+  "n:bill-2": "ce86e79c"
+ },
+ "RETIRED_Q": [
+  {
+   "id": "n:which",
+   "by": "n:which-2",
+   "v": "v134-p4",
+   "why": "grades: アイスをください を ○ に、アイスにする を △（失礼 と しない）"
+  },
+  {
+   "id": "n:friend",
+   "by": "n:friend-2",
+   "v": "v134-p4",
+   "why": "友だち へ の ていねい語 を ○ に。英訳 What are you having?"
+  },
+  {
+   "id": "n:bill",
+   "by": "n:bill-2",
+   "v": "v134-p4",
+   "why": "お会計をください を ○ に"
+  },
+  {
+   "id": "n:again",
+   "by": "n:again-2",
+   "v": "v134-p4",
+   "why": "聞き返し と ゆっくり の 条件 を 分けた"
+  },
+  {
+   "id": "cd:cafe-friend",
+   "by": "cd:cafe-friend-2",
+   "v": "v134-p4",
+   "why": "英訳 を What are you having? に"
+  },
+  {
+   "id": "r:ni-shimasu",
+   "by": "n:friend",
+   "v": "v134-p3",
+   "why": "ニュアンス の 練習 へ 移した"
+  },
+  {
+   "id": "r:wo-kudasai",
+   "by": "n:water",
+   "v": "v134-p3",
+   "why": "ニュアンス の 練習 へ 移した"
+  }
+ ]
 };
 })();
