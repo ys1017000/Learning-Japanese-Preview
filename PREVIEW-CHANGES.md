@@ -1,3 +1,9 @@
+## 管理資料：p7実機確認（2026-12-25、版据え置き）
+- なに：実機結果と再修正指示
+- なぜ：画像の揺れ・会話・集計・戻る・並べ替え・翻訳の改善
+- ファイル：docs/HANDOFF.md、docs/STATUS.md、PREVIEW-CHANGES.md
+- 本番へ：まだ（管理資料は対象外）
+
 ## v134-p7（2026-12-25、Claude：Can-do の対応表・教材の直し）
 - なに：Can-do の「同じ力」の対応表（QK.addSame・lineage・evSame、CJ_TALK.SAME）。表示だけ直して id を変えた場面は前の版の回答もまとめる（古い記録は書きかえない）。教材の直し2つ（q:n5c-rc-2 → rc-2b、cd:cafe-here → here-2）。テスト tests/p7.test.py・qdata
 - なぜ：D-014（ようちゃん承認）、教材の再点検（docs/MATERIAL-REVIEW-U9.md）
