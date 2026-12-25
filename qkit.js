@@ -211,7 +211,7 @@
         '<div class="qk-tools">' + (q.hintOpen ? '' : '<button type="button" class="tiny-btn" data-qk-hint>💡 ' + esc(t('tk.hint')) + '</button>') +
         (CJ.recognitionSupported ? '<button type="button" class="tiny-btn" data-qk-mic>🎙️ ' + esc(t('tk.mic')) + '</button>' : '') + '</div>' +
         // 🎙️ は 任意。対応 して いない 端末 では はじめ から 案内 を 出す（ボタン が ない だけ に しない）
-        '<p class="muted qk-heard" data-qk-heard>' + (CJ.recognitionSupported ? '' : '🎙️ ' + esc(t('tk.micNo'))) + '</p>' +
+        '<div class="qk-heard" data-qk-heard>' + (CJ.recognitionSupported ? '' : '<p class="muted">🎙️ ' + esc(t('tk.micNo')) + '</p>') + '</div>' +
         '<p class="qk-prompt">' + esc(t('tk.selfQ')) + '</p><div class="options qk-self">' + SELF.map(r => '<button type="button" class="option-btn" data-qk-self="' + r + '">' + esc(t('tk.s.' + r)) + '</button>').join('') + '</div>' +
         '<p class="muted qk-note">' + esc(t('tk.selfNote')) + '</p>';
     }
@@ -256,7 +256,10 @@
       const alive = () => !S.dead && S.i === qi && tok === S.micTok;
       const setBtn = on => { S.mic = on; btn.classList.toggle('on', on); btn.textContent = on ? '⏹ ' + t('tk.micOn') : '🎙️ ' + t('tk.mic'); };
       // 案内 は 漢字 表示 に する、聞こえた 文 は data-no-kj（「うん」→「運」に しない）
-      const show = (msg, said) => { out.innerHTML = '🎙️ ' + esc(msg) + (said != null ? ' <span data-no-kj>' + esc(said) + '</span>' : ''); };
+      // v134-p10：自分 が 言った ことば は 大きく、ラベル つき の 枠 に（ぱっと 見て わかる ように）。案内 の 文 は 小さい まま
+      const show = (msg, said) => { out.innerHTML = said != null
+        ? '<div class="qk-said-l">🎙️ ' + esc(msg || t('tk.hearing')) + '</div><div class="qk-said" data-no-kj>' + esc(said || '…') + '</div>'
+        : '<p class="muted">🎙️ ' + esc(msg) + '</p>'; };
       show('…');
       const r = CJ.listen({
         onState: on => { if (!alive()) return; setBtn(on); if (on) { show(t('tk.micSay')); clearTimeout(S.micTimer); S.micTimer = setTimeout(() => { if (alive() && S.mic) CJ.stopListen(); }, 8000); } else clearTimeout(S.micTimer); },
@@ -395,6 +398,8 @@
     '.qk-tile:disabled{opacity:.3}' +
     '.qk-tools{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}.qk-tools .tiny-btn{white-space:nowrap}.qk-tools .tiny-btn.on{border-color:var(--primary)}' +
     '.qk-how{font-size:.85rem;margin:.5rem 0 .3rem}' +
+    '.qk-heard{margin:.4rem 0}.qk-heard p{margin:.3rem 0}.qk-said-l{font-size:.85rem;font-weight:700;color:var(--text-muted);margin-bottom:.25rem}' +
+    '.qk-said{font-size:1.35rem;font-weight:700;line-height:1.6;padding:.55rem .8rem;border:2px solid var(--primary);border-radius:12px;background:color-mix(in srgb, var(--primary) 12%, transparent);color:var(--text)}' +
     '.qk-timer{display:flex;align-items:center;gap:.5rem;margin:.2rem 0 .4rem}.qk-tbar{position:relative;flex:1;height:8px;border-radius:99px;background:var(--border);overflow:hidden}' +
     '.qk-tbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--primary);border-radius:99px;transition:width .25s linear}' +
     '.qk-tbar b{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--text-muted)}.qk-timer.late .qk-tbar i{opacity:.55}.qk-tsec{font-size:.8rem;min-width:3.6em;text-align:right;color:var(--text-muted)}' +

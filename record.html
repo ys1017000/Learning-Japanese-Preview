@@ -193,16 +193,13 @@
     const out = new Float32Array(n);
     let peak = 0;
     for (let i = 0; i < n; i++) { const x = i * ratio, i0 = Math.floor(x), f = x - i0; out[i] = (cut[i0] || 0) * (1 - f) + (cut[i0 + 1] || 0) * f; peak = Math.max(peak, Math.abs(out[i])); }
-    // v134-p9：音量 を そろえる。平均 の 大きさ（RMS）を -11 dBFS に（最大 4倍）、大きい ところ は やわらかく おさえる（docs/voice-tools/loudness.py と 同じ）
-    let sq = 0; for (let i = 0; i < n; i++) sq += out[i] * out[i];
-    const rms = Math.sqrt(sq / n) + 1e-9, gain = Math.min(4, Math.pow(10, (-11 - 20 * Math.log10(rms)) / 20));
-    const KNEE = 0.6, soft = v => { const a = Math.abs(v); return a <= KNEE ? v : Math.sign(v) * (KNEE + (0.98 - KNEE) * Math.tanh((a - KNEE) / (0.98 - KNEE))); };
+    const gain = peak > 0 ? Math.min(4, 0.9 / peak) : 1;
     const view = new DataView(new ArrayBuffer(44 + n * 2));
     const str = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
     str(0, 'RIFF'); view.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
     view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, rate, true);
     view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true); str(36, 'data'); view.setUint32(40, n * 2, true);
-    for (let i = 0; i < n; i++) view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, soft(out[i] * gain))) * 0x7fff, true);
+    for (let i = 0; i < n; i++) view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, out[i] * gain)) * 0x7fff, true);
     return new Blob([view], { type: 'audio/wav' });
   }
 

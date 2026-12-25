@@ -151,7 +151,9 @@
   const bigJa = f => '<div class="sp-ja ja">' + CJ.jaTapHtml(f) + '</div><div class="romaji sp-ro">' + esc(f[1]) + '</div>';
   const micBtn = () => CJ.recognitionSupported ? '<button type="button" class="btn btn-secondary sp-mic' + (L.mic ? ' on' : '') + '" data-mic>' + (L.mic ? '⏹ ' + esc(t('sp.listening')) : '🎙️ ' + esc(t('sp.mic'))) + '</button>' : '';
   // きこえた 文 は 自動 で 漢字 に しない（「うん」が「運」に なる などの まちがい を ふせぐ）
-  const heardHtml = () => L.heard ? '<div class="sp-heard ' + (L.heard.ok ? 'ok' : 'ng') + '" data-no-kj>' + (L.heard.ok ? '⭕ ' : '🔸 ') + esc(t(L.heard.ok ? 'sp.good' : 'sp.close')) + ' <span>（' + esc(t('sp.heard', { h: L.heard.h })) + '）</span></div>' : '';
+  // v134-p10：聞こえた ことば を 大きく、ラベル つき で（前 は 小さい 灰色 の かっこ の 中）
+  const heardHtml = () => L.heard ? '<div class="sp-heard ' + (L.heard.ok ? 'ok' : 'ng') + '">' + (L.heard.ok ? '⭕ ' : '🔸 ') + esc(t(L.heard.ok ? 'sp.good' : 'sp.close')) +
+    '<div class="sp-said-l">🎙️ ' + esc(t('sp.youSaid')) + '</div><div class="sp-said" data-no-kj>' + esc(L.heard.h) + '</div></div>' : '';
   // 🔍 くわしく：💡 まめちしき ＋ 🔄 ほか の 言いかた（speak-data の NOTES）＋ いつも の くわしく（ニュアンス・文法・発音 など）
   const noteOf = x => (S.NOTES || {})[x.p] || null;
   function moreSecs(x, f) {

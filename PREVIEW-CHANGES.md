@@ -1,8 +1,14 @@
+## v134-p10（2026-12-25、Claude：聞こえた言葉の表示を大きく・v134-p9 の音量の変更をもどす）
+- なに：マイクに聞こえた言葉を、ラベルつきの枠に大きい字で（会話・スピーキング）。v134-p9 の録音の声の音量の変更（voices/・record.html・CJ.playUrl）は元にもどした（指摘は表示の字の大きさのことだった）
+- なぜ：ようちゃんの補足
+- ファイル：qkit.js、speak.html、common.css、common.js、i18n.js、news-data.js、sw.js、voices/（v134-p8 と同じに）、record.html（同じ）、tests/p9.test.py、docs/P3H-REPORT.md
+- 本番へ：まだ（voices/ は本番と同じのまま）
+
 ## v134-p9（2026-12-25、Claude：ようちゃんの指摘の修正）
 - なに：録音の声 voices/*.wav の音量を上げた（1260個、docs/voice-tools/loudness.py）。record.html の保存・自分の録音の再生（CJ.playUrl）も音量をそろえる。結果の大きい数を「できた／答えた」に。話す問題に手順と ⏱ の目安、関連表現の話す3問に指示と印、ヒント・マイクを小さいボタンに。並べた片をドラッグで並びかえ。おしらせ1件。テスト tests/p9.test.py
 - なぜ：v134-p8 を見たようちゃんの指摘（スクリーンショット4枚）
 - ファイル：voices/*.wav（1260）、record.html、common.js、qkit.js、talk-data.js、i18n.js、news-data.js、sw.js、tests/（p9.test.py 新、p8.test.py・run.sh）、docs/（P3H-REPORT・voice-tools/）
-- 本番へ：まだ（voices/ は本番にも同じものがある。本番に入れるときは voices/ の入れかえも含める）
+- 本番へ：まだ（音量の変更は v134-p10 で元にもどした）
 
 ## v134-p8（2026-12-25、Claude：v134-p7 実機の再修正）
 - なに：コースの絵と代わりの絵文字を同じ大きさの四角に（読みこみで画面が動かない）。会話の話す問題に場面・相手・伝えること・ていねいさの指示（CJ_TALK.TASK）、手本ははじめから出さず ヒントと答えたあとに。戻るの確認で履歴を足し直さない（会話・JLPT・共通の画面スタック）。結果の数の表。関連表現に「並べる」の入口、並べた片を1つずつ取り消す。🪑 の場面の題（p7 の間違い）を直した。英語の説明の漢字にふりがな。おしらせ1件。テスト tests/p8.test.py
