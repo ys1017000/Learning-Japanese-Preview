@@ -391,7 +391,8 @@ async def main():
     ok('記録：客観 は ok/ng、自己評価 は think/not（まざらない）', [r[2] for r in rec] == ['ok', 'ok', 'think', 'not'], rec)
     await pg.click('.fs-next'); await pg.wait_for_timeout(200)
     end = await pg.evaluate("()=>document.querySelector('.co-end').innerText")
-    ok('結果：客観 の 正解 2/2 と、自己評価 2問 を 分けて 出す', '2 / 2' in end and '2' in end, end[:100])
+    # v134-p9：表 の 中 は「正解 2 ／ 2もん」（全角 の ／）
+    ok('結果：客観 の 正解 2/2 と、自己評価 2問 を 分けて 出す', ('2 ／ 2' in end or '2 / 2' in end) and '🗣️' in end, end[:100])
     await go(pg, 'talk.html#rel'); await pg.evaluate(FAKE_SPEAK); await pg.click('[data-relgo]'); await pg.wait_for_timeout(200)
     kinds = set()
     for i in range(8):
@@ -573,7 +574,7 @@ async def main():
     await answer(pg, ['play', 'ok', 'ng', 'quick', 'not'])
     sm = await pg.evaluate(sumOf); rec = await pg.evaluate("()=>window.__rec.length")
     txt = await pg.evaluate("()=>document.querySelector('.co-end').innerText")
-    ok('場面 4問（聞く○・答える×・言う「言えた」・別条件「まだ」）→ 4問 中 客観 1/2、自己評価 2（言えた 1・まだ 1）、記録 4', sm == {'all': 4, 'n': 2, 'ok': 1, 'self': 2, 'selfGood': 1, 'notRec': 0, 'retry': False} and rec == 4 and '1 / 2' in txt and '4' in txt, [sm, rec, txt[:160]])
+    ok('場面 4問（聞く○・答える×・言う「言えた」・別条件「まだ」）→ 4問 中 客観 1/2、自己評価 2（言えた 1・まだ 1）、記録 4', sm == {'all': 4, 'n': 2, 'ok': 1, 'self': 2, 'selfGood': 1, 'notRec': 0, 'retry': False} and rec == 4 and ('1 ／ 2' in txt or '1 / 2' in txt) and '4' in txt, [sm, rec, txt[:160]])
     await pg.click('[data-qk-retry]'); await pg.wait_for_timeout(250)
     await answer(pg, ['ok'])
     sm = await pg.evaluate(sumOf); txt = await pg.evaluate("()=>document.querySelector('.co-end').innerText")

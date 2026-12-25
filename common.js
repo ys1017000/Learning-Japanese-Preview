@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v134-p8';
+  const APP_VERSION = 'v134-p9';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -1192,7 +1192,22 @@
   function stopRec() { if (mr && mr.state !== 'inactive') { try { mr.stop(); } catch (e) {} } }
   const isRecording = () => !!(mr && mr.state === 'recording');
   let myAudio = null;
-  function playUrl(url) { stopSpeak(); if (myAudio) { try { myAudio.pause(); } catch (e) {} } myAudio = new Audio(url); myAudio.play().catch(() => {}); }
+  // v134-p9：自分 の 録音 は 小さく 聞こえる ことが ある → 音量 を そろえて（最大 6倍、大きい 音 は 圧縮）再生。できない とき は ふつう の 再生
+  let myCtx = null, mySrc = null;
+  function playUrl(url) {
+    stopSpeak(); if (myAudio) { try { myAudio.pause(); } catch (e) {} } if (mySrc) { try { mySrc.stop(); } catch (e) {} mySrc = null; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const plain = () => { myAudio = new Audio(url); myAudio.play().catch(() => {}); };
+    if (!AC) return plain();
+    try { myCtx = myCtx || new AC(); if (myCtx.resume) myCtx.resume(); } catch (e) { return plain(); }
+    fetch(url).then(r => r.arrayBuffer()).then(ab => new Promise((res, rej) => myCtx.decodeAudioData(ab, res, rej))).then(buf => {
+      let sq = 0, n = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i += 4) { sq += d[i] * d[i]; n++; } }
+      const rms = Math.sqrt(sq / Math.max(1, n)) + 1e-9, g = Math.min(6, Math.max(1, Math.pow(10, (-14 - 20 * Math.log10(rms)) / 20)));
+      const src = myCtx.createBufferSource(), gain = myCtx.createGain(), comp = myCtx.createDynamicsCompressor();
+      src.buffer = buf; gain.gain.value = g; comp.threshold.value = -10; comp.ratio.value = 12; comp.attack.value = 0.003; comp.release.value = 0.15;
+      src.connect(gain); gain.connect(comp); comp.connect(myCtx.destination); src.start(); mySrc = src;
+    }).catch(plain);
+  }
   const PASS_SCORE = 75;
 
   /* ---------- 漢字の書き方（{漢字|よみ}） ---------- */

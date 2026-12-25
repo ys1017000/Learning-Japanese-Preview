@@ -123,7 +123,7 @@
   }
   const NUM = ['いち', 'に', 'さん', 'よん'];   // 聴解 の 選択肢 の 番号 の 読み
   let current = null;   // いま の 練習（戻る 操作 で 止める ため）
-  function stop() { if (current) { current.dead = true; if (current.mic) { current.mic = false; try { CJ.abortListen(); } catch (e) {} } current = null; } playTok++; playing = false; try { CJ.headerProgress(0, 0); } catch (e) {} try { CJ.stopSpeak(); CJ.closeSheet(false); } catch (e) {} }
+  function stop() { if (current) { current.dead = true; clearInterval(current.timer); if (current.mic) { current.mic = false; try { CJ.abortListen(); } catch (e) {} } current = null; } playTok++; playing = false; try { CJ.headerProgress(0, 0); } catch (e) {} try { CJ.stopSpeak(); CJ.closeSheet(false); } catch (e) {} }
   const canSpeak = () => !!window.speechSynthesis;   // 機械 の 声 が ない（録音 も ない）→ はじめ から 台本 の 練習
 
   // ---- 1回 の 練習 ----
@@ -134,7 +134,7 @@
     current = S;
     const box = opts.box;
     const draw = () => {
-      if (S.dead) return; CJ.stopSpeak(); if (S.mic) { S.micTok++; S.mic = false; try { CJ.abortListen(); } catch (e) {} }
+      if (S.dead) return; clearInterval(S.timer); CJ.stopSpeak(); if (S.mic) { S.micTok++; S.mic = false; try { CJ.abortListen(); } catch (e) {} }
       S.done = S.i >= S.list.length;
       if (S.done && !S.first) S.first = summary();   // 1回目 の 結果（再挑戦 と 分ける）
       box.innerHTML = S.done ? endHtml() : qHtml(S.list[S.i]); bind(); window.scrollTo(0, 0);
@@ -196,7 +196,7 @@
       return body(q) + '<div class="options qk-opts" data-no-kj data-no-ruby>' + S.ord.map((o, p) => optBtn(p, o, optLabel(q, opts[o], p))).join('') + '</div>';
     }
     function tilesHtml(q) {
-      return body(q) + '<div class="qk-build" data-no-kj data-no-ruby data-qk-built></div>' +
+      return body(q) + '<div class="qk-build" data-no-kj data-no-ruby data-qk-built></div><p class="muted qk-bnote">' + esc(t('tk.tilesNote')) + '</p>' +
         '<div class="qk-tiles" data-no-kj data-no-ruby>' + S.ord.map(k => '<button type="button" class="ll-chip qk-tile" data-qk-tile="' + k + '">' + jp(q.pieces[k]) + '</button>').join('') + '</div>' +
         '<div class="btn-row"><button type="button" class="btn btn-secondary" data-qk-clear>↺ ' + esc(t('tk.clear')) + '</button><button type="button" class="btn" data-qk-check disabled>' + esc(t('tk.check')) + '</button></div>';
     }
@@ -205,8 +205,11 @@
       return chips + '<div class="qk-q" data-no-kj data-no-ruby>' + (q.cue ? '<div class="qk-line"><b>' + who(q.cue.who) + '</b> ' + jp(q.cue.s) + '</div>' : '') + '</div>' +
         (q.cue ? '<button type="button" class="tiny-btn" data-say="' + esc(read(q.cue.s)) + '">🔊 ' + esc(t('tk.listen')) + '</button>' : '') +
         '<div class="qk-hint" data-no-kj data-no-ruby' + (q.hintOpen ? '' : ' hidden') + '>💡 ' + q.model.map(m => jp(m)).join(' ／ ') + '</div>' +
-        '<div class="btn-row">' + (q.hintOpen ? '' : '<button type="button" class="btn btn-secondary" data-qk-hint>💡 ' + esc(t('tk.hint')) + '</button>') +
-        (CJ.recognitionSupported ? '<button type="button" class="btn btn-secondary" data-qk-mic>🎙️ ' + esc(t('tk.mic')) + '</button>' : '') + '</div>' +
+        // v134-p9：ヒント・マイク は 小さい ボタン（改行 しない）。やること の 手順 と ⏱（目安 だけ。記録 しない）
+        '<p class="muted qk-how">' + esc(t('tk.sayHow')) + '</p>' +
+        '<div class="qk-timer" data-qk-timer aria-hidden="true"><div class="qk-tbar"><i></i><b></b></div><span class="qk-tsec">⏱ ' + esc(t('tk.secs', { n: 0 })) + '</span></div>' +
+        '<div class="qk-tools">' + (q.hintOpen ? '' : '<button type="button" class="tiny-btn" data-qk-hint>💡 ' + esc(t('tk.hint')) + '</button>') +
+        (CJ.recognitionSupported ? '<button type="button" class="tiny-btn" data-qk-mic>🎙️ ' + esc(t('tk.mic')) + '</button>' : '') + '</div>' +
         // 🎙️ は 任意。対応 して いない 端末 では はじめ から 案内 を 出す（ボタン が ない だけ に しない）
         '<p class="muted qk-heard" data-qk-heard>' + (CJ.recognitionSupported ? '' : '🎙️ ' + esc(t('tk.micNo'))) + '</p>' +
         '<p class="qk-prompt">' + esc(t('tk.selfQ')) + '</p><div class="options qk-self">' + SELF.map(r => '<button type="button" class="option-btn" data-qk-self="' + r + '">' + esc(t('tk.s.' + r)) + '</button>').join('') + '</div>' +
@@ -238,6 +241,10 @@
       if (q.hintOpen) S.st.hint = true;
       const mic = $q('[data-qk-mic]');
       if (mic) mic.onclick = () => micToggle(mic, $q('[data-qk-heard]'));
+      const tm = $q('[data-qk-timer]');
+      if (tm) { const t0 = Date.now(), bar = tm.querySelector('i'), sec = tm.querySelector('.qk-tsec');
+        const tick = () => { const s = (Date.now() - t0) / 1000; bar.style.width = Math.min(100, s * 10) + '%'; tm.classList.toggle('late', s > 5); sec.textContent = '⏱ ' + t('tk.secs', { n: Math.floor(s) }); };
+        clearInterval(S.timer); S.timer = setInterval(() => { if (S.dead || S.picked !== null) { clearInterval(S.timer); return; } tick(); }, 250); }
       box.querySelectorAll('[data-qk-self]').forEach(b => { b.onclick = () => self(q, b.dataset.qkSelf); });
     }
     // 🎙️ マイク：押す → 「聞いています」と ⏹（もう一度 押す と 止める）、聞こえた 文 を その 場 で 出す、8秒 で 自動 で 止める。
@@ -275,9 +282,24 @@
       // v134-p8：作った 片 を 押す と その 片 だけ もどる（同じ 字 の 片 が あっても 番号 で 区別）。答えたあと は 押せない
       const el = box.querySelector('[data-qk-built]'), lock = S.picked !== null;
       el.innerHTML = S.st.built.map((k, j) => '<button type="button" class="qk-piece" data-qk-unb="' + j + '"' + (lock ? ' disabled' : '') + ' aria-label="' + esc(t('tk.unbuild')) + '">' + jp(q.pieces[k]) + '</button>').join(' ');
-      el.querySelectorAll('[data-qk-unb]').forEach(b => { b.onclick = () => {
-        if (S.picked !== null) return; const k = S.st.built.splice(+b.dataset.qkUnb, 1)[0];
-        const tb = box.querySelector('[data-qk-tile="' + k + '"]'); if (tb) tb.disabled = false; drawBuilt(q); }; });
+      // v134-p9：ならべた 片 を ゆび（マウス）で うごかす と 並びかえ。うごかさず に 押す と もどる
+      el.querySelectorAll('[data-qk-unb]').forEach(b => {
+        let sx = 0, sy = 0, pid = null, drag = false;
+        const reset = () => { pid = null; drag = false; b.classList.remove('drag'); b.style.transform = ''; };
+        b.onpointerdown = e => { if (S.picked !== null) return; pid = e.pointerId; sx = e.clientX; sy = e.clientY; drag = false; try { b.setPointerCapture(pid); } catch (x) {} };
+        b.onpointermove = e => { if (pid !== e.pointerId) return; const dx = e.clientX - sx, dy = e.clientY - sy;
+          if (!drag && Math.hypot(dx, dy) > 8) { drag = true; b.classList.add('drag'); }
+          if (drag) { e.preventDefault(); b.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; } };
+        b.onpointerup = e => { if (pid !== e.pointerId) return; const was = drag; reset(); if (!was) return;
+          S.dragAt = Date.now(); const from = +b.dataset.qkUnb; let to = from, best = 1e9;
+          el.querySelectorAll('[data-qk-unb]').forEach(o => { const r = o.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)); if (d < best) { best = d; to = +o.dataset.qkUnb; } });
+          if (to !== from) { const k = S.st.built.splice(from, 1)[0]; S.st.built.splice(to, 0, k); }
+          drawBuilt(q); };
+        b.onpointercancel = reset;
+        b.onclick = () => {
+          if (S.picked !== null || Date.now() - (S.dragAt || 0) < 400) return;
+          const k = S.st.built.splice(+b.dataset.qkUnb, 1)[0];
+          const tb = box.querySelector('[data-qk-tile="' + k + '"]'); if (tb) tb.disabled = false; drawBuilt(q); }; });
       box.querySelector('[data-qk-check]').disabled = lock || S.st.built.length !== q.pieces.length;
     }
     function checkTiles(q) {
@@ -349,11 +371,12 @@
       const s = summary(), wrong = s.n - s.ok, f = S.retried ? S.first : null;
       return '<div class="card co-end" data-qk-sum="' + esc(JSON.stringify({ all: s.all, n: s.n, ok: s.ok, self: s.self, selfGood: s.selfGood, notRec: s.notRec, retry: !!f })) + '">' + CJ.fuu(wrong ? 'happy' : 'cheer', 96) +
         (f ? '<p class="muted" style="text-align:center;">' + esc(t('tk.sumFirst', { all: f.all, ok: f.ok, n: f.n })) + '</p><p style="text-align:center;font-weight:700;">🔁 ' + esc(t('tk.sumRetry')) + '</p>' : '') +
-        (s.n ? '<div class="score-big">' + s.ok + ' / ' + s.n + '</div>' : '') +
+        // v134-p9：大きい 数 は「できた（選ぶ の 正解 ＋ 話す で いえた）／ 答えた 問題」。下 の 表 で 内わけ
+        '<div class="score-big">' + (s.ok + s.selfGood) + ' / ' + s.all + '</div><p class="muted" style="text-align:center;margin-top:-.4rem;">' + esc(t('tk.sumDone')) + '</p>' +
         // v134-p8：数 の 意味 を 1行 ずつ（こたえた 数 ＝ 選ぶ 問題 ＋ 話す 問題。答えて いない 問題 は 数えない）
         '<table class="qk-sumt"><tr><th>' + esc(t('tk.sumQ')) + '</th><td>' + esc(t('tk.sumQv', { a: s.all, n: s.total })) + '</td></tr>' +
         (s.n ? '<tr><th>🎯 ' + esc(t('tk.sumObjH')) + '</th><td>' + esc(t('tk.sumObjV', { ok: s.ok, n: s.n })) + '</td></tr>' : '') +
-        (s.self ? '<tr><th>🗣️ ' + esc(t('tk.sumSelfH')) + '</th><td>' + esc(t('tk.sumSelfV', { n: s.self, g: s.selfGood, b: s.self - s.selfGood })) + '</td></tr>' : '') +
+        (s.self ? '<tr><th>🗣️ ' + esc(t('tk.sumSelfH')) + '</th><td>' + esc(t('tk.sumSayV', { n: s.self, g: s.selfGood })) + '</td></tr>' : '') +
         (s.notRec ? '<tr><th>📄 ' + esc(t('tk.sumScriptH')) + '</th><td>' + esc(t('tk.sumScriptV', { n: s.notRec })) + '</td></tr>' : '') + '</table>' +
         (wrong && !S.retried ? '<button class="btn" data-qk-retry>🔁 ' + esc(t('tk.retry', { n: wrong })) + '</button>' : '') +
         '<button class="btn btn-secondary" data-qk-again style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button>' +
@@ -370,6 +393,14 @@
     '.qk-models{border:1px solid var(--border);border-radius:12px;padding:.6rem .8rem;margin:.6rem 0;font-size:1.05rem;line-height:2}.qk-model{margin:.1rem 0}' +
     '.qk-sumt{width:100%;border-collapse:collapse;margin:.4rem 0 .8rem;font-size:.92rem;table-layout:fixed}.qk-sumt th{width:55%;text-align:left;font-weight:600;padding:.4rem .3rem;border-bottom:1px solid var(--border);vertical-align:top}.qk-sumt td{text-align:right;padding:.4rem .3rem;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}' +
     '.qk-tile:disabled{opacity:.3}' +
+    '.qk-tools{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}.qk-tools .tiny-btn{white-space:nowrap}.qk-tools .tiny-btn.on{border-color:var(--primary)}' +
+    '.qk-how{font-size:.85rem;margin:.5rem 0 .3rem}' +
+    '.qk-timer{display:flex;align-items:center;gap:.5rem;margin:.2rem 0 .4rem}.qk-tbar{position:relative;flex:1;height:8px;border-radius:99px;background:var(--border);overflow:hidden}' +
+    '.qk-tbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--primary);border-radius:99px;transition:width .25s linear}' +
+    '.qk-tbar b{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--text-muted)}.qk-timer.late .qk-tbar i{opacity:.55}.qk-tsec{font-size:.8rem;min-width:3.6em;text-align:right;color:var(--text-muted)}' +
+    '@media (prefers-reduced-motion: reduce){.qk-tbar i{transition:none}}' +
+    'button.qk-piece{touch-action:none;user-select:none;-webkit-user-select:none}button.qk-piece.drag{position:relative;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.35);border-color:var(--primary)}' +
+    '.qk-bnote{font-size:.78rem;margin:-.2rem 0 .5rem}' +
     'button.qk-piece{font:inherit;color:inherit;background:var(--dk-panel, transparent);border:1px solid var(--border);border-radius:10px;padding:.15rem .5rem;margin:.1rem;cursor:pointer}button.qk-piece:disabled{cursor:default;opacity:.9}' +
     '.qk-prompt{font-weight:700;margin:.5rem 0}.qk-q{font-size:1.15rem;line-height:2.1;margin:.4rem 0 .8rem}.qk-q ruby rt{font-size:.55em}' +
     '.qk-tgt{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}' +

@@ -105,10 +105,10 @@
       why: ['持ち帰りに します = I\'ll take it to go. 〜に します = choose ~.', '「〜に します」＝ えらぶ。'] },
     { id: 'r:chumon', type: 'tiles', tgt: 'c000014', sk: 'c:build', prompt: ['You are ready. Tell the staff you want to order. ("I\'d like to order.")', 'のみもの が きまりました。{店員|てんいん} を {呼|よ}んで、たのむ 文 を つくって ください。'], en: 'I\'d like to order.', pieces: ['{注文|ちゅうもん}', 'を', 'お{願|ねが}いします'], orders: [[0, 1, 2]],
       why: ['You can also just say すみません to call the staff first.', 'さき に「すみません」と よんでも いい です。'] },
-    { id: 'r:tennai', type: 'say', tgt: 'c000012', sk: 'c:speak', prompt: ['Tell the staff you will drink it here.', 'みせ の なか で のむ と いって ください。'], cue: { who: 'staff', s: '{店内|てんない}で お{召|め}し{上|あ}がりですか。' }, model: ['{店内|てんない}で お{願|ねが}いします。', 'はい、{店内|てんない}で {飲|の}みます。'] },
-    { id: 'r:kaikei', type: 'say', tgt: 'c000008', sk: 'c:speak', prompt: ['At a restaurant, ask for the bill.', 'レストラン で、かいけい を たのんで ください。'], model: ['すみません、お{会計|かいけい}を お{願|ねが}いします。'],
+    { id: 'r:tennai', type: 'say', tgt: 'c000012', sk: 'c:speak', prompt: ['The staff asks if you will have it in the shop. Answer politely: yes, for here.', '{店員|てんいん} が「みせ の なか で のみますか」と ききます。ていねい に：はい、みせ の なか で。'], to: 'staff', tone: 'polite', cue: { who: 'staff', s: '{店内|てんない}で お{召|め}し{上|あ}がりですか。' }, model: ['{店内|てんない}で お{願|ねが}いします。', 'はい、{店内|てんない}で {飲|の}みます。'] },
+    { id: 'r:kaikei', type: 'say', tgt: 'c000008', sk: 'c:speak', prompt: ['At a restaurant, after eating. Call the staff and politely ask for the bill.', 'レストラン で たべた あと。{店員|てんいん} を よんで、ていねい に かいけい を たのみます。'], to: 'staff', tone: 'polite', model: ['すみません、お{会計|かいけい}を お{願|ねが}いします。'],
       why: ['In many cafés you pay first. Asking for the bill after eating is said to be more common in restaurants.', 'カフェ は さき に はらう みせ も おおい です。たべた あと に かいけい を たのむ の は レストラン で よく つかう と いわれます。'] },
-    { id: 'r:mizu-ippai', type: 'say', tgt: 'c000009', sk: 'c:speak', prompt: ['Ask for one glass of water.', 'みず を いっぱい たのんで ください。'], model: ['すみません、お{水|みず}を {一杯|いっぱい} ください。', 'お{水|みず} ください。'] }
+    { id: 'r:mizu-ippai', type: 'say', tgt: 'c000009', sk: 'c:speak', prompt: ['At a café. Politely ask the staff for a glass of water.', 'カフェ で。{店員|てんいん} に ていねい に、みず を たのみます。'], to: 'staff', tone: 'polite', model: ['すみません、お{水|みず}を {一杯|いっぱい} ください。', 'お{水|みず} ください。'] }
   ];
   const NUANCE = [
     ['コーヒーを ください', 'Asking for a thing (an item).', 'もの を たのむ。'],

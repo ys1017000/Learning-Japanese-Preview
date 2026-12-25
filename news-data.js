@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v134-p9', d: [2026, 12, 25], icon: '🔊',
+      title: 'Louder recorded voices, easier sentence building',
+      titleJa: 'ろくおん の こえ が おおきく、ぶん を ならべる の が かんたん に',
+      text: 'Recorded voices are louder. In sentence building you can drag a placed piece to change the order. Speaking tasks show the steps and a ⏱ guide bar.',
+      textJa: 'ろくおん の こえ を おおきく しました。ぶん を ならべる もんだい で、ならべた かけら を ゆび で うごかして ならびかえ できます。はなす もんだい に てじゅん と ⏱ の めやす を つけました。' },
     { id: 'v134-p8', d: [2026, 12, 25], icon: '☕', link: 'talk.html',
       title: 'Café conversations: clearer tasks',
       titleJa: 'カフェ の かいわ：なにを いうか わかりやすく',

@@ -131,7 +131,7 @@ async def main():
         if not r: bad.append([sc, case, 'no end']); continue
         s = r['s']; exp_all = 2 if case == 'retry' else 4
         good = (r['rows'][0].endswith('%d / %d' % (s['all'], exp_all)) and s['all'] == exp_all and s['n'] + s['self'] == s['all']
-          and (not s['n'] or r['big'].replace(' ', '') == '%d/%d' % (s['ok'], s['n'])))
+          and r['big'].replace(' ', '') == '%d/%d' % (s['ok'] + s['selfGood'], s['all']))   # v134-p9：大きい 数 は できた ／ 答えた
         if case == 'normal': good = good and s['ok'] == 2 and s['selfGood'] == 2
         if case == 'wrong': good = good and s['ok'] == 0 and s['selfGood'] == 0
         if case == 'retry': good = good and s['retry'] and s['n'] == 2
