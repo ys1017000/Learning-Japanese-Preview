@@ -1,3 +1,10 @@
+## v134-p6（2026-12-25、Claude：ことばの絵）
+- なに：コースの単語 1039件ぜんぶに、立体アイコンに合わせた絵（pics/ 1181枚、pics-data.js）。コースの問題の絵文字を画像に（読めないときは絵文字）。ChatGPT への共有資料（docs/WORD-PICTURES.md、docs/word-pictures/ の一覧画像・一覧表・元のコード）
+- なぜ：絵がない言葉（あいさつ・曜日・数・指示語など）と、同じ絵文字を使う言葉が多かったため（ようちゃんの指示、D-013）
+- ついでに直したこと：おしらせページの題と ☰メニューに「menu.news」と英字のまま出ていた（i18n.js に 'menu.news' がなかった。本番 v134 にも同じ不具合がある）
+- ファイル：i18n.js（1行）、pics/（新）、pics-data.js（新）、course.html、common.css、common.js（版だけ）、sw.js、news-data.js、tests/（pics.test.js・p6.test.py 新、run.sh・README.md）、docs/（WORD-PICTURES.md・word-pictures/ 新、STATUS・HANDOFF・DECISIONS・REQUIREMENTS）
+- 本番へ：まだ（実機確認と絵のレビューのあと。docs/ は対象外。v134-p1〜p5 と分けて入れられる）
+
 ## v134-p5（2026-12-25、Claude：P3d 実機再修正・戻る導線）
 - なに：会話の 🎙️ を speak と同じ動きに（⏹・途中の文・停止・8秒で自動停止・理由と案内・解放）、並べる問題の2回押しで二重に数えない、再挑戦のあとの1回目の数、ページの中の画面の戻る（共通の CJ.pushView：コース・スピーキング・今日の練習・言いかえ・クイズ・マイことば・はじめの一歩・地図・聞きとり）と保存の内容どおりの確認、おしらせ1件。テスト tests/p5.test.py
 - なぜ：v134-p4 の実機確認（Android）の 3 NG と、承認された戻る導線の残り（HANDOFF）

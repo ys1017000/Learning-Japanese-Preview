@@ -82,3 +82,10 @@ v134-p4 Android実機：1,2,4,5,6,7,8,9 OK。3 NG「マイクが反応しない�
 - 数の不一致：見つけた原因は並べる問題の ✔ の2回押し（直した）。実機の条件がちがうなら教えてほしい
 - 戻る導線：9ページに共通の画面スタック。確認の文は機能ごとの保存の内容どおり。カード・文化は1画面なので変更なし
 - 決めてほしいこと：Can-do の「同じ力」の対応表（§4）を実装するか（保存の形は変わらない、Can-do の出し方が変わる）
+
+## Claude の結果と ChatGPT へのお願い（2026-12-25、ことばの絵 v134-p6）
+- 要件 WP-01（D-013）。記録：[WORD-PICTURES.md](WORD-PICTURES.md)。テスト 320 OK / 0 NG
+- 前の作業（P3d・v134-p5）の「決めてほしいこと」（Can-do の対応表、P3E-REPORT §4）は、そのまま残っている
+- **ChatGPT へ**：WORD-PICTURES.md §6 の R-1〜R-6 をレビューし、直す絵を §8 の表に書いてほしい（見るもの：docs/word-pictures/sheets/ の28枚、list.csv）。絵・コード・pics-data.js は直さない
+- **Claude の次の作業（レビューのあと）**：§8 の表の絵だけを docs/word-pictures/src/ で直し、build.py で作り直す。対象は pics/・pics-data.js・docs/word-pictures/、版・キャッシュ・PREVIEW-CHANGES。テストは `sh tests/run.sh`。完了条件：§8 の状態を「直した（版）」にし、sheets/ も作り直す
+- 承認がまだのもの：コース以外の画面に絵を出すこと、本番への反映

@@ -1,0 +1,1182 @@
+﻿ファイル名,かな,英語,種類
+me,わたし,I / me,人・家族
+you,あなた,you,人・家族
+person,ひと,person,人・家族
+friend,ともだち,friend,人・家族
+man,おとこ の ひと,man,人・家族
+woman,おんな の ひと,woman,人・家族
+child,こども,child,人・家族
+adult,おとな,adult,人・家族
+baby,あかちゃん,baby,人・家族
+boy,おとこ の こ,boy,人・家族
+girl,おんな の こ,girl,人・家族
+family,かぞく,family,人・家族
+parents,りょうしん,parents,人・家族
+father,おとうさん,father,人・家族
+mother,おかあさん,mother,人・家族
+bro_old,おにいさん,older brother,人・家族
+sis_old,おねえさん,older sister,人・家族
+bro_young,おとうと,younger brother,人・家族
+sis_young,いもうと,younger sister,人・家族
+siblings,きょうだい,siblings,人・家族
+grandpa,おじいさん,grandfather,人・家族
+grandma,おばあさん,grandmother,人・家族
+grandchild,まご,grandchild,人・家族
+husband,おっと,(my) husband,人・家族
+wife,つま,(my) wife,人・家族
+uncle,おじさん,"uncle, middle-aged man",人・家族
+aunt,おばさん,"aunt, middle-aged woman",人・家族
+cousin,いとこ,cousin,人・家族
+teacher,せんせい,teacher,人・家族
+student,がくせい,student,人・家族
+intl_student,りゅうがくせい,international student,人・家族
+officeworker,かいしゃいん,office worker,人・家族
+doctor,いしゃ,doctor,人・家族
+nurse,かんごし,nurse,人・家族
+police,けいさつかん,police officer,人・家族
+engineer,エンジニア,engineer,人・家族
+cook,コック,cook / chef,人・家族
+lawyer,べんごし,lawyer,人・家族
+shopstaff,てんいん,shop staff,人・家族
+driver,うんてんしゅ,driver,人・家族
+customer_group,グループ,group,人・家族
+he,かれ,"he, boyfriend",人・家族
+she,かのじょ,"she, girlfriend",人・家族
+foreigner,がいこくじん,foreigner,人・家族
+neighbor,となり の ひと,the person next door,人・家族
+everyone,みんな,everyone,人・家族
+f_happy,うれしい,happy (glad),気持ち
+f_fun,たのしい,fun,気持ち
+f_sad,かなしい,sad,気持ち
+f_lonely,さびしい,lonely,気持ち
+f_angry,おこる,to get angry,気持ち
+f_irritated,いらいら する,to be annoyed,気持ち
+f_embarrassed,はずかしい,embarrassed,気持ち
+f_sleepy,ねむい,sleepy,気持ち
+f_scary,こわい,scary,気持ち
+f_interesting,おもしろい,interesting / funny,気持ち
+f_like,すき,like,気持ち
+f_love,だいすき,"to love, like a lot",気持ち
+f_dislike,きらい,to dislike,気持ち
+f_noway,いや,"unpleasant, no way",気持ち
+f_shiawase,しあわせ,happy (deep happiness),気持ち
+f_relief,あんしん,"relief, feeling safe",気持ち
+f_hotto,ほっと する,to feel relieved,気持ち
+f_excited,わくわく する,to be excited,気持ち
+f_dokidoki,どきどき する,heart pounding (nervous or excited),気持ち
+f_lookforward,たのしみ,looking forward to,気持ち
+f_moved,かんどう,"being moved, touched",気持ち
+f_satisfied,まんぞく,satisfied,気持ち
+f_nostalgic,なつかしい,"nostalgic, brings back memories",気持ち
+f_memory,おもいで,memory (of good times),気持ち
+f_worry,しんぱい,worry,気持ち
+f_uneasy,ふあん,"uneasy, anxious",気持ち
+f_nervous,きんちょう,"nervous, tense",気持ち
+f_toobad,ざんねん,"too bad, disappointing",気持ち
+f_frustrated,くやしい,frustrated (after losing or failing),気持ち
+f_disappointed,がっかり する,to be disappointed,気持ち
+f_painful,つらい,"hard, painful",気持ち
+f_shock,ショック,shock,気持ち
+f_missyou,あいたい,"I want to see you, I miss you",気持ち
+f_curious,きに なる,"to be on your mind, to be curious",気持ち
+f_thanks,かんしゃ,thankfulness,気持ち
+f_respect,そんけい,respect,気持ち
+f_jealous,うらやましい,"jealous (in a light way), envious",気持ち
+f_goodfriends,なかよし,good friends,気持ち
+f_fight,けんか,"fight, argument",気持ち
+f_makeup,なかなおり,making up after a fight,気持ち
+f_apologize,あやまる,to apologize,気持ち
+f_forgive,ゆるす,to forgive,気持ち
+f_dobest,がんばる,to do your best,気持ち
+f_usedto,なれる,to get used to,気持ち
+f_boredof,あきる,to get bored of,気持ち
+f_bored,たいくつ,"boring, bored",気持ち
+f_endure,がまん,putting up with,気持ち
+f_giveup,あきらめる,to give up,気持ち
+f_troubled,なやむ,"to worry about, to be troubled",気持ち
+f_calm,おちつく,to calm down,気持ち
+f_surprised,おどろく,to be surprised,気持ち
+f_bikkuri,びっくり する,to be surprised (casual),気持ち
+f_stress,ストレス,stress,気持ち
+f_terrible,ひどい,"terrible, very bad",気持ち
+f_trouble,こまる,to be in trouble,気持ち
+f_tired,つかれた,tired,気持ち
+face,かお,face,体・健康
+b_head,あたま,head,体・健康
+eye,め,eye,体・健康
+ear,みみ,ear,体・健康
+nose,はな,nose,体・健康
+mouth,くち,mouth,体・健康
+tooth,は,tooth,体・健康
+hair,かみ,hair,体・健康
+body,からだ,body,体・健康
+hand,て,hand,体・健康
+leg,あし,foot / leg,体・健康
+finger,ゆび,finger,体・健康
+arm,うで,arm,体・健康
+belly,おなか,stomach / belly,体・健康
+back,せなか,back,体・健康
+neck,くび,neck,体・健康
+hurts,いたい,it hurts,体・健康
+fever,ねつ,fever,体・健康
+cold_ill,かぜ,a cold,体・健康
+sick,びょうき,sick / illness,体・健康
+medicine,くすり,medicine,体・健康
+genki,げんき,well / healthy,体・健康
+headache,ずつう,headache,体・健康
+cough,せき,cough,体・健康
+runnynose,はなみず,runny nose,体・健康
+throat,のど,throat,体・健康
+nausea,はきけ,nausea,体・健康
+diarrhea,げり,diarrhea,体・健康
+dizzy,めまい,dizziness,体・健康
+chills,さむけ,chills,体・健康
+injury,けが,injury,体・健康
+burn,やけど,burn (on skin),体・健康
+bandage,ばんそうこう,"adhesive bandage, plaster",体・健康
+facemask,マスク,face mask,体・健康
+thermometer,たいおんけい,thermometer,体・健康
+syringe,ちゅうしゃ,"injection, shot",体・健康
+checkup,しんさつ,medical check by a doctor,体・健康
+patient,かんじゃ,patient,体・健康
+hospitalize,にゅういん,staying in hospital,体・健康
+discharge,たいいん,leaving hospital,体・健康
+surgery,しゅじゅつ,surgery,体・健康
+ambulance,きゅうきゅうしゃ,ambulance,体・健康
+pharmacy,やっきょく,pharmacy,体・健康
+prescription,しょほうせん,prescription,体・健康
+coldmed,かぜぐすり,cold medicine,体・健康
+painkiller,いたみどめ,painkiller,体・健康
+eyedrops,めぐすり,eye drops,体・健康
+insurancecard,ほけんしょう,health insurance card,体・健康
+waitingroom,まちあいしつ,waiting room,体・健康
+reception,うけつけ,reception desk,体・健康
+condition,ぐあい,"how you feel, condition",体・健康
+getbetter,なおる,to get better (illness),体・健康
+getwell,おだいじに,Get well soon / Take care,体・健康
+health,けんこう,health,体・健康
+exercise,うんどう,exercise,体・健康
+nutrition,えいよう,nutrition,体・健康
+sleepn,すいみん,sleep,体・健康
+hospital,びょういん,hospital,体・健康
+aftermeal,しょくご,after meals,体・健康
+beforemeal,しょくぜん,before meals,体・健康
+dog,いぬ,dog,動物
+cat,ねこ,cat,動物
+rabbit,うさぎ,rabbit,動物
+bird,とり,bird,動物
+horse,うま,horse,動物
+cow,うし,cow,動物
+pig,ぶた,pig,動物
+sheep,ひつじ,sheep,動物
+elephant,ぞう,elephant,動物
+lion,ライオン,lion,動物
+tiger,とら,tiger,動物
+bear,くま,bear,動物
+monkey,さる,monkey,動物
+panda,パンダ,panda,動物
+giraffe,きりん,giraffe,動物
+fox,きつね,fox,動物
+fish,さかな,fish,動物
+dolphin,いるか,dolphin,動物
+whale,くじら,whale,動物
+turtle,かめ,turtle,動物
+octopus,たこ,octopus,動物
+frog,かえる,frog,動物
+bug,むし,bug / insect,動物
+butterfly,ちょう,butterfly,動物
+animal,どうぶつ,animal,動物
+pet,ペット,pet,動物
+zoo,どうぶつえん,zoo,動物
+cute,かわいい,cute,動物
+keeppet,かう,to keep (a pet),動物
+penguin,ペンギン,penguin,動物
+chicken,にわとり,chicken,動物
+mouse,ねずみ,mouse,動物
+snake,へび,snake,動物
+deer,しか,deer,動物
+hedgehog,はりねずみ,hedgehog,動物
+rice,ごはん,rice / meal,食べ物
+bread,パン,bread,食べ物
+meat,にく,meat,食べ物
+fishfood,さかな,fish (grilled),食べ物
+egg,たまご,egg,食べ物
+friedegg,めだまやき,fried egg,食べ物
+breakfast,あさごはん,breakfast,食べ物
+lunch,ひるごはん,lunch,食べ物
+dinner,ばんごはん,dinner,食べ物
+fruit,くだもの,fruit,食べ物
+apple,りんご,apple,食べ物
+mandarin,みかん,mandarin orange,食べ物
+strawberry,いちご,strawberry,食べ物
+banana,バナナ,banana,食べ物
+grapes,ぶどう,grapes,食べ物
+peach,もも,peach,食べ物
+watermelon,すいか,watermelon,食べ物
+lemon,レモン,lemon,食べ物
+melon,メロン,melon,食べ物
+vegetables,やさい,vegetables,食べ物
+carrot,にんじん,carrot,食べ物
+onion,たまねぎ,onion,食べ物
+potato,じゃがいも,potato,食べ物
+tomato,トマト,tomato,食べ物
+cabbage,キャベツ,cabbage,食べ物
+mushroom,きのこ,mushroom,食べ物
+daikon,だいこん,daikon radish,食べ物
+sushi,すし,sushi,食べ物
+ramen,ラーメン,ramen,食べ物
+onigiri,おにぎり,rice ball,食べ物
+tempura,てんぷら,tempura,食べ物
+misosoup,みそしる,miso soup,食べ物
+yakiniku,やきにく,Japanese BBQ,食べ物
+tofu,とうふ,tofu,食べ物
+bento,べんとう,boxed lunch,食べ物
+cake,ケーキ,cake,食べ物
+cheesecake,チーズケーキ,cheesecake,食べ物
+chocolate,チョコレート,chocolate,食べ物
+icecream,アイス,ice cream,食べ物
+sweets,おかし,sweets / snacks,食べ物
+sweet,あまい,sweet,食べ物
+spicy,からい,spicy,食べ物
+salty,しょっぱい,salty,食べ物
+tasty,おいしい,tasty,食べ物
+tastesbad,まずい,tastes bad,食べ物
+taste,あじ,"taste, flavor",食べ物
+salt,しお,salt,食べ物
+sugar,さとう,sugar,食べ物
+soysauce,しょうゆ,soy sauce,食べ物
+wasabi,わさび,wasabi,食べ物
+curry,カレー,curry and rice,食べ物
+udon,うどん,udon noodles,食べ物
+soba,そば,soba noodles,食べ物
+takoyaki,たこやき,takoyaki (octopus balls),食べ物
+okonomiyaki,おこのみやき,okonomiyaki,食べ物
+gyoza,ぎょうざ,gyoza (dumplings),食べ物
+karaage,からあげ,fried chicken (karaage),食べ物
+yakitori,やきとり,grilled chicken skewer,食べ物
+sashimi,さしみ,sashimi,食べ物
+natto,なっとう,natto (fermented soybeans),食べ物
+umeboshi,うめぼし,umeboshi (pickled plum),食べ物
+mochi,もち,rice cake (mochi),食べ物
+dango,だんご,dango (sweet dumplings),食べ物
+taiyaki,たいやき,taiyaki (fish-shaped cake),食べ物
+dorayaki,どらやき,dorayaki (red bean pancake),食べ物
+kakigori,かきごおり,shaved ice,食べ物
+pizza,ピザ,pizza,食べ物
+pasta,パスタ,pasta,食べ物
+hamburger,ハンバーガー,hamburger,食べ物
+salad,サラダ,salad,食べ物
+sandwich,サンドイッチ,sandwich,食べ物
+soup,スープ,soup,食べ物
+wagashi,わがし,Japanese sweets (wagashi),食べ物
+drink,のみもの,drink,飲み物・食器
+water,みず,water,飲み物・食器
+tea,おちゃ,tea,飲み物・食器
+coffee,コーヒー,coffee,飲み物・食器
+blacktea,こうちゃ,black tea,飲み物・食器
+milk,ぎゅうにゅう,milk,飲み物・食器
+juice,ジュース,juice,飲み物・食器
+beer,ビール,beer,飲み物・食器
+sake,おさけ,alcohol / sake,飲み物・食器
+wine,ワイン,wine,飲み物・食器
+matcha,まっちゃ,matcha,飲み物・食器
+mugicha,むぎちゃ,barley tea,飲み物・食器
+menu,メニュー,menu,飲み物・食器
+hotdrink,ホット,hot (drink),飲み物・食器
+iceddrink,アイス,iced (drink),飲み物・食器
+takeout,テイクアウト,takeout,飲み物・食器
+plate,おさら,plate,飲み物・食器
+glass,コップ,glass / cup,飲み物・食器
+chopsticks,はし,chopsticks,飲み物・食器
+spoon,スプーン,spoon,飲み物・食器
+fork,フォーク,fork,飲み物・食器
+knifetable,ナイフ,knife,飲み物・食器
+meal_set,ていしょく,set meal,飲み物・食器
+weather,てんき,weather,天気・自然
+sunny,はれ,sunny,天気・自然
+rain,あめ,rain,天気・自然
+cloudy,くもり,cloudy,天気・自然
+snow,ゆき,snow,天気・自然
+wind,かぜ,wind,天気・自然
+typhoon,たいふう,typhoon,天気・自然
+coolw,すずしい,cool (weather),天気・自然
+nature,しぜん,nature,天気・自然
+mountain,やま,mountain,天気・自然
+river,かわ,river,天気・自然
+sea,うみ,sea,天気・自然
+forest,もり,forest,天気・自然
+tree,き,tree,天気・自然
+flower,はな,flower,天気・自然
+sky,そら,sky,天気・自然
+sunobj,たいよう,sun,天気・自然
+moon,つき,moon,天気・自然
+star,ほし,star,天気・自然
+rainbow,にじ,rainbow,天気・自然
+cloud,くも,cloud,天気・自然
+space,うちゅう,space,天気・自然
+morningsun,あさひ,morning sun,天気・自然
+sunset,ゆうひ,sunset,天気・自然
+spring,はる,spring,天気・自然
+summer,なつ,summer,天気・自然
+autumn,あき,autumn,天気・自然
+winter,ふゆ,winter,天気・自然
+season,きせつ,season,天気・自然
+cherry,さくら,cherry blossom,天気・自然
+autumnleaves,こうよう,autumn leaves,天気・自然
+moss,こけ,moss,天気・自然
+waterfall,たき,waterfall,天気・自然
+lake,みずうみ,lake,天気・自然
+island,しま,island,天気・自然
+bamboo,たけ,bamboo,天気・自然
+hydrangea,あじさい,hydrangea,天気・自然
+sunflower,ひまわり,sunflower,天気・自然
+rose,ばら,rose,天気・自然
+tulip,チューリップ,tulip,天気・自然
+thunder,かみなり,thunder,天気・自然
+earthquake,じしん,earthquake,天気・自然
+grass,くさ,grass,天気・自然
+stone,いし,stone,天気・自然
+illumination,イルミネーション,"light-up, winter lights",天気・自然
+house,いえ,house / home,家・家具
+room,へや,room,家・家具
+kitchen,だいどころ,kitchen,家・家具
+bath,おふろ,bath,家・家具
+toilet,トイレ,toilet,家・家具
+entrance_h,げんかん,entrance,家・家具
+window,まど,window,家・家具
+door,ドア,door,家・家具
+table,テーブル,table,家・家具
+chair,いす,chair,家・家具
+sofa,ソファ,sofa,家・家具
+tv,テレビ,TV,家・家具
+bed,ベッド,bed,家・家具
+pillow,まくら,pillow,家・家具
+light,でんき,light / electricity,家・家具
+aircon,エアコン,air conditioner,家・家具
+fridge,れいぞうこ,fridge,家・家具
+pot,なべ,pot,家・家具
+fryingpan,フライパン,frying pan,家・家具
+kitchenknife,ほうちょう,kitchen knife,家・家具
+cooking,りょうり,cooking / dish,家・家具
+shower,シャワー,shower,家・家具
+towel,タオル,towel,家・家具
+toothbrush,はブラシ,toothbrush,家・家具
+soap,せっけん,soap,家・家具
+mirror,かがみ,mirror,家・家具
+shampoo,シャンプー,shampoo,家・家具
+desk,つくえ,desk,家・家具
+bookshelf,ほんだな,bookshelf,家・家具
+vase,かびん,vase,家・家具
+washer,せんたくき,washing machine,家・家具
+vacuum,そうじき,vacuum cleaner,家・家具
+garbage,ゴミ,garbage,家・家具
+garden,にわ,"garden, yard",家・家具
+hanger,ハンガー,hanger,家・家具
+iron,アイロン,iron (for clothes),家・家具
+stairs,かいだん,stairs,家・家具
+balcony,ベランダ,balcony,家・家具
+curtain,カーテン,curtain,家・家具
+tatami,たたみ,tatami mat,家・家具
+oshiire,おしいれ,Japanese closet,家・家具
+ricecooker,すいはんき,rice cooker,家・家具
+futon,ふとん,futon,家・家具
+kotatsu,こたつ,kotatsu (heated table),家・家具
+fan_e,せんぷうき,electric fan,家・家具
+cleaning,そうじ,cleaning,家事
+broom,ほうき,broom,家事
+cloth,ぞうきん,cleaning cloth,家事
+dust,ほこり,dust,家事
+getdirty,よごれる,to get dirty,家事
+messy,ちらかる,to be messy,家事
+tidyup,かたづける,to tidy up,家事
+garbagebag,ゴミぶくろ,garbage bag,家事
+burnable,もえるゴミ,burnable garbage,家事
+sorting,ぶんべつ,sorting garbage,家事
+laundry,せんたく,"laundry, washing clothes",家事
+detergent,せんざい,detergent,家事
+hangdry,ほす,to hang out to dry,家事
+becomedry,かわく,to become dry,家事
+dryit,かわかす,to dry (something),家事
+getwet,ぬれる,to get wet,家事
+fold,たたむ,to fold,家事
+stain,しみ,stain,家事
+grill,やく,"to grill, to bake",家事
+simmer,にる,"to simmer, to boil",家事
+stirfry,いためる,to stir-fry,家事
+boilw,ゆでる,to boil (in water),家事
+peel,むく,to peel,家事
+mix,まぜる,to mix,家事
+housework,かじ,housework,家事
+helpout,てつだう,to help (with work),家事
+homealone,るすばん,staying home (while others are out),家事
+moving,ひっこし,moving house,家事
+towash,あらう,to wash,家事
+tomake,つくる,to make,家事
+brushit,みがく,to brush,家事
+takebath,はいる,to enter / take (a bath),家事
+clothes,ふく,clothes,服
+shirt,シャツ,shirt,服
+tshirt,Tシャツ,T-shirt,服
+trousers,ズボン,trousers,服
+skirt,スカート,skirt,服
+dress,ワンピース,dress,服
+coat,コート,coat,服
+sweater,セーター,sweater,服
+shoes,くつ,shoes,服
+socks,くつした,socks,服
+hat,ぼうし,hat,服
+glasses,めがね,glasses,服
+bag,かばん,bag,服
+watch,とけい,watch / clock,服
+wallet,さいふ,wallet,服
+umbrella,かさ,umbrella,服
+boots,ながぐつ,rain boots,服
+scarf,マフラー,scarf,服
+gloves,てぶくろ,gloves,服
+tie,ネクタイ,tie,服
+wear_tops,きる,to wear (tops),服
+wear_shoes,はく,"to wear (shoes, pants)",服
+wear_hat,かぶる,to wear (a hat),服
+takeoff,ぬぐ,to take off,服
+looksgood,にあう,to look good on,服
+cool,かっこいい,cool,服
+underwear,したぎ,underwear,服
+change_clothes,きがえ,change of clothes,服
+yukata,ゆかた,light summer kimono,服
+kimono,きもの,kimono,服
+shop,みせ,shop,まち
+conbini,コンビニ,convenience store,まち
+supermarket,スーパー,supermarket,まち
+bank,ぎんこう,bank,まち
+postoffice,ゆうびんきょく,post office,まち
+park,こうえん,park,まち
+library,としょかん,library,まち
+deptstore,デパート,department store,まち
+bookstore,ほんや,bookstore,まち
+bakery,パンや,bakery,まち
+flowershop,はなや,flower shop,まち
+veggieshop,やおや,vegetable shop,まち
+kissaten,きっさてん,café (old-style),まち
+cafe,カフェ,café,まち
+restaurant,レストラン,restaurant,まち
+road,みち,"road, way",まち
+street,どうろ,road,まち
+corner,かど,corner,まち
+building,たてもの,building,まち
+koban,こうばん,police box,まち
+museum,びじゅつかん,art museum,まち
+cinema,えいがかん,movie theater,まち
+mailbox,ポスト,mailbox,まち
+town_t,まち,town,まち
+village,むら,village,まち
+countryside,いなか,countryside,まち
+trafficlight,しんごう,traffic light,まち
+intersection,こうさてん,intersection,まち
+map,ちず,map,まち
+apartment,アパート,apartment,まち
+factory,こうじょう,factory,まち
+vending,じどうはんばいき,vending machine,まち
+cityhall,しやくしょ,city hall,まち
+fountain,ふんすい,fountain,まち
+smokingng,きんえん,no smoking,まち
+open_b,えいぎょうちゅう,open (business),まち
+closed_b,じゅんびちゅう,closed (preparing),まち
+entrance,いりぐち,entrance,まち
+exit,でぐち,exit,まち
+push,おす,push,まち
+pull,ひく,pull,まち
+restroom,おてあらい,restroom,まち
+sidewalk,ほどう,sidewalk,まち
+station,えき,station,乗り物・交通
+train,でんしゃ,train,乗り物・交通
+localtrain,かくえきていしゃ,local train (stops at every station),乗り物・交通
+subway,ちかてつ,subway,乗り物・交通
+shinkansen,しんかんせん,bullet train,乗り物・交通
+ltdexpress,とっきゅう,limited express,乗り物・交通
+bus,バス,bus,乗り物・交通
+taxi,タクシー,taxi,乗り物・交通
+car,くるま,car,乗り物・交通
+bicycle,じてんしゃ,bicycle,乗り物・交通
+motorbike,バイク,motorbike,乗り物・交通
+airplane,ひこうき,airplane,乗り物・交通
+ship,ふね,ship,乗り物・交通
+platform,ホーム,platform,乗り物・交通
+ticketgate,かいさつ,ticket gate,乗り物・交通
+transfer,のりかえ,changing trains,乗り物・交通
+commuterpass,ていき,commuter pass,乗り物・交通
+iccard,アイシーカード,IC card (for trains),乗り物・交通
+firsttrain,しはつ,first train,乗り物・交通
+lasttrain,しゅうでん,last train,乗り物・交通
+busstop,バスてい,bus stop,乗り物・交通
+boarding,のりば,boarding place,乗り物・交通
+timetable,じこくひょう,timetable,乗り物・交通
+fare,りょうきん,"fare, fee",乗り物・交通
+next,つぎ,next,乗り物・交通
+trafficjam,じゅうたい,traffic jam,乗り物・交通
+belate,おくれる,"to be late, to be delayed",乗り物・交通
+intime,まにあう,to be in time,乗り物・交通
+beinglate,ちこく,"being late (for school, work)",乗り物・交通
+driving,うんてん,driving,乗り物・交通
+license,めんきょ,license,乗り物・交通
+parking,ちゅうしゃじょう,parking lot,乗り物・交通
+gasoline,ガソリン,"gasoline, petrol",乗り物・交通
+expressway,こうそくどうろ,"expressway, highway",乗り物・交通
+accident,じこ,accident,乗り物・交通
+stop_t,とめる,"to stop, to park",乗り物・交通
+speedn,スピード,speed,乗り物・交通
+helmet,ヘルメット,helmet,乗り物・交通
+getlost,まよう,to get lost,乗り物・交通
+crossroad,わたる,to cross (a road),乗り物・交通
+passthrough,とおる,"to go through, to pass",乗り物・交通
+crosswalk,おうだんほどう,crosswalk,乗り物・交通
+deadend,つきあたり,end of the street,乗り物・交通
+travel,りょこう,travel,旅行
+suitcase,スーツケース,suitcase,旅行
+luggage,にもつ,luggage,旅行
+backpack,リュック,backpack,旅行
+packing,つめる,to pack (into a bag),旅行
+preparation,じゅんび,"preparation, getting ready",旅行
+passport,パスポート,passport,旅行
+ticket,きっぷ,ticket,旅行
+airport,くうこう,airport,旅行
+departure,しゅっぱつ,departure,旅行
+arrival,とうちゃく,arrival,旅行
+flight,びん,flight (number),旅行
+gate,ゲート,gate,旅行
+seat,ざせき,seat,旅行
+windowseat,まどがわ,window side,旅行
+aisleseat,つうろがわ,aisle side,旅行
+oneway,かたみち,one way,旅行
+roundtrip,おうふく,round trip,旅行
+carryon,てにもつ,carry-on bag,旅行
+sightseeing,かんこう,sightseeing,旅行
+touristspot,かんこうち,tourist spot,旅行
+famousplace,めいしょ,famous place,旅行
+view,けしき,"view, scenery",旅行
+guidebook,ガイドブック,guidebook,旅行
+leftbehind,わすれもの,something left behind,旅行
+staynight,とまる,to stay (the night),旅行
+onenight,いっぱく,one night (stay),旅行
+checkin,チェックイン,check-in,旅行
+checkout,チェックアウト,check-out,旅行
+frontdesk,フロント,front desk,旅行
+roomnumber,へやばんごう,room number,旅行
+ryokan,りょかん,Japanese-style inn,旅行
+onsen,おんせん,hot spring,旅行
+shrine,じんじゃ,shrine,旅行
+temple,おてら,temple,旅行
+castle,おしろ,castle,旅行
+tour,ツアー,tour,旅行
+guiding,あんない,"guiding, information",旅行
+admission,にゅうじょうりょう,entrance fee,旅行
+sunscreen,ひやけどめ,sunscreen,旅行
+cosmetics,けしょうひん,"cosmetics, makeup",旅行
+hotel,ホテル,hotel,旅行
+daytrip,ひがえり,day trip,旅行
+shopping,かいもの,shopping,買い物・お金・郵便
+tobuy,かう,to buy,買い物・お金・郵便
+price,ねだん,price,買い物・お金・郵便
+sale,セール,sale,買い物・お金・郵便
+register,レジ,cash register,買い物・お金・郵便
+shopbag,ふくろ,bag (plastic / paper),買い物・お金・郵便
+card,カード,card,買い物・お金・郵便
+cash,げんきん,cash,買い物・お金・郵便
+yen,えん,yen,買い物・お金・郵便
+yen100,ひゃく えん,100 yen,買い物・お金・郵便
+yen1000,せん えん,"1,000 yen",買い物・お金・郵便
+yen10000,いちまん えん,"10,000 yen",買い物・お金・郵便
+coins,こぜに,"coins, small change",買い物・お金・郵便
+howmuch,いくら？,how much?,買い物・お金・郵便
+expensive,たかい,expensive,買い物・お金・郵便
+cheap,やすい,cheap,買い物・お金・郵便
+reservation,よやく,reservation,買い物・お金・郵便
+bill,おかいけい,the bill,買い物・お金・郵便
+souvenir,おみやげ,souvenir,買い物・お金・郵便
+ptaccount,こうざ,bank account,買い物・お金・郵便
+bankbook,つうちょう,bankbook,買い物・お金・郵便
+deposit,あずける,"to deposit, to leave with someone",買い物・お金・郵便
+withdraw,おろす,to withdraw (money),買い物・お金・郵便
+banktransfer,ふりこみ,bank transfer,買い物・お金・郵便
+fee,てすうりょう,"fee, service charge",買い物・お金・郵便
+pin_n,あんしょうばんごう,PIN number,買い物・お金・郵便
+hanko,はんこ,personal name stamp,買い物・お金・郵便
+exchange,りょうがえ,money exchange,買い物・お金・郵便
+parcel,こづつみ,parcel,買い物・お金・郵便
+box,はこ,box,買い物・お金・郵便
+letter,てがみ,letter,買い物・お金・郵便
+envelope,ふうとう,envelope,買い物・お金・郵便
+postcard,はがき,postcard,買い物・お金・郵便
+stamp,きって,stamp,買い物・お金・郵便
+expressmail,そくたつ,express mail,買い物・お金・郵便
+registered,かきとめ,registered mail,買い物・お金・郵便
+address,じゅうしょ,address,買い物・お金・郵便
+recipient,あてさき,"where it goes, recipient",買い物・お金・郵便
+postalcode,ゆうびんばんごう,postal code,買い物・お金・郵便
+toarrive,とどく,"to arrive, to reach",買い物・お金・郵便
+todeliver,とどける,"to deliver, to bring",買い物・お金・郵便
+delivery,たくはいびん,home delivery service,買い物・お金・郵便
+redelivery,さいはいたつ,redelivery,買い物・お金・郵便
+procedure,てつづき,"procedure, paperwork",買い物・お金・郵便
+apply,もうしこむ,"to apply, to sign up",買い物・お金・郵便
+documents,しょるい,documents,買い物・お金・郵便
+fillin,きにゅう,filling in (a form),買い物・お金・郵便
+signature,サイン,signature,買い物・お金・郵便
+submit,ていしゅつ,handing in,買い物・お金・郵便
+deadline,しめきり,deadline,買い物・お金・郵便
+counter,まどぐち,service counter,買い物・お金・郵便
+residencecard,ざいりゅうカード,residence card,買い物・お金・郵便
+topay,はらう,to pay,買い物・お金・郵便
+savings,ちょきん,savings,買い物・お金・郵便
+salary,きゅうりょう,"salary, pay",買い物・お金・郵便
+rent,やちん,rent,買い物・お金・郵便
+livingcost,せいかつひ,living costs,買い物・お金・郵便
+tax,ぜいきん,tax,買い物・お金・郵便
+saving,せつやく,"saving money, cutting costs",買い物・お金・郵便
+splitbill,わりかん,splitting the bill,買い物・お金・郵便
+treat,おごる,to treat (someone to food),買い物・お金・郵便
+points,ポイント,points (shop rewards),買い物・お金・郵便
+ofree,むりょう,free (no charge),買い物・お金・郵便
+job,しごと,work / job,学校・仕事
+towork,はたらく,to work,学校・仕事
+school,がっこう,school,学校・仕事
+university,だいがく,university,学校・仕事
+classroom,きょうしつ,classroom,学校・仕事
+homework,しゅくだい,homework,学校・仕事
+exam,しけん,exam,学校・仕事
+study,べんきょう,study,学校・仕事
+book,ほん,book,学校・仕事
+pencil,えんぴつ,pencil,学校・仕事
+company,かいしゃ,company,学校・仕事
+meeting,かいぎ,meeting,学校・仕事
+computer,パソコン,computer,学校・仕事
+email,メール,email,学校・仕事
+phonecall,でんわ,phone,学校・仕事
+dayoff,やすみ,day off / break,学校・仕事
+busy,いそがしい,busy,学校・仕事
+overtime,ざんぎょう,overtime,学校・仕事
+notebook,ノート,notebook,学校・仕事
+pen,ペン,pen,学校・仕事
+ballpen,ボールペン,ballpoint pen,学校・仕事
+dictionary,じしょ,dictionary,学校・仕事
+eraser,けしゴム,eraser,学校・仕事
+newspaper,しんぶん,newspaper,学校・仕事
+magazine,ざっし,magazine,学校・仕事
+calendar,カレンダー,calendar,学校・仕事
+radio,ラジオ,radio,学校・仕事
+key,かぎ,key,学校・仕事
+scissors,はさみ,scissors,学校・仕事
+glue,のり,glue,学校・仕事
+english,えいご,English,学校・仕事
+japanese,にほんご,Japanese,学校・仕事
+tolearn,ならう,to learn (from someone),学校・仕事
+toteach,おしえる,to teach / tell,学校・仕事
+hobby,しゅみ,hobby,趣味・スポーツ
+movie,えいが,movie,趣味・スポーツ
+music,おんがく,music,趣味・スポーツ
+game,ゲーム,game,趣味・スポーツ
+photo,しゃしん,photo,趣味・スポーツ
+camera,カメラ,camera,趣味・スポーツ
+camping,キャンプ,camping,趣味・スポーツ
+reading,どくしょ,reading,趣味・スポーツ
+sports,スポーツ,sports,趣味・スポーツ
+soccer,サッカー,soccer,趣味・スポーツ
+baseball,やきゅう,baseball,趣味・スポーツ
+tennis,テニス,tennis,趣味・スポーツ
+swimming,すいえい,swimming,趣味・スポーツ
+yoga,ヨガ,yoga,趣味・スポーツ
+song,うた,song,趣味・スポーツ
+tosing,うたう,to sing,趣味・スポーツ
+guitar,ギター,guitar,趣味・スポーツ
+piano,ピアノ,piano,趣味・スポーツ
+playinst,ひく,to play (an instrument),趣味・スポーツ
+concert,コンサート,concert,趣味・スポーツ
+karaoke,カラオケ,karaoke,趣味・スポーツ
+todance,おどる,to dance,趣味・スポーツ
+hangout,あそぶ,to play / hang out,趣味・スポーツ
+knitting,あみもの,knitting,趣味・スポーツ
+drawing,え,drawing / picture,趣味・スポーツ
+hiking,ハイキング,hiking,趣味・スポーツ
+tarot,タロット,tarot cards,趣味・スポーツ
+fortune,うらない,fortune-telling,趣味・スポーツ
+horror,ホラー,horror,趣味・スポーツ
+ski,スキー,skiing,趣味・スポーツ
+fishing,つり,fishing,趣味・スポーツ
+ball,ボール,ball,趣味・スポーツ
+manga,まんが,manga,趣味・スポーツ
+smartphone,スマホ,smartphone,スマホ・ネット
+app,アプリ,app,スマホ・ネット
+screen,がめん,screen,スマホ・ネット
+power,でんげん,power (on/off),スマホ・ネット
+charging,じゅうでん,charging (a battery),スマホ・ネット
+charger,じゅうでんき,charger,スマホ・ネット
+earphones,イヤホン,earphones,スマホ・ネット
+setting,せってい,settings,スマホ・ネット
+password,パスワード,password,スマホ・ネット
+update,アップデート,update,スマホ・ネット
+message,メッセージ,message,スマホ・ネット
+reply,へんじ,reply,スマホ・ネット
+readseen,きどく,"""read"" (message was seen)",スマホ・ネット
+sticker,スタンプ,sticker (in chat apps),スマホ・ネット
+call,つうわ,phone call,スマホ・ネット
+videocall,ビデオつうわ,video call,スマホ・ネット
+post_sns,とうこう,post (on social media),スマホ・ネット
+follow,フォロー,follow,スマホ・ネット
+block,ブロック,block,スマホ・ネット
+internet,ネット,the internet,スマホ・ネット
+website,サイト,website,スマホ・ネット
+websearch,けんさく,search,スマホ・ネット
+download,ダウンロード,download,スマホ・ネット
+login,ログイン,log in,スマホ・ネット
+account,アカウント,account,スマホ・ネット
+registersign,とうろく,"registration, signing up",スマホ・ネット
+wifi,ワイファイ,Wi-Fi,スマホ・ネット
+toconnect,つながる,to connect,スマホ・ネット
+online,オンライン,online,スマホ・ネット
+keyboard,キーボード,keyboard,スマホ・ネット
+mouse_pc,マウス,mouse (computer),スマホ・ネット
+printer,プリンター,printer,スマホ・ネット
+speaker,スピーカー,speaker,スマホ・ネット
+headphones,ヘッドホン,headphones,スマホ・ネット
+battery,でんち,battery,スマホ・ネット
+outlet,コンセント,power outlet,スマホ・ネット
+remote,リモコン,remote control,スマホ・ネット
+tobreak,こわれる,to break (stop working),スマホ・ネット
+tofix,なおす,"to fix, to repair",スマホ・ネット
+c_red,あか,red,色・形
+c_blue,あお,blue,色・形
+c_white,しろ,white,色・形
+c_black,くろ,black,色・形
+c_yellow,きいろ,yellow,色・形
+c_green,みどり,green,色・形
+c_pink,ピンク,pink,色・形
+c_purple,むらさき,purple,色・形
+c_brown,ちゃいろ,brown,色・形
+c_orange_c,オレンジ,orange,色・形
+c_gray,はいいろ,gray,色・形
+c_gold,きんいろ,gold,色・形
+c_silver,ぎんいろ,silver,色・形
+c_lightblue,みずいろ,light blue,色・形
+color,いろ,color,色・形
+circle,まる,circle,色・形
+square,しかく,square,色・形
+triangle,さんかく,triangle,色・形
+heartshape,ハート,heart,色・形
+today,きょう,today,時間・カレンダー
+tomorrow,あした,tomorrow,時間・カレンダー
+yesterday,きのう,yesterday,時間・カレンダー
+dayafter,あさって,the day after tomorrow,時間・カレンダー
+daybefore,おととい,the day before yesterday,時間・カレンダー
+thisweek,こんしゅう,this week,時間・カレンダー
+nextweek,らいしゅう,next week,時間・カレンダー
+lastweek,せんしゅう,last week,時間・カレンダー
+weekend,しゅうまつ,weekend,時間・カレンダー
+everyday,まいにち,every day,時間・カレンダー
+everyweek,まいしゅう,every week,時間・カレンダー
+thismonth,こんげつ,this month,時間・カレンダー
+nextmonth,らいげつ,next month,時間・カレンダー
+lastmonth,せんげつ,last month,時間・カレンダー
+everymonth,まいつき,every month,時間・カレンダー
+thisyear,ことし,this year,時間・カレンダー
+nextyear,らいねん,next year,時間・カレンダー
+lastyear,きょねん,last year,時間・カレンダー
+everyyear,まいとし,every year,時間・カレンダー
+d_mon,げつようび,Monday,時間・カレンダー
+d_tue,かようび,Tuesday,時間・カレンダー
+d_wed,すいようび,Wednesday,時間・カレンダー
+d_thu,もくようび,Thursday,時間・カレンダー
+d_fri,きんようび,Friday,時間・カレンダー
+d_sat,どようび,Saturday,時間・カレンダー
+d_sun_d,にちようび,Sunday,時間・カレンダー
+whatday,なんようび,what day?,時間・カレンダー
+m_1,いちがつ,January,時間・カレンダー
+m_2,にがつ,February,時間・カレンダー
+m_3,さんがつ,March,時間・カレンダー
+m_4,しがつ,April,時間・カレンダー
+m_5,ごがつ,May,時間・カレンダー
+m_6,ろくがつ,June,時間・カレンダー
+m_7,しちがつ,July,時間・カレンダー
+m_8,はちがつ,August,時間・カレンダー
+m_9,くがつ,September,時間・カレンダー
+m_10,じゅうがつ,October,時間・カレンダー
+m_11,じゅういちがつ,November,時間・カレンダー
+m_12,じゅうにがつ,December,時間・カレンダー
+whatmonth,なんがつ,what month?,時間・カレンダー
+h1,いちじ,1 o'clock,時間・カレンダー
+h4,よじ,4 o'clock,時間・カレンダー
+h9,くじ,9 o'clock,時間・カレンダー
+h12,じゅうにじ,12 o'clock,時間・カレンダー
+halfpast,はん,half past,時間・カレンダー
+min5,ごふん,5 minutes,時間・カレンダー
+min10,じゅっぷん,10 minutes,時間・カレンダー
+whattime,なんじ？,what time?,時間・カレンダー
+birthday,たんじょうび,birthday,時間・カレンダー
+morning,あさ,morning,時間・カレンダー
+noon,ひる,"noon, daytime",時間・カレンダー
+evening,ゆうがた,evening,時間・カレンダー
+night,よる,night,時間・カレンダー
+tonight,こんばん,tonight,時間・カレンダー
+thismorning,けさ,this morning,時間・カレンダー
+am,ごぜん,"a.m., morning",時間・カレンダー
+pm,ごご,"p.m., afternoon",時間・カレンダー
+now,いま,now,時間・カレンダー
+timehours,じかん,"time, hours",時間・カレンダー
+when,いつ,when,時間・カレンダー
+always,いつも,always,時間・カレンダー
+usually,たいてい,usually,時間・カレンダー
+often,よく,often,時間・カレンダー
+sometimes,ときどき,sometimes,時間・カレンダー
+never_f,ぜんぜん,never,時間・カレンダー
+already,もう,already,時間・カレンダー
+notyet,まだ,"still, not yet",時間・カレンダー
+rightaway,すぐ,right away,時間・カレンダー
+later,あとで,later,時間・カレンダー
+before_t,まえ に,before,時間・カレンダー
+countdown,カウントダウン,countdown,時間・カレンダー
+n0,ゼロ,zero (0),数・数え方
+n1,いち,one (1),数・数え方
+n2,に,two (2),数・数え方
+n3,さん,three (3),数・数え方
+n4,よん,four (4),数・数え方
+n5,ご,five (5),数・数え方
+n6,ろく,six (6),数・数え方
+n7,なな,seven (7),数・数え方
+n8,はち,eight (8),数・数え方
+n9,きゅう,nine (9),数・数え方
+n10,じゅう,ten (10),数・数え方
+n11,じゅういち,eleven (11),数・数え方
+n20,にじゅう,twenty (20),数・数え方
+n35,さんじゅうご,thirty-five (35),数・数え方
+n100,ひゃく,hundred (100),数・数え方
+n300,さんびゃく,three hundred (300),数・数え方
+n1000,せん,"thousand (1,000)",数・数え方
+n10000,いちまん,"ten thousand (10,000)",数・数え方
+t1,ひとつ,one (thing),数・数え方
+t2,ふたつ,two (things),数・数え方
+t3,みっつ,three (things),数・数え方
+t4,よっつ,four (things),数・数え方
+t5,いつつ,five (things),数・数え方
+t6,むっつ,six (things),数・数え方
+t7,ななつ,seven (things),数・数え方
+t8,やっつ,eight (things),数・数え方
+t9,ここのつ,nine (things),数・数え方
+t10,とお,ten (things),数・数え方
+person1,ひとり,"one person, alone",数・数え方
+person2,ふたり,two people,数・数え方
+person3,さんにん,three people,数・数え方
+howmanyp,なんにん,how many people,数・数え方
+manypeople,おおぜい,many people,数・数え方
+all,ぜんぶ,"all, everything",数・数え方
+alittle,すこし,a little,数・数え方
+alot,たくさん,a lot,数・数え方
+flat1,いちまい,one (flat thing),数・数え方
+long1,いっぽん,one (long thing),数・数え方
+book1,いっさつ,one (book),数・数え方
+animal1,いっぴき,one (small animal),数・数え方
+machine1,いちだい,"one (machine, car)",数・数え方
+once,いっかい,"once, one time",数・数え方
+item1,いっこ,one (small item),数・数え方
+howmanyi,なんこ,how many (items),数・数え方
+on,うえ,on / above,場所・向き
+under,した,under / below,場所・向き
+infront,まえ,in front,場所・向き
+behind,うしろ,behind,場所・向き
+right,みぎ,right,場所・向き
+left,ひだり,left,場所・向き
+nextto,となり,next to,場所・向き
+near,ちかく,near,場所・向き
+far,とおい,far,場所・向き
+inside,なか,inside,場所・向き
+outside,そと,outside,場所・向き
+where,どこ,where,場所・向き
+here,ここ,here,場所・向き
+there,そこ,there (near you),場所・向き
+overthere,あそこ,over there,場所・向き
+this,これ,this (one),場所・向き
+that,それ,that (one),場所・向き
+thatover,あれ,that (over there),場所・向き
+thisway,こちら,"this way, this person (polite)",場所・向き
+whichway,どちら,which way (polite),場所・向き
+straight,まっすぐ,straight,場所・向き
+turn,まがる,to turn,場所・向き
+turnleft,ひだり に まがる,turn left,場所・向き
+north,きた,north,場所・向き
+east,ひがし,east,場所・向き
+south,みなみ,south,場所・向き
+west,にし,west,場所・向き
+v_eat,たべる,to eat,動き（動詞）
+v_drink,のむ,to drink,動き（動詞）
+v_see,みる,to see / watch,動き（動詞）
+v_listen,きく,to listen / ask,動き（動詞）
+v_read,よむ,to read,動き（動詞）
+v_write,かく,to write,動き（動詞）
+v_speak,はなす,to speak,動き（動詞）
+v_say,いう,to say,動き（動詞）
+v_go,いく,to go,動き（動詞）
+v_come,くる,to come,動き（動詞）
+v_gohome,かえる,to go home,動き（動詞）
+v_walk,あるく,to walk,動き（動詞）
+v_run,はしる,to run,動き（動詞）
+v_ride,のる,to ride / get on,動き（動詞）
+v_getoff,おりる,to get off,動き（動詞）
+v_wait,まつ,to wait,動き（動詞）
+v_getup,おきる,to get up,動き（動詞）
+v_sleep,ねる,to sleep,動き（動詞）
+v_do,する,to do,動き（動詞）
+v_use,つかう,to use,動き（動詞）
+v_meet,あう,to meet,動き（動詞）
+v_live,すむ,to live (somewhere),動き（動詞）
+v_give,あげる,to give,動き（動詞）
+v_receive,もらう,to receive,動き（動詞）
+v_lend,かす,to lend,動き（動詞）
+v_borrow,かりる,to borrow,動き（動詞）
+v_understand,わかる,to understand,動き（動詞）
+v_know,しる,to know,動き（動詞）
+v_open,あける,to open,動き（動詞）
+v_close,しめる,to close,動き（動詞）
+v_turnon,つける,to turn on,動き（動詞）
+v_turnoff,けす,"to turn off, erase",動き（動詞）
+v_sit,すわる,to sit,動き（動詞）
+v_stand,たつ,to stand,動き（動詞）
+v_goout,でかける,to go out,動き（動詞）
+v_begin,はじまる,to begin,動き（動詞）
+v_end,おわる,to end,動き（動詞）
+v_remember,おぼえる,"to memorize, remember",動き（動詞）
+v_forget,わすれる,to forget,動き（動詞）
+v_answer,こたえる,to answer,動き（動詞）
+v_question,しつもん,question,動き（動詞）
+v_practice,れんしゅう,practice,動き（動詞）
+v_rest,やすむ,"to rest, take a day off",動き（動詞）
+v_take,とる,"to take, pick up",動き（動詞）
+v_put,おく,"to put, place",動き（動詞）
+v_hold,もつ,"to hold, have",動き（動詞）
+v_handover,わたす,to hand over,動き（動詞）
+v_send,おくる,to send,動き（動詞）
+v_call,かける,"to call (phone), hang",動き（動詞）
+v_fly,とぶ,to fly,動き（動詞）
+v_choose,えらぶ,to choose,動き（動詞）
+v_wrap,つつむ,to wrap,動き（動詞）
+v_gather,あつまる,to get together,動き（動詞）
+v_invite,さそう,to invite (someone to go),動き（動詞）
+v_call_invite,よぶ,"to call, to invite",動き（動詞）
+v_decline,ことわる,"to say no, to decline",動き（動詞）
+v_introduce,しょうかい,introduction (introducing someone),動き（動詞）
+v_cry,なく,to cry,動き（動詞）
+v_laugh,わらう,to laugh,動き（動詞）
+v_think,かんがえる,to think,動き（動詞）
+v_hug,ハグ,hug,動き（動詞）
+big,おおきい,big,様子（形容詞）
+small,ちいさい,small,様子（形容詞）
+long,ながい,long,様子（形容詞）
+short,みじかい,short,様子（形容詞）
+new,あたらしい,new,様子（形容詞）
+old,ふるい,old (things),様子（形容詞）
+expensive_tall,たかい,expensive / tall,様子（形容詞）
+heavy,おもい,heavy,様子（形容詞）
+lightw,かるい,light (weight),様子（形容詞）
+fast,はやい,early / fast,様子（形容詞）
+slow,おそい,late / slow,様子（形容詞）
+difficult,むずかしい,difficult,様子（形容詞）
+easy,やさしい,easy / kind,様子（形容詞）
+many,おおい,many / a lot,様子（形容詞）
+few,すくない,few,様子（形容詞）
+good,いい,good,様子（形容詞）
+bad,わるい,bad,様子（形容詞）
+quiet,しずか,quiet,様子（形容詞）
+lively,にぎやか,lively,様子（形容詞）
+pretty,きれい,pretty / clean,様子（形容詞）
+free_time,ひま,free (not busy),様子（形容詞）
+convenient,べんり,convenient,様子（形容詞）
+famous,ゆうめい,famous,様子（形容詞）
+hotw,あつい,hot (weather),様子（形容詞）
+coldw,さむい,cold (weather),様子（形容詞）
+warm,あたたかい,warm,様子（形容詞）
+coldtouch,つめたい,cold (to touch),様子（形容詞）
+bright,あかるい,bright,様子（形容詞）
+dark,くらい,dark,様子（形容詞）
+widesp,ひろい,"wide, spacious",様子（形容詞）
+narrow,せまい,"narrow, small (room)",様子（形容詞）
+strong,つよい,strong,様子（形容詞）
+weak,よわい,weak,様子（形容詞）
+dangerous,あぶない,dangerous,様子（形容詞）
+noisy,うるさい,"noisy, annoying",様子（形容詞）
+dirty,きたない,dirty,様子（形容詞）
+young,わかい,young,様子（形容詞）
+thick,ふとい,"thick, fat",様子（形容詞）
+thin,ほそい,"thin, slender",様子（形容詞）
+lukewarm,ぬるい,lukewarm,様子（形容詞）
+goodat,じょうず,good at,様子（形容詞）
+badat,へた,bad at,様子（形容詞）
+kind,しんせつ,kind,様子（形容詞）
+tough,たいへん,"tough, hard",様子（形容詞）
+various,いろいろ,various,様子（形容詞）
+same,おなじ,same,様子（形容詞）
+different,ちがう,different,様子（形容詞）
+happyfree,じゆう,freedom,様子（形容詞）
+gm_casual,おはよう,good morning (casual),あいさつ
+gm_polite,おはよう ございます,good morning (polite),あいさつ
+hello,こんにちは,hello,あいさつ
+goodevening,こんばんは,good evening,あいさつ
+goodbye,さようなら,goodbye,あいさつ
+seeyou,じゃあ ね,see you (casual),あいさつ
+seeagain,また ね,see you again,あいさつ
+gn_casual,おやすみ,good night (casual),あいさつ
+gn_polite,おやすみなさい,good night (polite),あいさつ
+thx_casual,ありがとう,thank you (casual),あいさつ
+thx_polite,ありがとう ございます,thank you (polite),あいさつ
+sorry_casual,ごめん,sorry (casual),あいさつ
+sorry_real,ごめんなさい,I'm sorry,あいさつ
+excuseme,すみません,excuse me / sorry,あいさつ
+daijoubu,だいじょうぶ,it's OK / are you OK?,あいさつ
+no,いいえ,no / not at all,あいさつ
+yes,はい,yes,あいさつ
+hajimemashite,はじめまして,nice to meet you (first time),あいさつ
+yoroshiku,よろしく,nice to meet you (casual),あいさつ
+yoroshiku_p,よろしく おねがいします,nice to meet you (polite),あいさつ
+yourname,おなまえ は？,what's your name?,あいさつ
+imanna,わたし は アンナ です,I'm Anna,あいさつ
+fromgermany,ドイツ から きました,I came from Germany,あいさつ
+leavinghome,いってきます,I'm leaving (said at home),あいさつ
+haveagoodday,いってらっしゃい,have a good day (to someone leaving),あいさつ
+imhome,ただいま,I'm home,あいさつ
+welcomehome,おかえり,welcome home,あいさつ
+itadakimasu,いただきます,said before eating,あいさつ
+gochisousama,ごちそうさま,said after eating,あいさつ
+congrats,おめでとう,congratulations,あいさつ
+longtime,ひさしぶり,long time no see,あいさつ
+please_give,ください,please (give me),あいさつ
+please_b,おねがい,please (favor),あいさつ
+invite_letter,しょうたい,invitation,あいさつ
+what,なに,what,質問・つなぎ言葉
+who,だれ,who,質問・つなぎ言葉
+why,どうして,why,質問・つなぎ言葉
+why_f,なぜ,why (formal),質問・つなぎ言葉
+how,どう,how,質問・つなぎ言葉
+which,どれ,which one,質問・つなぎ言葉
+which_n,どの,which (+ noun),質問・つなぎ言葉
+whatkind,どんな,what kind of,質問・つなぎ言葉
+howmany,いくつ,"how many, how old",質問・つなぎ言葉
+andthen,そして,and then,質問・つなぎ言葉
+afterthat,それから,after that,質問・つなぎ言葉
+but,でも,but,質問・つなぎ言葉
+so_t,だから,"so, therefore",質問・つなぎ言葉
+however,しかし,however,質問・つなぎ言葉
+wellthen,じゃあ,well then,質問・つなぎ言葉
+forexample,たとえば,for example,質問・つなぎ言葉
+celebration,おいわい,celebration,お祝い・行事
+party,パーティー,party,お祝い・行事
+cheers,かんぱい,cheers! (toast),お祝い・行事
+present,プレゼント,present,お祝い・行事
+candle,ろうそく,candle,お祝い・行事
+bouquet,はなたば,bouquet,お祝い・行事
+anniversary,きねんび,anniversary,お祝い・行事
+wedding,けっこんしき,wedding,お祝い・行事
+graduation,そつぎょう,graduation,お祝い・行事
+takepart,さんか,taking part,お祝い・行事
+drinkparty,のみかい,drinking party,お祝い・行事
+welcomeparty,かんげいかい,welcome party,お祝い・行事
+farewellparty,そうべつかい,farewell party,お祝い・行事
+yearendparty,ぼうねんかい,year-end party,お祝い・行事
+festival,まつり,festival,お祝い・行事
+fireworks,はなび,fireworks,お祝い・行事
+foodstall,やたい,food stall,お祝い・行事
+bondance,ぼんおどり,Bon dance (summer festival dance),お祝い・行事
+hanami,おはなみ,cherry blossom viewing,お祝い・行事
+halloween,ハロウィン,Halloween,お祝い・行事
+christmas,クリスマス,Christmas,お祝い・行事
+newyeareve,おおみそか,New Year's Eve,お祝い・行事
+hatsumode,はつもうで,first shrine visit of the year,お祝い・行事
+returngift,おかえし,return gift,お祝い・行事
+otoshidama,おとしだま,New Year's money (for kids),お祝い・行事
+nengajo,ねんがじょう,New Year's card,お祝い・行事
+valentine,バレンタイン,Valentine's Day,お祝い・行事
+mothersday,ははのひ,Mother's Day,お祝い・行事
+newyear,おしょうがつ,New Year,お祝い・行事
+fuji,ふじさん,Mt. Fuji,日本の文化
+wave_j,なみ,wave (sea),日本の文化
+maneki,まねきねこ,lucky cat,日本の文化
+daruma,だるま,daruma,日本の文化
+omamori,おまもり,lucky charm (omamori),日本の文化
+omikuji,おみくじ,fortune slip,日本の文化
+ema,えま,wish plaque (ema),日本の文化
+sensu,せんす,folding fan,日本の文化
+uchiwa,うちわ,round fan,日本の文化
+furin,ふうりん,wind chime,日本の文化
+chochin,ちょうちん,paper lantern,日本の文化
+noren,のれん,shop curtain (noren),日本の文化
+kokeshi,こけし,kokeshi doll,日本の文化
+koinobori,こいのぼり,carp streamers,日本の文化
+hinaningyo,ひなまつり,Doll Festival,日本の文化
+tanabata,たなばた,Star Festival (Tanabata),日本の文化
+setsubun,せつぶん,bean-throwing day (Setsubun),日本の文化
+otsukimi,おつきみ,moon viewing,日本の文化
+kadomatsu,かどまつ,New Year pine decoration,日本の文化
+kagamimochi,かがみもち,New Year rice cakes,日本の文化
+geta,げた,wooden sandals,日本の文化
+taiko,たいこ,Japanese drum,日本の文化
+shamisen,しゃみせん,shamisen,日本の文化
+sumo,すもう,sumo,日本の文化
+judo,じゅうどう,judo / karate,日本の文化
+ninja,にんじゃ,ninja,日本の文化
+samurai,さむらい,samurai helmet,日本の文化
+kabuki,かぶき,kabuki,日本の文化
+origami,おりがみ,origami crane,日本の文化
+shodo,しょどう,calligraphy,日本の文化
+ikebana,いけばな,flower arrangement,日本の文化
+sado,さどう,tea ceremony,日本の文化
+bonsai,ぼんさい,bonsai,日本の文化
+zen,ぜん,zen garden,日本の文化
+quietsign,しずかに,"quiet, please (sign)",日本の文化
+shoesoff,くつ を ぬぐ,take off your shoes,日本の文化
+bow,おじぎ,bowing,日本の文化
+randoseru,ランドセル,school backpack,日本の文化
+gachapon,ガチャガチャ,capsule toy machine,日本の文化
+ekiben,えきべん,station boxed lunch,日本の文化
+yu_sign,ゆ,public bath sign,日本の文化
+oni,おに,ogre (oni),日本の文化
+kappa,かっぱ,kappa (river spirit),日本の文化
+teruteru,てるてるぼうず,good-weather charm,日本の文化
+shiba,しばいぬ,shiba inu,日本の文化
+japan,にほん,Japan,日本の文化
+sento,せんとう,public bath house,日本の文化
+ui_ok,,correct,アプリのボタン用
+ui_ng,,wrong,アプリのボタン用
+ui_lock,,locked,アプリのボタン用
+ui_unlock,,unlocked,アプリのボタン用
+ui_rocket,,skip ahead (test),アプリのボタン用
+ui_crown,,crown,アプリのボタン用
+ui_medal,,medal,アプリのボタン用
+ui_medal2,,silver medal,アプリのボタン用
+ui_medal3,,bronze medal,アプリのボタン用
+ui_streak,,streak,アプリのボタン用
+ui_gem,,gem,アプリのボタン用
+ui_chest,,treasure chest,アプリのボタン用
+ui_heart,,favorite,アプリのボタン用
+ui_bookmark,,bookmark,アプリのボタン用
+ui_repeat,,one more time,アプリのボタン用
+ui_slowturtle,,slow playback,アプリのボタン用
+ui_fastrabbit,,normal speed,アプリのボタン用
+ui_sound,,sound,アプリのボタン用
+ui_mute,,sound off,アプリのボタン用
+ui_mic,,say it out loud,アプリのボタン用
+ui_hint,,hint,アプリのボタン用
+ui_skipnext,,next (button),アプリのボタン用
+ui_home,,home,アプリのボタン用
+ui_note,,memo,アプリのボタン用
+ui_trash,,delete,アプリのボタン用
+ui_share,,share,アプリのボタン用
+ui_upload,,backup,アプリのボタン用
+ui_bell,,news,アプリのボタン用
+ui_test,,unit test,アプリのボタン用
+ui_pair,,matching pairs,アプリのボタン用
+ui_listenpick,,listen and choose,アプリのボタン用
+ui_tiles,,put the letters in order,アプリのボタン用
+ui_speech3,,polite / casual / slang,アプリのボタン用
+ui_n5,,level N5,アプリのボタン用
+ui_n4,,level N4,アプリのボタン用
+ui_n3,,level N3,アプリのボタン用
+ui_n2,,level N2,アプリのボタン用
+ui_n1,,level N1,アプリのボタン用
+ui_star1,,1 star,アプリのボタン用
+ui_star2,,2 stars,アプリのボタン用
+ui_star3,,3 stars,アプリのボタン用
+walk_dog,さんぽ,"walk, stroll",趣味・スポーツ

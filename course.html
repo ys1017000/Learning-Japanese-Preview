@@ -25,6 +25,7 @@
 <script src="course-data3.js"></script>
 <script src="course-data4.js"></script>
 <script src="course-data5.js"></script>
+<script src="pics-data.js"></script>
 <script src="kanji-data.js"></script>
 <script src="level-data.js"></script>
 <script src="data.js"></script>
@@ -296,8 +297,10 @@
   }
 
   // 🖼️ ことば の 絵（v124。course-data3.js の PIC。キー は 英語）
-  const picOf = en => (C.PIC && C.PIC[en]) || '';
-  const picH = (en, big) => { const p = picOf(en); return p ? '<span class="co-pic' + (big ? ' big' : '') + '" aria-hidden="true">' + p + '</span>' : ''; };
+  // v134-p6：絵 は pics/ の 画像（pics-data.js）。ない・読めない とき は 絵文字
+  const picOf = (en, ja) => { const f = (window.CJ_PICS_JA || {})[ja + '|' + en] || (window.CJ_PICS || {})[en], e = (C.PIC && C.PIC[en]) || '';
+    return f ? '<img class="co-img" src="pics/' + f + '.webp" alt="" data-e="' + esc(e) + '" onerror="this.outerHTML=this.dataset.e">' : e; };
+  const picH = (en, big, ja) => { const p = picOf(en, ja); return p ? '<span class="co-pic' + (big ? ' big' : '') + '" aria-hidden="true">' + p + '</span>' : ''; };
   function qHtml() {
     const q = L.qs[L.i], answered = L.picked !== null;
     let h = CJ.drillTop(L.i, L.qs.length, 'data-quit');
@@ -305,7 +308,7 @@
       L.pL = L.pL || CJ.shuffle(q.set.map((x, i) => i)); L.pR = L.pR || CJ.shuffle(q.set.map((x, i) => i));
       const cell = (side, i) => { const x = q.set[i], done = L.mDone.includes(i), sel = L.pSel && L.pSel[0] === side && L.pSel[1] === i, bad = L.pBad && L.pBad[0] === side && L.pBad[1] === i;
         return '<button type="button" class="co-pair' + (done ? ' ok' : '') + (sel ? ' sel' : '') + (bad ? ' bad' : '') + '" data-pr="' + side + '|' + i + '"' + (done ? ' disabled' : '') + '>' +
-          (side === 'en' ? picH(x.lab) + '<b>' + esc(x.lab) + '</b>' : jaShow(fOf(x.ja), false)) + '</button>'; };
+          (side === 'en' ? picH(x.lab, false, x.ja) + '<b>' + esc(x.lab) + '</b>' : jaShow(fOf(x.ja), false)) + '</button>'; };
       h += ins('🔗', 'co.q.pairs') + '<div class="co-pairs">' + L.pL.map((li, r) => cell('en', li) + cell('ja', L.pR[r])).join('') + '</div>';
       return h;
     }
@@ -317,12 +320,12 @@
         h += '<div class="co-mrow"><button type="button" class="co-mplay c' + (r % 3) + (L.mDone.includes(li) ? ' ok' : '') + (L.mSel === li ? ' sel' : '') + '" data-ml="' + li + '">' +
           (L.mDone.includes(li) ? (q.kind === 'kmatch' ? '<b class="ja">' + esc(a.ja) + '</b>' : '✓') : '▶') + '</button>' +
           '<button type="button" class="co-mword c' + ((r + 1) % 3) + (L.mDone.includes(ri) ? ' ok' : '') + (L.mBad === ri ? ' bad' : '') + '" data-mr="' + ri + '"' + (L.mDone.includes(ri) ? ' disabled' : '') + '>' +
-          (q.kind === 'kmatch' ? '<b>' + esc(b.lab) + '</b>' : picH(b.lab) + '<b>' + esc(b.lab) + '</b>' + (L.mDone.includes(ri) ? '<small class="ja">' + CJ.jaHtml(fOf(b.ja)) + '</small>' : '')) + '</button></div>';
+          (q.kind === 'kmatch' ? '<b>' + esc(b.lab) + '</b>' : picH(b.lab, false, b.ja) + '<b>' + esc(b.lab) + '</b>' + (L.mDone.includes(ri) ? '<small class="ja">' + CJ.jaHtml(fOf(b.ja)) + '</small>' : '')) + '</button></div>';
       });
       return h + '</div>';
     }
     if (q.kind === 'tiles') {
-      h += ins('🧩', 'co.q.tiles') + '<div class="co-qrow">' + playBig(q.x[0]) + '<div class="co-hint">' + picH(q.x[3]) + esc(q.x[3]) + '</div></div>' +
+      h += ins('🧩', 'co.q.tiles') + '<div class="co-qrow">' + playBig(q.x[0]) + '<div class="co-hint">' + picH(q.x[3], false, q.x[0]) + esc(q.x[3]) + '</div></div>' +
         '<div class="co-slots">' + (L.tile.length ? L.tile.map(i => '<span class="co-tile on ja">' + esc(q.tiles.find(x => x.i === i).c) + '</span>').join('') : '<span class="co-blank">' + '＿ '.repeat(q.ans.length) + '</span>') +
         '<button type="button" class="co-bs" data-bs aria-label="⌫">⌫</button></div>' +
         '<div class="co-tiles">' + q.tiles.map(x => '<button type="button" class="co-tile ja" data-tile="' + x.i + '"' + (L.tile.includes(x.i) || answered ? ' disabled' : '') + '>' + esc(x.c) + '</button>').join('') + '</div>' +
@@ -351,13 +354,13 @@
     const optHtml = (o, k) => {
       const tag = answered ? 'div' : 'button', isAns = q.kind === 'ja2en' ? o === q.x[3] : o === q.ans;
       const cls = 'option-btn co-opt' + (answered ? ' done' + (isAns ? ' correct' : k === L.picked ? ' wrong' : '') : '');
-      const inner = q.kind === 'ja2en' ? picH(o) + '<b>' + esc(o) + '</b>' : q.kind === 'listen' && Array.isArray(o) ? picH(o[3], true) + jaShow(fOf(o), answered) : q.kind === 'kpick' || q.kind === 'kjmean' ? '<b>' + esc(o) + '</b>' : q.kind === 'klisten' || q.kind === 'kjread' ? '<b class="ja co-kana">' + esc(o) + '</b>' : q.kind === 'kjpick' ? '<b class="ja co-kjopt">' + esc(o) + '</b>' : jaShow(fOf(o), answered);
+      const inner = q.kind === 'ja2en' ? picH(o) + '<b>' + esc(o) + '</b>' : q.kind === 'listen' && Array.isArray(o) ? picH(o[3], true, o[0]) + jaShow(fOf(o), answered) : q.kind === 'kpick' || q.kind === 'kjmean' ? '<b>' + esc(o) + '</b>' : q.kind === 'klisten' || q.kind === 'kjread' ? '<b class="ja co-kana">' + esc(o) + '</b>' : q.kind === 'kjpick' ? '<b class="ja co-kjopt">' + esc(o) + '</b>' : jaShow(fOf(o), answered);
       return '<' + tag + ' class="' + cls + '" data-opt="' + k + '">' + inner + '</' + tag + '>';
     };
     if (q.kind === 'kpick') h += ins('🔤', 'co.q.kpick') + '<div class="co-big ja">' + esc(q.x[0]) + '</div><div style="text-align:center;">' + CJ.sayBtns(q.x[0]) + '</div>';
     else if (q.kind === 'klisten' || q.kind === 'listen') h += '<div class="co-ins">' + playBig(q.x[0]) + '<span>' + esc(t('co.q.listen')) + '</span></div>';
     else if (q.kind === 'ja2en') h += ins('🔤', 'co.q.ja2en') + '<div class="co-big co-bigw">' + jaShow(fOf(q.x), answered) + '</div><div style="text-align:center;">' + CJ.sayBtns(q.x[0]) + '</div>';
-    else if (q.kind === 'en2ja') h += ins('🔤', 'co.q.en2ja') + (picOf(q.x[3]) ? '<div class="co-bigpic" aria-hidden="true">' + picOf(q.x[3]) + '</div>' : '') + '<div class="co-big co-en">' + esc(q.x[3]) + '</div>';
+    else if (q.kind === 'en2ja') h += ins('🔤', 'co.q.en2ja') + (picOf(q.x[3]) ? '<div class="co-bigpic" aria-hidden="true">' + picOf(q.x[3], q.x[0]) + '</div>' : '') + '<div class="co-big co-en">' + esc(q.x[3]) + '</div>';
     else if (q.kind === 'kjmean') h += ins('✍️', 'co.q.kjmean') + '<div class="co-big co-kj ja">' + esc(q.k.k) + '</div>';
     else if (q.kind === 'kjpick') h += ins('✍️', 'co.q.kjpick') + '<div class="co-big co-en">' + esc(mean1(q.k)) + '</div>';
     else if (q.kind === 'kjread') h += ins('✍️', 'co.q.kjread') + '<div class="co-big co-kjw ja" data-no-kj>' + esc(CJ.plain(q.w[0])) + '</div><div class="co-hint" style="text-align:center;">' + esc(q.w[2]) + '</div>';
