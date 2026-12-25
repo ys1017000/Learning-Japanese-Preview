@@ -161,7 +161,7 @@ async def main():
     ctx, pg, errs, dlg, mode = await fresh(b)
     await go(pg, 'talk.html'); await pg.evaluate(SPY + FAKE_SPEAK)
     bad = []
-    for sc in ['order', 'here', 'pref', 'pay', 'again', 'friend-2']:
+    for sc in ['order', 'here-2', 'pref', 'pay', 'again', 'friend-2']:
       await pg.evaluate("s=>{ const sc=CJ_TALK.SCENES.find(x=>x.id==='cd:cafe-'+s); window.__rec=[]; QK.run({box:document.getElementById('tkBox'), list:CJ_TALK.sceneSteps(sc,false), onEnd:()=>{}}); }", sc)
       await pg.wait_for_timeout(100)
       n = await play(pg, dbl=True)
@@ -177,7 +177,7 @@ async def main():
     ctx, pg, errs, dlg, mode = await fresh(b)
     await go(pg, 'talk.html'); await pg.evaluate(SPY + FAKE_SPEAK)
     bad = []; rows = []
-    for sc in ['order', 'here', 'pref', 'pay', 'again', 'friend-2']:
+    for sc in ['order', 'here-2', 'pref', 'pay', 'again', 'friend-2']:
       for case in ['normal', 'wrong', 'retry', 'self', 'micfail', 'script', 'quit']:
         await pg.evaluate("s=>{ const sc=CJ_TALK.SCENES.find(x=>x.id==='cd:cafe-'+s); window.__rec=[]; window.__end=null; QK.run({box:document.getElementById('tkBox'), list:CJ_TALK.sceneSteps(sc,false), onEnd:(sum)=>{window.__end=sum;}}); window.__N=CJ_TALK.sceneSteps(sc,false).length; }", sc)
         await pg.wait_for_timeout(80)

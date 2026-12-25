@@ -1,3 +1,9 @@
+## v134-p6（2026-12-25、Claude：Can-do の対応表・教材の直し）
+- なに：Can-do の「同じ力」の対応表（QK.addSame・lineage・evSame、CJ_TALK.SAME）。表示だけ直して id を変えた場面は前の版の回答もまとめる（古い記録は書きかえない）。教材の直し2つ（q:n5c-rc-2 → rc-2b、cd:cafe-here → here-2）。テスト tests/p6.test.py・qdata
+- なぜ：D-013（ようちゃん承認）、教材の再点検（docs/MATERIAL-REVIEW-U9.md）
+- ファイル：qkit.js、talk.html、talk-data.js、jlpt-data-n5.js、lex-ids.js、common.js、sw.js、tests/（p6.test.py 新、qdata.test.js・p3.test.py・p5.test.py・run.sh）、docs/（P3F-REPORT・MATERIAL-REVIEW-U9・N5-PLAN・RELEASE-PLAN・DECISIONS）
+- 本番へ：まだ（v134-p1〜p5 といっしょに。手順は docs/RELEASE-PLAN.md）
+
 ## v134-p5（2026-12-25、Claude：P3d 実機再修正・戻る導線）
 - なに：会話の 🎙️ を speak と同じ動きに（⏹・途中の文・停止・8秒で自動停止・理由と案内・解放）、並べる問題の2回押しで二重に数えない、再挑戦のあとの1回目の数、ページの中の画面の戻る（共通の CJ.pushView：コース・スピーキング・今日の練習・言いかえ・クイズ・マイことば・はじめの一歩・地図・聞きとり）と保存の内容どおりの確認、おしらせ1件。テスト tests/p5.test.py
 - なぜ：v134-p4 の実機確認（Android）の 3 NG と、承認された戻る導線の残り（HANDOFF）

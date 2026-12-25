@@ -15,7 +15,7 @@
         why: ['Say what you want ＋ (number) ＋ ください. Asking the price is fine too, but it does not answer "Have you decided?"', 'ほしい もの ＋ かず ＋ ください。ねだん を きく の も いい です が、「きまりましたか」の こたえ には なりません。'] },
       say: { prompt: ['Order one matcha latte.', '{抹茶|まっちゃ}ラテ を ひとつ ちゅうもん して ください。'], model: ['{抹茶|まっちゃ}ラテを ひとつ ください。', '{抹茶|まっちゃ}ラテを ひとつ お{願|ねが}いします。'] },
       use: { prompt: ['New situation: order two coffees.', 'こんど は：コーヒー を ふたつ。'], model: ['コーヒーを ふたつ ください。', 'コーヒー ふたつ お{願|ねが}いします。'] } },
-    { id: 'cd:cafe-here', icon: '🪑', t: ['For here or to go', '{店内|てんない}／{持|も}ち{帰|かえ}り'], s3: 'l1',
+    { id: 'cd:cafe-here-2', icon: '🪑',   // v134-p6：「こんど は」の 手本「はい、持ち帰りで。」（はい／いいえ が 逆）を なおした。前 の id は cd:cafe-here t: ['For here or to go', '{店内|てんない}／{持|も}ち{帰|かえ}り'], s3: 'l1',
       sit: ['The staff asks if you will drink it in the shop.', 'てんいん が、みせ の なか で のむ か ききます。'],
       dlg: [{ who: 'staff', s: '{店内|てんない}で お{召|め}し{上|あ}がりですか。' }, { who: 'me', s: 'はい、{店内|てんない}で お{願|ねが}いします。' }],
       know: { line: 'こちらで お{召|め}し{上|あ}がりですか。', opts: [['Will you have it here?', 'ここ で のみますか？'], ['What size?', 'サイズ は？'], ['Card or cash?', 'カード？ げんきん？'], ['Anything else?', 'ほか に なにか？']], ans: 0,
@@ -23,7 +23,7 @@
       resp: { opts: ['{店内|てんない}で お{願|ねが}いします。', 'カードで お{願|ねが}いします。', 'ホットで お{願|ねが}いします。', 'いいえ、けっこうです。'], ans: 0, ok: [0],
         why: ['You only need to understand お召し上がり (polite "eat/drink"). Answer with 店内で お願いします.', '「お{召|め}し{上|あ}がり」は わかれば いい です。こたえ は「{店内|てんない}で お{願|ねが}いします」。'] },
       say: { prompt: ['Tell them: for here.', 'みせ の なか で のむ と いって ください。'], cue: { who: 'staff', s: '{店内|てんない}で お{召|め}し{上|あ}がりですか。' }, model: ['はい、{店内|てんない}で お{願|ねが}いします。', '{店内|てんない}で。'] },
-      use: { prompt: ['New situation: you want it to go.', 'こんど は：もって かえります。'], cue: { who: 'staff', s: 'こちらで お{召|め}し{上|あ}がりですか。' }, model: ['いいえ、{持|も}ち{帰|かえ}りで お{願|ねが}いします。', 'はい、{持|も}ち{帰|かえ}りで。', 'テイクアウトで お{願|ねが}いします。'] } },
+      use: { prompt: ['New situation: you want it to go.', 'こんど は：もって かえります。'], cue: { who: 'staff', s: 'こちらで お{召|め}し{上|あ}がりですか。' }, model: ['いいえ、{持|も}ち{帰|かえ}りで お{願|ねが}いします。', '{持|も}ち{帰|かえ}りで。', 'テイクアウトで お{願|ねが}いします。'] } },
     { id: 'cd:cafe-pref', icon: '🥛', t: ['Hot/iced, milk & sugar', '{好|この}み・{追加|ついか}'], s3: 'l1',
       sit: ['The staff asks about hot or iced, then milk and sugar.', 'ホット か アイス か、ミルク と さとう を ききます。'],
       dlg: [{ who: 'staff', s: 'ホットと アイス、どちらに しますか。' }, { who: 'me', s: 'アイスで お{願|ねが}いします。' }, { who: 'staff', s: 'ミルクと {砂糖|さとう}は お{付|つ}け しますか。' }, { who: 'me', s: 'ミルクだけ お{願|ねが}いします。' }],
@@ -133,7 +133,8 @@
   // 🔗 同じ 力 の 対応 表（qkit.js の QK.lineage）：表示 だけ 直して id を 変えた 場面。Can-do を 前 の 版 から 引きつぐ
   //   入れて よい の は why が en・note・typo・ruby・order・wording の とき だけ。台帳（lex-ids.js）の RETIRED_Q に 古い id が ある こと
   const SAME = {
-    'cd:cafe-friend-2': { of: 'cd:cafe-friend', v: 'v134-p4', why: 'en' }   // 英訳 だけ（What are you having?）。会話・答え・技能 は 同じ
+    'cd:cafe-friend-2': { of: 'cd:cafe-friend', v: 'v134-p4', why: 'en' },   // 英訳 だけ（What are you having?）。会話・答え・技能 は 同じ
+    'cd:cafe-here-2': { of: 'cd:cafe-here', v: 'v134-p6', why: 'wording' }    // 手本 の 言い方 だけ（はい／いいえ の 逆 を なおした）。場面・相手・技能 は 同じ
   };
   if (window.QK && QK.addSame) QK.addSame(SAME);
   window.CJ_TALK = { SCENES, REL, NUANCE, NQ, SAME, sceneSteps, CD: ['none', 'tried', 'hint', 'self', 'use', 'old'] };

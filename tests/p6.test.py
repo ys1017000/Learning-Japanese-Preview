@@ -30,7 +30,8 @@ async def main():
 
     print('■ CD-1 今 の 対応 表：友だち の 場面（英訳 だけ 直した）')
     ok('cd:cafe-friend-2 は cd:cafe-friend に つながる', await pg.evaluate("()=>JSON.stringify(QK.lineage('cd:cafe-friend-2'))") == '["cd:cafe-friend-2","cd:cafe-friend"]')
-    ok('ほか の 場面 は つながない（自分 だけ）', await pg.evaluate("()=>CJ_TALK.SCENES.filter(s=>s.id!=='cd:cafe-friend-2').every(s=>QK.lineage(s.id).length===1)"))
+    ok('cd:cafe-here-2（手本 の 直し）は cd:cafe-here に つながる', await pg.evaluate("()=>JSON.stringify(QK.lineage('cd:cafe-here-2'))") == '["cd:cafe-here-2","cd:cafe-here"]')
+    ok('表 に ない 場面 は つながない（自分 だけ）', await pg.evaluate("()=>CJ_TALK.SCENES.filter(s=>!CJ_TALK.SAME[s.id]).length===4 && CJ_TALK.SCENES.filter(s=>!CJ_TALK.SAME[s.id]).every(s=>QK.lineage(s.id).length===1)"))
     await reset()
     await pg.evaluate(REC, [['cd:cafe-friend', 'c:use', 'quick']])
     ok('前 の 版 で「別 の 場面 でも できた」→ 今 の 版 でも「別 の 場面 でも できた」', await cd('cd:cafe-friend-2') == 'use')

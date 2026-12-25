@@ -526,7 +526,7 @@ async def main():
     print('\n■ C-1 会話 を 最後 まで → 端末 の 戻る・進む／画面 の もどる（6場面 すべて）。終わった 練習 を 出さない、記録 は 増えない')
     ctx, pg, errs = await fresh(b)
     bad = []
-    for sc in ['order', 'here', 'pref', 'pay', 'again', 'friend-2']:
+    for sc in ['order', 'here-2', 'pref', 'pay', 'again', 'friend-2']:
       for way in ['device', 'button']:
         await go(pg, 'talk.html'); await pg.click('[data-sc="cd:cafe-' + sc + '"]'); await pg.wait_for_timeout(250)
         await pg.click('[data-go]'); await pg.wait_for_timeout(250); await pg.evaluate(FAKE_SPEAK)
@@ -544,12 +544,12 @@ async def main():
         l = await pg.evaluate("()=>({list:document.querySelectorAll('[data-sc]').length, card:!!document.querySelector('.qk-card,.co-end'), ev:(JSON.parse(localStorage.getItem('cj_rec'))||{ev:[]}).ev.length})")
         if not (end and a['scene'] and not a['card'] and not f['card'] and l['list'] == 6 and not l['card'] and l['ev'] == ev0): bad.append([sc, way, end, a, f, l, ev0])
     ok('6場面 × 2通り：結果 → 戻る で 場面、進む で 練習 に もどらない、もう一度 戻る で 一覧、記録 は 増えない', not bad, bad[:3])
-    await go(pg, 'talk.html#scene=cd%3Acafe-here'); await pg.click('[data-go]'); await pg.wait_for_timeout(250); await pg.evaluate(FAKE_SPEAK)
+    await go(pg, 'talk.html#scene=cd%3Acafe-here-2'); await pg.click('[data-go]'); await pg.wait_for_timeout(250); await pg.evaluate(FAKE_SPEAK)
     await play_through(pg)
     await pg.goto(BASE + 'settings.html'); await pg.wait_for_timeout(700); await pg.go_back(); await pg.wait_for_timeout(1200)
     r = await pg.evaluate("()=>({hash:location.hash, card:!!document.querySelector('.qk-card,.co-end'), scene:!!document.querySelector('[data-go]')||document.querySelectorAll('[data-sc]').length>0})")
     ok('結果 の 画面 から ほか の ページ へ → 戻る：読みこみ 直し でも 練習・結果 を 出さない', not r['card'] and r['scene'], r)
-    r = await pg.evaluate("""()=>{ history.replaceState({v:'run', from:{v:'scene', id:'cd:cafe-here', d:1}, d:2}, '', '#run'); window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));
+    r = await pg.evaluate("""()=>{ history.replaceState({v:'run', from:{v:'scene', id:'cd:cafe-here-2', d:1}, d:2}, '', '#run'); window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));
       return {card:!!document.querySelector('.qk-card,.co-end'), hash:location.hash}; }""")
     ok('キャッシュ から の 復元（pageshow persisted）でも 終わった 練習 を 出さない', not r['card'] and r['hash'] != '#run', r)
     ok('ページ の エラー 0', not errs, errs[:3])

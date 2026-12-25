@@ -133,7 +133,9 @@
   "n:friend-2": "47d6c120",
   "n:again-2": "9476e1e7",
   "cd:cafe-friend-2": "b58b3918",
-  "n:bill-2": "ce86e79c"
+  "n:bill-2": "ce86e79c",
+  "q:n5c-rc-2b": "1943233b",
+  "cd:cafe-here-2": "a60094ed"
  },
  "RETIRED_Q": [
   {
@@ -165,6 +167,18 @@
    "by": "cd:cafe-friend-2",
    "v": "v134-p4",
    "why": "英訳 を What are you having? に"
+  },
+  {
+   "id": "q:n5c-rc-2",
+   "by": "q:n5c-rc-2b",
+   "v": "v134-p6",
+   "why": "本文 の 理由 が 合わない（1時 まで しごと → 2時 まで しごと）"
+  },
+  {
+   "id": "cd:cafe-here",
+   "by": "cd:cafe-here-2",
+   "v": "v134-p6",
+   "why": "手本「はい、持ち帰りで。」の はい／いいえ が 逆"
   },
   {
    "id": "r:ni-shimasu",
