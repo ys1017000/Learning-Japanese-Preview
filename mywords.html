@@ -151,6 +151,11 @@
     $('box').innerHTML = h;
   }
 
+  // v134-p5：カード・クイズ で 1問 答えたら 履歴 を 1つ 足す（端末 の 戻る・ヘッダー の ← で 一覧 へ。とちゅう なら 確認）
+  function mwView() {
+    CJ.pushView({ id: 'mw', leave: () => { if (!st) return ''; const n = st.i + (st.pick >= 0 ? 1 : 0); return n && n < st.q.length ? t('nav.leaveSaved', { n }) : ''; },
+      close: () => { st = null; mode = 'list'; CJ.setPref('mwMode', mode); render(); window.scrollTo({ top: 0 }); } });
+  }
   function renderEnd() {
     $('box').innerHTML = '<div class="score-big">' + st.ok + ' / ' + st.q.length + '</div>' +
       '<p style="text-align:center;">' + esc(t(st.ok === st.q.length ? 'sw.perfect' : 'mw.again')) + '</p>' +
@@ -177,7 +182,7 @@
     if (kb && st && st.kind === 'quiz' && st.pick < 0) {
       st.pick = +kb.dataset.k; const q = st.q[st.i], ok = q.opts[st.pick].id === q.w.id;
       if (ok) st.ok++;
-      CJ.recordQuiz('mw:' + q.w.id, ok); CJ.markStudied && CJ.markStudied();
+      CJ.recordQuiz('mw:' + q.w.id, ok); CJ.markStudied && CJ.markStudied(); mwView();
       render(); CJ.autoSpeak(q.w.kana);
       const nb = $('box').querySelector('[data-a="next"]');
       if (nb) { const navH = 12, over = nb.getBoundingClientRect().bottom - (window.innerHeight - navH); if (over > 0) window.scrollBy({ top: over, behavior: 'smooth' }); }
@@ -187,13 +192,13 @@
     const a = b.dataset.a;
     if (a === 'show') { st.shown = true; render(); CJ.autoSpeak(st.q[st.i].w ? st.q[st.i].w.kana : st.q[st.i].kana); }
     else if (a === 'ok' || a === 'ng') {
-      const w = st.q[st.i]; CJ.recordPrac('mw:' + w.id, a === 'ok'); if (a === 'ok') st.ok++;
+      const w = st.q[st.i]; CJ.recordPrac('mw:' + w.id, a === 'ok'); if (a === 'ok') st.ok++; mwView();
       CJ.markStudied && CJ.markStudied();
       st.i++; st.shown = false; render(); window.scrollTo({ top: 0 });
     }
     else if (a === 'next') { st.i++; st.pick = -1; render(); window.scrollTo({ top: 0 }); }
-    else if (a === 'restart') { st = null; render(); }
-    else if (a === 'close') { st = null; mode = 'list'; CJ.setPref('mwMode', mode); render(); window.scrollTo({ top: 0 }); }
+    else if (a === 'restart') { st = null; CJ.popView('mw', render); }
+    else if (a === 'close') { st = null; mode = 'list'; CJ.setPref('mwMode', mode); CJ.popView('mw', () => { render(); window.scrollTo({ top: 0 }); }); }
   });
   document.addEventListener('cj:lang', render);
   document.addEventListener('cj:kanji', render);

@@ -387,6 +387,8 @@
     combo = ok ? combo + 1 : 0;   // 🌼 ふぅ（その場 だけ）
     CJ.cheer(ok ? (combo % 3 === 0 ? 'combo' : 'ok') : 'oops');
     CJ.recordQuiz(q.id, ok);
+    // v134-p5：答えた あと の 端末 の 戻る・ヘッダー の ← は 確認（答えた 分 は 記録 ずみ）。「やめる」で ページ を 出る
+    CJ.pushView({ id: 'qz', leave: () => { const n = qi + (answered >= 0 ? 1 : 0); return n && n < qs.length ? t('nav.leaveSaved', { n }) : ''; }, close: () => history.back() });
     render();
     // 答えの説明と「Next」が画面の下に隠れないようにスクロール
     const nb = $('fb').querySelector('[data-act="next"]');
@@ -397,6 +399,7 @@
   }
 
   function renderEnd() {
+    CJ.popView('qz');   // 終わった → 戻る は そのまま ページ を 出る
     $('counter').textContent = t('q.finished'); $('progFill').style.width = '100%';
     const pct = score / qs.length;
     if (pct >= 0.7) CJ.cheer('quiz');   // 🌼 7割 いじょう で お祝い

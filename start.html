@@ -79,6 +79,7 @@
     });
     quiz = { n, qs, i: 0, pick: -1, ok: 0, combo: 0 };
     render();
+    CJ.pushView({ id: 'sq', leave: () => stLeave(), close: () => { quiz = null; render(); window.scrollTo({ top: 0 }); } });
   }
   function quizHtml() {
     const q = quiz.qs[quiz.i];
@@ -115,7 +116,10 @@
     box.innerHTML = '<div class="card"><h2>' + s.icon + ' ' + step + '. ' + esc(t('st0.' + s.key)) + '</h2>' + lessonHtml(step) +
       '<button class="btn" data-act="quiz" style="margin-top:1rem;">' + esc(t('st0.quiz', { n: step === 4 ? 8 : QN })) + '</button></div>';
   }
-  function go(n) { step = n; quiz = null; history.replaceState(null, '', n ? '#s' + n : location.pathname); render(); window.scrollTo({ top: 0 }); }
+  // v134-p5：ミニ クイズ を 始めたら 履歴 を 1つ 足す（端末 の 戻る・ヘッダー の ← で ステップ の 説明 に。とちゅう なら 確認）
+  const stLeave = () => (quiz && quiz.i > 0 && quiz.i < quiz.qs.length) ? t('nav.leaveStart') : '';
+  function show(n) { step = n; quiz = null; history.replaceState(history.state, '', n ? '#s' + n : location.pathname); render(); window.scrollTo({ top: 0 }); }
+  function go(n) { if (CJ.inView('sq')) CJ.popView('sq', () => show(n)); else show(n); }
 
   document.addEventListener('click', e => {
     const st = e.target.closest('[data-step]'); if (st) return go(+st.dataset.step);

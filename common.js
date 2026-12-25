@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v134-p4';
+  const APP_VERSION = 'v134-p5';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -171,7 +171,11 @@
   let leaveGuard = null;   // () => 確認 の 文（いらない とき は ''）
   function onBack(fn) { backHandlers.push(fn); }
   function setLeaveGuard(fn) { leaveGuard = fn || null; }
-  function guardOk() { const m = leaveGuard && leaveGuard(); return !m || window.confirm(m); }
+  function guardOk() {   // 🏠 や ページ を 出る とき：いま の 画面（pushView）か ページ（setLeaveGuard）の 確認
+    const v = typeof VIEWS !== 'undefined' && VIEWS.length ? VIEWS[VIEWS.length - 1] : null;
+    const m = (v && v.leave && v.leave()) || (leaveGuard && leaveGuard());
+    return !m || window.confirm(m);
+  }
   function goBack() {
     for (let i = backHandlers.length - 1; i >= 0; i--) { try { if (backHandlers[i]()) return; } catch (e) {} }   // ページ の 中 の 画面 を もどる
     if (!guardOk()) return;
@@ -180,6 +184,31 @@
     if (same && history.length > 1) history.back(); else location.href = 'index.html';
   }
   function goHome() { if (guardOk()) location.href = 'index.html'; }
+  /* 📚 ページ の 中 の 画面（v134-p5）：レッスン・クイズ・カード など を 開く とき に CJ.pushView({ id, leave, close })。
+     ブラウザ の 履歴 に 1つ 足す ので、端末 の 戻る・ヘッダー の ← が「この 画面 を 閉じる」に なる。
+       leave()：やめる と 消える・残る もの が ある とき の 確認 の 文（いらない とき は ''）。「やめない」なら その 画面 に のこる
+       close()：画面 を 閉じて、前 の 画面（一覧 など）を 出す（ページ の 中 の 処理）
+     ページ の ボタン（✕・地図 へ など）で 閉じた とき は CJ.popView(id) で 履歴 を 1つ もどす（close は 呼ばない） */
+  const VIEWS = []; let skipPop = 0; const afterSkip = [];
+  function pushView(v) { if (VIEWS.some(x => x.id === v.id)) return; VIEWS.push(v); try { history.scrollRestoration = 'manual'; } catch (e) {} try { history.pushState({ cjv: VIEWS.length, cjid: v.id }, '', location.href); } catch (e) {} }
+  function inView(id) { return VIEWS.some(v => v.id === id); }
+  function popView(id, after) {
+    const i = VIEWS.findIndex(v => v.id === id); if (i < 0) { after && after(); return; }
+    const n = VIEWS.length - i; VIEWS.splice(i); skipPop++; afterSkip.push(after || null); history.go(-n);
+  }
+  window.addEventListener('popstate', () => {
+    if (skipPop) { skipPop--; const f = afterSkip.shift(); f && f(); return; }
+    if (!VIEWS.length) return;
+    const v = VIEWS[VIEWS.length - 1], m = v.leave ? v.leave() : '';
+    if (m) {   // 確認：いったん もどして から 聞く（ブラウザ の 戻る は 止められない ため）
+      try { history.pushState({ cjv: VIEWS.length, cjid: v.id }, '', location.href); } catch (e) {}
+      if (!window.confirm(m)) return;
+      VIEWS.pop(); skipPop++; afterSkip.push(() => { try { v.close && v.close(); } catch (e) {} }); history.back();   // 閉じる の は 履歴 が もどって から
+      return;
+    }
+    VIEWS.pop(); try { v.close && v.close(); } catch (e) {}
+  });
+  onBack(() => { if (!VIEWS.length) return false; history.back(); return true; });
   function allNav() {
     return [['practice.html', '🔥', 'home.m.today'], ['course.html', '📚', 'co.title'], ['speak.html', '🗣️', 'sp.title'], ['jlpt.html', '📝', 'jp3.title'], ['talk.html', '☕', 'tk.title']]
       .concat(NAV_CATS.reduce((a, c) => a.concat(c.items), []), NAV_BOTTOM);
@@ -2142,7 +2171,7 @@
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
     nuanceOf, nuanceHtml, slangHtml, politeHtml, dueKeys, isFav, isResting, toggleFav, toggleRest, noteOfKey, setNote, addCustomCards, SRS_DAYS, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, stopListen, sentRuby, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
-    courseRec, courseSave, explain, sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, onBack, setLeaveGuard, goBack, goHome, headerProgress, isHome: () => IS_HOME, buildBackup, recoverImport, isRecovering: () => RECOVERY_PENDING, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
+    courseRec, courseSave, explain, sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, pushView, popView, inView, onBack, setLeaveGuard, goBack, goHome, headerProgress, isHome: () => IS_HOME, buildBackup, recoverImport, isRecovering: () => RECOVERY_PENDING, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION
   };
 

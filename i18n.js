@@ -135,13 +135,23 @@ window.CJ_I18N = {
   'tk.relDesc': ['Word partners, nuance and set phrases for the café.', 'カフェ で つかう ことば の くみあわせ・ニュアンス・きまった いいかた。'],
   'tk.nuance': ['Nuance: ください / お願いします / にします', 'ニュアンス：ください／おねがいします／に します'],
   'tk.nuanceH': ['Nuance', 'ニュアンス'],
+  'nav.leaveLesson': ['Stop this lesson? It won\'t be marked as done and no stars are given (you get them when you finish).', 'この レッスン を やめますか？「おわった」と ★ は つきません（さいご まで こたえると つきます）。'],
+  'nav.leaveLesson9': ['Stop this lesson? It won\'t be marked as done and no stars are given. The words you answered stay in your new practice record.', 'この レッスン を やめますか？「おわった」と ★ は つきません。こたえた ことば は あたらしい れんしゅう の きろく に のこります。'],
+  'nav.leaveSpeak': ['Stop this lesson? It won\'t be marked as done and no stars are given (you get them when you finish).', 'この レッスン を やめますか？「おわった」と ★ は つきません（さいご まで やると つきます）。'],
+  'nav.leaveSaved': ['Stop now? The {n} answers you gave are already saved.', 'やめますか？ こたえた {n}もん は もう きろく されて います。'],
+  'nav.leaveStart': ['Stop this mini quiz? "Cleared" is saved only when you finish it.', 'この ミニ クイズ を やめますか？「クリア」は さいご まで こたえると きろく されます。'],
+  'nav.leaveNoSave': ['Stop this quiz? This quiz is not saved.', 'この クイズ を やめますか？ この クイズ は きろく されません。'],
   'hd.back': ['Back', 'もどる'],
   'hd.home': ['Home', 'ホーム'],
   'tk.leaveQ': ['Stop this practice? The {n} answers you gave are already saved in your practice record. This practice\'s result screen won\'t be shown.', 'この れんしゅう を やめますか？ こたえた {n}もん は もう きろく されて います。この れんしゅう の けっか の がめん は でません。'],
   'tk.sumAll': ['You answered {n} questions.', '{n}もん こたえました。'],
   'tk.sumObj': ['correct (questions with one right answer)', 'せいかい（こたえ が ある もんだい）'],
   'tk.sumSelf': ['Your own check: {n} (could say {g} · not yet {b})', 'じぶん で えらんだ：{n}もん（いえた {g}・まだ {b}）'],
-  'tk.sumFirst': ['First try: {ok} / {n} correct', '1かいめ：せいかい {ok} / {n}'],
+  'tk.sumFirst': ['First try: {all} answered, {ok} / {n} correct', '1かいめ：{all}もん こたえて、せいかい {ok} / {n}'],
+  'tk.micOn': ['Listening… (tap to stop)', 'きいて います…（おすと とまる）'],
+  'tk.micSay': ['Say it now.', 'いま いって ください。'],
+  'tk.micNo': ['The mic can\'t be used on this device or browser. Say it out loud and choose below.', 'この たんまつ・ブラウザ では マイク を つかえません。こえ に だして、{下|した} で えらんで ください。'],
+  'tk.micAlt': ['You can also just choose below.', '{下|した} の ボタン で えらんでも いい です。'],
   'tk.sumRetry': ['Retry of the missed ones', 'まちがえた もんだい の もう いちど'],
   'tk.relGo': ['Word partners & phrases', 'くみあわせ と きまった いいかた'],
   'tk.nuDesc': ['Nuance: read the scene (who, where) and choose the best way to say it. More than one answer can be natural.', 'ニュアンス：{場面|ばめん}（だれ に・どこ で）を よんで、いちばん あう いいかた を えらびます。しぜん な こたえ が いくつ ある こと も あります。'],
@@ -2469,3 +2479,5 @@ Object.assign(window.CJ_I18N, {
   つたえるか:'伝(つた)えるか', つたえられる:'伝(つた)えられる', なんどか:'何度(なんど)か', なんども:'何度(なんど)も',
   かならずしも:'必(かなら)ずしも', かわりつづける:'変(か)わり続(つづ)ける'
 });
+// v134-p5：もどる の 確認・マイク の 案内
+(function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ たんまつ: '端末(たんまつ)', えらんでも: '選(えら)んでも', やめますか: '止(や)めますか' });

@@ -100,7 +100,12 @@
     } else html += '<p class="muted" style="text-align:center;">' + esc(t('map.tapHint')) + '</p>';
     bar.innerHTML = html;
   }
-  function startQuiz() { quiz = { order: CJ.shuffle(M.PREFS.map(p => p.id)).slice(0, CJ.quizN()), i: 0, score: 0, answered: null }; render(); $('quizBar').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function startQuiz() {
+    // v134-p5：端末 の 戻る・ヘッダー の ← で クイズ を とじて 地図 に。とちゅう なら 確認（この クイズ は 記録 しない）
+    CJ.pushView({ id: 'mq', leave: () => (quiz && (quiz.i > 0 || quiz.answered != null) && quiz.i < quiz.order.length) ? t('nav.leaveNoSave') : '', close: () => { quiz = null; render(); } });
+    startQuiz0();
+  }
+  function startQuiz0() { quiz = { order: CJ.shuffle(M.PREFS.map(p => p.id)).slice(0, CJ.quizN()), i: 0, score: 0, answered: null }; render(); $('quizBar').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
   function render() { renderMap(); renderDetail(); renderQuiz(); }
 
@@ -120,13 +125,13 @@
     CJ.speak(nameKana(byId[sel]));
     $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
-  $('quizBtn').addEventListener('click', () => { if (quiz) { quiz = null; render(); } else startQuiz(); });
+  $('quizBtn').addEventListener('click', () => { if (quiz) { quiz = null; CJ.popView('mq', render); } else startQuiz(); });
   document.addEventListener('click', e => {
     const b = e.target.closest('#detail [data-act], #quizBar [data-act]'); if (!b) return;
     if (b.dataset.act === 'learn') { const on = CJ.togglePref(sel); CJ.toast(t(on ? 'toast.learned' : 'toast.unlearned')); render(); }
     else if (b.dataset.act === 'next') { quiz.i++; quiz.answered = null; render(); }
     else if (b.dataset.act === 'again') startQuiz();
-    else if (b.dataset.act === 'close') { quiz = null; render(); }
+    else if (b.dataset.act === 'close') { quiz = null; CJ.popView('mq', render); }
   });
   document.addEventListener('cj:lang', render);
   render();

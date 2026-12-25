@@ -124,6 +124,7 @@
   }
 
   // ---- レッスン ／ テスト ----
+  function spLeave() { return (L && !L.end && (L.i > 0 || L.n > 0)) ? t('nav.leaveSpeak') : ''; }
   function start(uid, lid) {
     const ui = S.UNITS.findIndex(x => x.id === uid), u = S.UNITS[ui]; if (!u) return;
     let steps, l = null, mode = 'lesson';
@@ -141,6 +142,8 @@
     }
     L = { u, l, mode, steps, i: 0, ok: 0, n: 0, show: false, judged: null, heard: null, mic: false, end: false };
     render(); window.scrollTo({ top: 0 }); autoPlay();
+    // v134-p5：レッスン を 開いたら 履歴 を 1つ 足す（端末 の 戻る・ヘッダー の ← で 地図 に。答えた あと なら 確認）
+    CJ.pushView({ id: 'sp', leave: spLeave, close: () => { if (!L) return; const u0 = L.u; micTok++; CJ.abortListen(); L = null; CJ.closeSheet(false); toUnit(u0.id); } });
   }
   const cur = () => L.steps[L.i];
   function autoPlay() { const st = L && !L.end && cur(); if (st && st.k === 'shadow') setTimeout(() => CJ.speak(fp(st.x)[0]), 350); }
@@ -246,8 +249,8 @@
     if ((el = T('[data-unit]'))) { openUnit = openUnit === el.dataset.unit ? '' : el.dataset.unit; render(); return; }
     if ((el = T('[data-start]'))) { const [u, l] = el.dataset.start.split('|'); start(u, l); return; }
     if (!L) return;
-    if (T('[data-quit]')) { if (confirm(t('co.quitQ'))) { const u = L.u; micTok++; CJ.abortListen(); L = null; toUnit(u.id); } return; }
-    if (T('[data-map]')) { const u = L.u; L = null; toUnit(u.id); return; }
+    if (T('[data-quit]')) { const m = spLeave(); if (!m || confirm(m)) { const u = L.u; micTok++; CJ.abortListen(); L = null; CJ.popView('sp', () => toUnit(u.id)); } return; }
+    if (T('[data-map]')) { const u = L.u; L = null; CJ.popView('sp', () => toUnit(u.id)); return; }
     if (T('[data-again]')) { start(L.u.id, L.l ? L.l.id : 'test'); return; }
     if (L.end) return;
     if (T('[data-more]')) { const st = cur(); CJ.explain(moreSecs(st.x, st.k === 'switch' ? fc(st.x) : fp(st.x))); return; }

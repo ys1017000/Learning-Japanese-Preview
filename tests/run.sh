@@ -10,6 +10,7 @@ SRV=$!
 sleep 1
 python3 tests/pages.test.py || fail=1
 python3 tests/p3.test.py || fail=1
+python3 tests/p5.test.py || fail=1
 kill $SRV 2>/dev/null
 [ $fail = 0 ] && echo "ぜんぶ OK" || echo "NG が あります"
 exit $fail

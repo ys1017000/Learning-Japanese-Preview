@@ -218,6 +218,8 @@
      英語を見る → N 秒以内に日本語で言う → 答えを見る → 言えた／出なかった。2回目以降は出なかった文だけ（最大3回） */
   let st = null;
   // 答えは基本「ふつう」。答えのカードをタップすると「ていねい」（st.pol = true）
+  let direct = false;
+  const lv = () => (st && st.phase !== 'review' && st.phase !== 'roundEnd' && st.recN) ? t('nav.leaveSaved', { n: st.recN }) : '';
   function startDrill(title, keys, regs, slot, date) {
     const seen = new Set();
     const items = keys.map(k => ({ x: byKey[k], reg: 'c' })).filter(o => o.x && !seen.has(o.x.key) && seen.add(o.x.key));
@@ -225,6 +227,18 @@
     st = { marks: {}, title, slot, date: dt, focus: slot === 'lunch' ? CJ.focusOf(dt) : 'speak', items, round: 1, queue: CJ.shuffle(items), i: 0, res: [], hist: [], phase: 'card', shown: false, pol: false };
     $('menu').style.display = 'none'; $('drill').style.display = '';
     renderDrill(); window.scrollTo({ top: 0 });
+    // v134-p5：練習 を 開いたら 履歴 を 1つ 足す（端末 の 戻る・ヘッダー の ← で メニュー へ。答えた あと なら 確認）
+
+    if (direct) CJ.setLeaveGuard(lv);   // 文法 など から 直接 開いた：端末 の 戻る は 元 の ページ へ（ヘッダー の ← と 🏠 は 確認）
+    else CJ.pushView({ id: 'pr', leave: lv, close: () => exitDrill(true) });
+  }
+  // 練習 を 閉じる（✕・もどる・端末 の 戻る）。文法 など から 来た とき は そこ へ
+  function exitDrill(fromHistory) {
+    resetVoice(); st = null; if (direct) { direct = false; CJ.setLeaveGuard(null); }
+    const back = qs.get('back');
+    if (back && /^[a-z]+\.html/.test(back)) { location.href = back; return; }
+    if (fromHistory) { history.replaceState(null, '', 'practice.html'); renderMenu(); }
+    else CJ.popView('pr', () => { history.replaceState(null, '', 'practice.html'); renderMenu(); });
   }
   function itemKey(o) { return o.x.key + ':' + o.reg; }
   /* ---------- 型 の 練習：［A］に入る言葉を、選択肢からタップして選ぶ ----------
@@ -412,7 +426,7 @@
     const o = st.queue[st.i];
     st.res.push({ o, ok });
     st.combo = ok ? (st.combo || 0) + 1 : 0;   // 🌼 ふぅ：3回 つづけて 言えたら combo（その場 だけ。保存 しない）
-    if (st.round === 1) CJ.recordPrac(o.x.key, ok);
+    if (st.round === 1) { CJ.recordPrac(o.x.key, ok); st.recN = (st.recN || 0) + 1; }   // recN：やめる とき の 確認 の 数（v134-p5）
     if (ok && !st.marks[o.x.key]) st.marks[o.x.key] = st.round === 1 ? 'o' : 'a';   // ◎ 1回目 で 言えた ／ △ あと で 言えた
     const said = CJ.regForm(o.x, st.pol);   // ❌ の とき シート に 出す 答え（いま 見て いた ていねい／ふつう）
     // v125：シート が 出て いる あいだ は、画面 の カード は まえ の 問題 の まま。タップ で ていねい ⇔ ふつう を 切りかえても 次 に すすまない
@@ -518,12 +532,8 @@
     else if (a === 'next') { const miss = st.res.filter(r => !r.ok).map(r => { delete r.o.opts; return r.o; }); st.round++; st.queue = CJ.shuffle(miss); st.i = 0; st.res = []; st.phase = 'card'; renderDrill(); window.scrollTo({ top: 0 }); }
     else if (a === 'end') { st.phase = 'review'; saveMarks(); renderDrill(); }
     else if (a === 'again') { st.round = 1; st.queue = CJ.shuffle(st.items); st.i = 0; st.res = []; st.hist = []; st.marks = {}; st.phase = 'card'; st.slot = null; renderDrill(); window.scrollTo({ top: 0 }); }
-    else if (a === 'quit' || a === 'back') {
-      resetVoice(); st = null;
-      const back = qs.get('back');   // 文法 など から 来た とき は そこ へ もどる
-      if (back && /^[a-z]+\.html/.test(back)) { location.href = back; return; }
-      history.replaceState(null, '', 'practice.html'); renderMenu();
-    }
+    else if (a === 'quit') { const m = lv(); if (!m || confirm(m)) exitDrill(false); }
+    else if (a === 'back') exitDrill(false);   // 文法 など から 来た とき は そこ へ もどる
   });
   $('slots').addEventListener('click', e => {
     const b = e.target.closest('[data-slot]'); if (!b) return;
@@ -555,7 +565,7 @@
   // ?pt=型ID：その型の文を ぜんぶ 練習（日替わりの記録には入れない）
   if (qs.get('pt')) { location.replace('pattern.html?p=' + encodeURIComponent(qs.get('pt'))); return; }
   if (gr) {
-    const keys = [], regs = [];
+    const keys = [], regs = []; direct = true;
     gr.ex.forEach((e, i) => { keys.push('gr:' + gr.id + ':' + i); regs.push('c'); });
     startDrill('🧩 ' + gr.tag, keys, regs, null);
     const fq = qs.get('f'); if (fq && CJ.FOCUS_ICON[fq]) { st.focus = fq; renderDrill(); }   // 文法 から：話す・聞く・読む

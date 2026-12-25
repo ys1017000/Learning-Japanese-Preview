@@ -188,9 +188,12 @@
       '<button class="btn" data-a="start" style="margin-top:0.9rem;">' + esc(t('sw.start', { n: ROUND })) + '</button>';
   }
 
+  function swLeave() { return (st && st.i < st.q.length && st.res.length) ? t('nav.leaveSaved', { n: st.res.length }) : ''; }
   function start() {
     st = { q: buildQueue(), i: 0, res: [], shown: false, pick: -1, opts: null, vres: null };
     render();
+    // v134-p5：練習 を 開いたら 履歴 を 1つ 足す（端末 の 戻る・ヘッダー の ← で 設定 の 画面 へ。答えた あと なら 確認）
+    CJ.pushView({ id: 'sw', leave: swLeave, close: () => { CJ.abortListen(); renderSetup(); } });
   }
 
   function render() {
@@ -290,8 +293,8 @@
     }
     const a = b.dataset.a;
     if (a === 'start') start();
-    else if (a === 'setup') renderSetup();
-    else if (a === 'quit') { CJ.abortListen(); renderSetup(); }
+    else if (a === 'setup') CJ.popView('sw', renderSetup);
+    else if (a === 'quit') { const m = swLeave(); if (!m || confirm(m)) { CJ.abortListen(); CJ.popView('sw', renderSetup); } }
     else if (a === 'show') { CJ.abortListen(); st.shown = true; render(); CJ.autoSpeak(toF(st.q[st.i].it)[0]); }
     else if (a === 'voice') voice();
     else if (a === 'next') grade(st.opts[st.pick].ok);

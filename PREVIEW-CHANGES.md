@@ -1,3 +1,9 @@
+## v134-p5（2026-12-25、Claude：P3d 実機再修正・戻る導線）
+- なに：会話の 🎙️ を speak と同じ動きに（⏹・途中の文・停止・8秒で自動停止・理由と案内・解放）、並べる問題の2回押しで二重に数えない、再挑戦のあとの1回目の数、ページの中の画面の戻る（共通の CJ.pushView：コース・スピーキング・今日の練習・言いかえ・クイズ・マイことば・はじめの一歩・地図・聞きとり）と保存の内容どおりの確認、おしらせ1件。テスト tests/p5.test.py
+- なぜ：v134-p4 の実機確認（Android）の 3 NG と、承認された戻る導線の残り（HANDOFF）
+- ファイル：common.js、qkit.js、course.html、speak.html、practice.html、switch.html、quiz.html、mywords.html、start.html、map.html、listen.html、i18n.js、news-data.js、sw.js、tests/（p5.test.py 新、run.sh）、docs/P3E-REPORT.md
+- 本番へ：まだ（v134-p1〜p4 といっしょに。実機確認のあと。戻る導線は多くのページに効くので、本番に入れる前に実機で確認）
+
 ## 管理資料 v134-p4実機確認（2026-12-25、版据え置き）
 - なに：実機結果と次の作業指示を記録
 - なぜ：マイク・集計の残課題と戻る操作の統一のため

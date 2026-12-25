@@ -132,7 +132,12 @@
 
   /* ---------- 練習 画面 ---------- */
   const STEPS = ['ll.s1', 'll.s2', 'll.s3', 'll.s4', 'll.s5'];
-  function openP(p) { keepAwake(true); cur = p; step = 0; pos = 0; picks = new Set(); checked = false; showEn = false; listenedOnce = false; opts = makeOpts(p); render(); window.scrollTo(0, 0); }
+  function openP(p) {   // v134-p5：一覧 から 開いた とき だけ 履歴 を 足す（戻る で 一覧 へ）。?id= で 直接 来た とき は 戻る で 元 の ページ へ
+    if (!directOpen) CJ.pushView({ id: 'll', close: () => { history.replaceState(history.state, '', 'listen.html'); renderList(); } });
+    directOpen = false; openP0(p);
+  }
+  let directOpen = false;
+  function openP0(p) { keepAwake(true); cur = p; step = 0; pos = 0; picks = new Set(); checked = false; showEn = false; listenedOnce = false; opts = makeOpts(p); render(); window.scrollTo(0, 0); }
   // ③ の チップ：この 文 の 形容詞・副詞（動詞 は 形 が かわりやすい ので 入れない）＋ 出てこない ことば
   function makeOpts(p) {
     const ts = targets(p).filter(k => KIND(W[k]) !== 'verb');
@@ -246,7 +251,7 @@
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset;
     if (d.open) return openP(DATA.find(p => p.id === d.open));
-    if (d.back) { history.replaceState(null, '', 'listen.html'); return renderList(); }
+    if (d.back) { CJ.popView('ll', () => { history.replaceState(history.state, '', 'listen.html'); renderList(); }); return; }
     if (d.step != null) { stop(); step = Number(d.step); if (step === 1 && pos >= cur.s.length) pos = 0; render(); window.scrollTo(0, 0); return; }
     if (d.wsay) { stop(); CJ.speak(d.wsay); return; }
     if (d.wordsall) { playWords(targets(cur), false); return; }
@@ -274,7 +279,7 @@
   document.addEventListener('cj:kanji', () => { if (!playing) (cur ? render() : renderList()); });   // ひらがな／ふりがな／漢字 を かえたら 描き直す
 
   const qid = new URLSearchParams(location.search).get('id');
-  if (qid && DATA.some(p => p.id === qid)) openP(DATA.find(p => p.id === qid)); else renderList();
+  if (qid && DATA.some(p => p.id === qid)) { directOpen = true; openP(DATA.find(p => p.id === qid)); } else renderList();
 })();
 </script>
 </body>

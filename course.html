@@ -412,7 +412,12 @@
     Object.assign(L, { qs, i: 0, base: qs.length, miss: 0, first: 0, combo: 0, picked: null, tile: [], mDone: [], mSel: null, mBad: null, retried: new Set(), uid, lid });
     render(); window.scrollTo({ top: 0 });
     autoPlay();
+    // v134-p5：レッスン を 開いたら 履歴 を 1つ 足す（端末 の 戻る・ヘッダー の ← で 地図 に もどる。答えた あと なら 確認）
+    CJ.pushView({ id: 'co', leave: coLeave, close: () => { if (!L) return; const u0 = L.u; L = null; CJ.closeSheet(false); toUnit(u0.id); } });
   }
+  // やめる とき の 文：★ と「おわった」は 最後 まで で つく。u9 だけ 答えた ことば が 新しい 練習 の 記録 に 残る
+  function coLeave() { return (L && !L.end && (L.i > 0 || L.picked !== null || (L.tile && L.tile.length) || (L.mDone && L.mDone.length))) ? coLeaveMsg() : ''; }
+  function coLeaveMsg() { return t(L && L.u && L.u.id === 'u9' && window.CJ_REC ? 'nav.leaveLesson9' : 'nav.leaveLesson'); }
   function autoPlay() { const q = L && !L.end && L.qs[L.i]; if (q && !L.intro && (q.kind === 'klisten' || q.kind === 'listen' || q.kind === 'tiles' || q.kind === 'order')) setTimeout(() => CJ.speak(q.x[0]), 350); }
   // 🧠 新しい 学習 記録（v134-p1、P2 の 基盤。いま は 索引 の ある ことば＝u9 だけ）。★・解放・テスト・srs には かかわらない
   const REC_SKILL = { ja2en: 'c:know', listen: 'c:know', en2ja: 'c:recall', tiles: 'c:recall' };
@@ -454,8 +459,8 @@
     if ((el = T('[data-unit]'))) { openUnit = openUnit === el.dataset.unit ? '' : el.dataset.unit; render(); return; }
     if ((el = T('[data-start]'))) { const [u, l] = el.dataset.start.split('|'); start(u, l, 'lesson'); return; }
     if ((el = T('[data-skip]'))) { start(el.dataset.skip, null, 'skip'); return; }
-    if (T('[data-quit]')) { if (confirm(t('co.quitQ'))) { const u = L.u; L = null; CJ.closeSheet(false); toUnit(u.id); } return; }
-    if (T('[data-map]')) { const u = L.u; L = null; toUnit(u.id); return; }   // v126：おえた ユニット の 位置 に もどる
+    if (T('[data-quit]')) { const m = coLeave(); if (!m || confirm(m)) { const u = L.u; L = null; CJ.closeSheet(false); CJ.popView('co', () => toUnit(u.id)); } return; }
+    if (T('[data-map]')) { const u = L.u; L = null; CJ.popView('co', () => toUnit(u.id)); return; }   // v126：おえた ユニット の 位置 に もどる
     if (T('[data-again]')) { start(L.uid, L.lid, L.mode); return; }
     if (T('[data-goq]') && L && L.intro) { L.intro = false; render(); autoPlay(); window.scrollTo({ top: 0 }); return; }
     if (!L || L.end || L.intro) return;

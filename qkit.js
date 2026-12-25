@@ -90,18 +90,18 @@
   }
   const NUM = ['いち', 'に', 'さん', 'よん'];   // 聴解 の 選択肢 の 番号 の 読み
   let current = null;   // いま の 練習（戻る 操作 で 止める ため）
-  function stop() { if (current) { current.dead = true; current = null; } playTok++; playing = false; try { CJ.headerProgress(0, 0); } catch (e) {} try { CJ.stopSpeak(); CJ.closeSheet(false); } catch (e) {} }
+  function stop() { if (current) { current.dead = true; if (current.mic) { current.mic = false; try { CJ.abortListen(); } catch (e) {} } current = null; } playTok++; playing = false; try { CJ.headerProgress(0, 0); } catch (e) {} try { CJ.stopSpeak(); CJ.closeSheet(false); } catch (e) {} }
   const canSpeak = () => !!window.speechSynthesis;   // 機械 の 声 が ない（録音 も ない）→ はじめ から 台本 の 練習
 
   // ---- 1回 の 練習 ----
   // opts: { box, list, title, kind: 'jlpt'|'talk', onEnd(sum), banner }
   function run(opts) {
     stop();
-    const S = { i: 0, list: opts.list.slice(), res: [], picked: null, combo: 0, retried: false, dead: false, ord: [] };
+    const S = { i: 0, list: opts.list.slice(), res: [], picked: null, combo: 0, retried: false, dead: false, ord: [], finI: -1, mic: false };
     current = S;
     const box = opts.box;
     const draw = () => {
-      if (S.dead) return; CJ.stopSpeak();
+      if (S.dead) return; CJ.stopSpeak(); if (S.mic) { S.micTok++; S.mic = false; try { CJ.abortListen(); } catch (e) {} }
       S.done = S.i >= S.list.length;
       if (S.done && !S.first) S.first = summary();   // 1回目 の 結果（再挑戦 と 分ける）
       box.innerHTML = S.done ? endHtml() : qHtml(S.list[S.i]); bind(); window.scrollTo(0, 0);
@@ -173,7 +173,8 @@
         '<div class="qk-hint" data-no-kj data-no-ruby' + (q.hintOpen ? '' : ' hidden') + '>💡 ' + q.model.map(m => jp(m)).join(' ／ ') + '</div>' +
         '<div class="btn-row">' + (q.hintOpen ? '' : '<button type="button" class="btn btn-secondary" data-qk-hint>💡 ' + esc(t('tk.hint')) + '</button>') +
         (CJ.recognitionSupported ? '<button type="button" class="btn btn-secondary" data-qk-mic>🎙️ ' + esc(t('tk.mic')) + '</button>' : '') + '</div>' +
-        '<p class="muted qk-heard" data-qk-heard></p>' +
+        // 🎙️ は 任意。対応 して いない 端末 では はじめ から 案内 を 出す（ボタン が ない だけ に しない）
+        '<p class="muted qk-heard" data-qk-heard>' + (CJ.recognitionSupported ? '' : '🎙️ ' + esc(t('tk.micNo'))) + '</p>' +
         '<p class="qk-prompt">' + esc(t('tk.selfQ')) + '</p><div class="options qk-self">' + SELF.map(r => '<button type="button" class="option-btn" data-qk-self="' + r + '">' + esc(t('tk.s.' + r)) + '</button>').join('') + '</div>' +
         '<p class="muted qk-note">' + esc(t('tk.selfNote')) + '</p>';
     }
@@ -181,8 +182,8 @@
     function bind() {
       const $q = sel => box.querySelector(sel), q = S.list[S.i];
       if (!q) {
-        const rw = $q('[data-qk-retry]'); if (rw) rw.onclick = () => { S.list = S.res.filter(r => r.ok === false).map(r => r.q); S.i = 0; S.res = []; S.retried = true; draw(); };
-        const ag = $q('[data-qk-again]'); if (ag) ag.onclick = () => { S.i = 0; S.res = []; S.first = null; S.retried = false; S.list = opts.list.slice(); draw(); };
+        const rw = $q('[data-qk-retry]'); if (rw) rw.onclick = () => { S.list = S.res.filter(r => r.ok === false).map(r => r.q); S.i = 0; S.finI = -1; S.res = []; S.retried = true; draw(); };
+        const ag = $q('[data-qk-again]'); if (ag) ag.onclick = () => { S.i = 0; S.finI = -1; S.res = []; S.first = null; S.retried = false; S.list = opts.list.slice(); draw(); };
         const b = $q('[data-qk-back]'); if (b) b.onclick = () => opts.onEnd && opts.onEnd(summary(), false); return; }
       box.querySelectorAll('[data-qk-opt]').forEach(b => { b.onclick = () => pick(q, S.ord[+b.dataset.qkOpt]); });
       const pl = $q('[data-qk-play]');
@@ -202,9 +203,27 @@
       const hb = $q('[data-qk-hint]'); if (hb) hb.onclick = () => { S.st.hint = true; $q('.qk-hint').hidden = false; hb.remove(); };
       if (q.hintOpen) S.st.hint = true;
       const mic = $q('[data-qk-mic]');
-      if (mic) mic.onclick = () => { const out = $q('[data-qk-heard]'); out.textContent = '🎙️ …';
-        CJ.listen({ onFinal: c => { out.textContent = '🎙️ ' + t('tk.heard') + ' ' + ((c && c[0]) || ''); out.setAttribute('data-no-kj', ''); }, onError: m => { out.textContent = m; }, onState: () => {} }); };
+      if (mic) mic.onclick = () => micToggle(mic, $q('[data-qk-heard]'));
       box.querySelectorAll('[data-qk-self]').forEach(b => { b.onclick = () => self(q, b.dataset.qkSelf); });
+    }
+    // 🎙️ マイク：押す → 「聞いています」と ⏹（もう一度 押す と 止める）、聞こえた 文 を その 場 で 出す、8秒 で 自動 で 止める。
+    //   合否 は 決めない（自己評価 の ボタン で 進む）。許可 が ない・聞こえない・使えない とき は 理由 と「自分 で 選んで」の 案内。
+    //   音声 は アプリ に 保存 しない（ブラウザ の 音声 認識 を 使う。スピーキング と 同じ）
+    function micToggle(btn, out) {
+      if (S.mic) { CJ.stopListen(); return; }
+      const tok = S.micTok = (S.micTok || 0) + 1, qi = S.i;
+      const alive = () => !S.dead && S.i === qi && tok === S.micTok;
+      const setBtn = on => { S.mic = on; btn.classList.toggle('on', on); btn.textContent = on ? '⏹ ' + t('tk.micOn') : '🎙️ ' + t('tk.mic'); };
+      // 案内 は 漢字 表示 に する、聞こえた 文 は data-no-kj（「うん」→「運」に しない）
+      const show = (msg, said) => { out.innerHTML = '🎙️ ' + esc(msg) + (said != null ? ' <span data-no-kj>' + esc(said) + '</span>' : ''); };
+      show('…');
+      const r = CJ.listen({
+        onState: on => { if (!alive()) return; setBtn(on); if (on) { show(t('tk.micSay')); clearTimeout(S.micTimer); S.micTimer = setTimeout(() => { if (alive() && S.mic) CJ.stopListen(); }, 8000); } else clearTimeout(S.micTimer); },
+        onInterim: s => { if (alive()) show('', s); },
+        onFinal: c => { if (alive()) show(t('tk.heard'), (c && c[0]) || ''); },
+        onError: m => { if (alive()) show(m + ' ' + t('tk.micAlt')); }
+      });
+      if (!r) { setBtn(false); show(t('tk.micNo')); }
     }
     function playAll(q, done) {
       // 選択肢 を 音声 で 出す とき は、画面 の 順 に「いち … に … さん …」と 番号 も 読む（番号 の あと と 選択肢 の あと に 間）
@@ -256,7 +275,9 @@
       finishQ(q, null, r, S.st.hint ? CJ_REC.F.HINT : 0, '');
     }
     function finishQ(q, ok, result, flags, extra, noRec) {
-      if (S.dead) return;
+      if (S.dead || S.finI === S.i) return;   // 同じ 問題 を 2回 記録 しない（2回 押した とき）
+      S.finI = S.i;
+      if (S.mic) { S.micTok++; S.mic = false; try { CJ.abortListen(); } catch (e) {} }   // 答えたら マイク を 止める
       let saved = null;
       if (!noRec) saved = rec(q.tgt, q.sk, result, flags);
       S.res.push({ q, ok, result, rec: !noRec && saved && saved.saved !== false, hint: !!(flags & CJ_REC.F.HINT) });
@@ -285,7 +306,7 @@
     function endHtml() {
       const s = summary(), wrong = s.n - s.ok, f = S.retried ? S.first : null;
       return '<div class="card co-end" data-qk-sum="' + esc(JSON.stringify({ all: s.all, n: s.n, ok: s.ok, self: s.self, selfGood: s.selfGood, notRec: s.notRec, retry: !!f })) + '">' + CJ.fuu(wrong ? 'happy' : 'cheer', 96) +
-        (f ? '<p class="muted" style="text-align:center;">' + esc(t('tk.sumFirst', { ok: f.ok, n: f.n })) + '</p><p style="text-align:center;font-weight:700;">🔁 ' + esc(t('tk.sumRetry')) + '</p>' : '') +
+        (f ? '<p class="muted" style="text-align:center;">' + esc(t('tk.sumFirst', { all: f.all, ok: f.ok, n: f.n })) + '</p><p style="text-align:center;font-weight:700;">🔁 ' + esc(t('tk.sumRetry')) + '</p>' : '') +
         '<p class="muted" style="text-align:center;">' + esc(t('tk.sumAll', { n: s.all })) + '</p>' +
         (s.n ? '<div class="score-big">' + s.ok + ' / ' + s.n + '</div><p class="muted" style="text-align:center;margin-top:-.4rem;">' + esc(t('tk.sumObj')) + '</p>' : '') +
         (s.self ? '<p style="text-align:center;">🗣️ ' + esc(t('tk.sumSelf', { n: s.self, g: s.selfGood, b: s.self - s.selfGood })) + '</p>' : '') +

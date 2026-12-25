@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v134-p5', d: [2026, 12, 25], icon: '↩️',
+      title: 'The back button now closes the screen you are on',
+      titleJa: 'もどる で いま の がめん を とじる ように なりました',
+      text: 'In lessons, quizzes and practice, the back button goes to the previous screen. If you stop in the middle, the app tells you what is already saved. In café conversations, the 🎙️ button now shows when it is listening.',
+      textJa: 'レッスン・クイズ・れんしゅう で、もどる を おすと ひとつ まえ の がめん に もどります。とちゅう で やめる とき は、なにが きろく されて いるか を おしらせ します。カフェ の かいわ の 🎙️ は、きいて いる あいだ が わかる ように なりました。' },
     { id: 'v134-p2', d: [2026, 12, 25], icon: '☕', link: 'talk.html',
       title: 'Try: café conversations and JLPT-style practice',
       titleJa: 'ためし：カフェ の かいわ と JLPT の かたち の れんしゅう',
