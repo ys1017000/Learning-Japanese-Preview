@@ -122,7 +122,13 @@
   "cd:cafe-pref": "fe1984fd",
   "cd:cafe-pay": "25155523",
   "cd:cafe-again": "4d448b79",
-  "cd:cafe-friend": "97cb1cea"
+  "cd:cafe-friend": "97cb1cea",
+  "n:which": "670b1048",
+  "n:water": "b2aa3595",
+  "n:point": "a17699d9",
+  "n:bill": "26d2306a",
+  "n:again": "ca7d4688",
+  "n:friend": "95005044"
  }
 };
 })();

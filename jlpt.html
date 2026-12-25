@@ -53,14 +53,20 @@
     box.querySelectorAll('[data-sec]').forEach(b => { b.onclick = () => start(J.Q.filter(q => J.SEC.find(s => s.id === b.dataset.sec).fmts.includes(q.fmt))); });
     box.querySelector('[data-rev]').onclick = () => start(QK.queue(J.Q, keyOf).order.slice(0, 8));
   }
+  // 画面：一覧 → 練習。練習 を 始める とき に 履歴 を 1つ 足す（Android の 戻る・画面 の「← もどる」で 一覧 へ）
   function start(list) {
     list.forEach(q => { q.fmtName = QK.tx(J.FMT[q.fmt]); });
-    QK.run({ box, list, banner: t('jp3.bannerShort'), kind: 'jlpt', onEnd: () => { if (location.hash) history.replaceState(null, '', location.pathname); home(); } });
+    history.pushState({ v: 'run' }, '', '#run');
+    QK.run({ box, list, banner: t('jp3.bannerShort'), kind: 'jlpt', onEnd: () => { if (history.state && history.state.v === 'run') history.back(); else home(); } });
   }
-  function fromHash() { const m = /^#sec=(\w+)/.exec(location.hash); const sec = m && J.SEC.find(s => s.id === m[1]); if (sec) { start(J.Q.filter(q => sec.fmts.includes(q.fmt))); return true; } return false; }
-  document.addEventListener('cj:lang', () => { if (!box.querySelector('.qk-card')) home(); });
-  document.addEventListener('cj:level', () => { if (!box.querySelector('.qk-card')) home(); });
-  if (!fromHash()) home();
+  window.addEventListener('popstate', () => { QK.stop(); if (location.hash === '#run') history.replaceState({ v: 'home' }, '', location.pathname); home(); });
+  document.addEventListener('cj:lang', () => { if (!QK.running()) home(); });
+  document.addEventListener('cj:level', () => { if (!QK.running()) home(); });
+  // #sec=moji などから 来た とき：一覧 を 下 に しいて から 練習 を 始める（戻る で 一覧 に）
+  const m = /^#sec=(\w+)/.exec(location.hash), sec0 = m && J.SEC.find(s => s.id === m[1]);
+  history.replaceState({ v: 'home' }, '', location.pathname);
+  home();
+  if (sec0) start(J.Q.filter(q => sec0.fmts.includes(q.fmt)));
 })();
 </script>
 </body>

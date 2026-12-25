@@ -75,28 +75,35 @@
 
   // ---- 音声：台本 の 行 を 順 に 流す。最後 まで 流れたら done(true)。出せない → done(false) ----
   let playTok = 0;
+  // lines の 1つ は 文字列 か { s, gap }（gap ＝ その あと の 間、ミリ秒）
+  let playing = false;
   function playLines(lines, done) {
-    const tok = ++playTok; let i = 0;
+    const tok = ++playTok; let i = 0; playing = true;
     const next = () => {
       if (tok !== playTok) return;
-      if (i >= lines.length) { done && done(true); return; }
-      const s = read(lines[i++]);
-      const ok = CJ.speak(s, false, () => setTimeout(next, 350));
-      if (!ok) { playTok++; done && done(false); }
+      if (i >= lines.length) { playing = false; done && done(true); return; }
+      const L = lines[i++], s = read(typeof L === 'string' ? L : L.s), gap = typeof L === 'string' ? 350 : (L.gap || 350);
+      const ok = CJ.speak(s, false, () => setTimeout(next, gap));
+      if (!ok) { playTok++; playing = false; done && done(false); }
     };
     next();
   }
+  const NUM = ['いち', 'に', 'さん', 'よん'];   // 聴解 の 選択肢 の 番号 の 読み
+  let current = null;   // いま の 練習（戻る 操作 で 止める ため）
+  function stop() { if (current) { current.dead = true; current = null; } playTok++; playing = false; try { CJ.stopSpeak(); CJ.closeSheet(false); } catch (e) {} }
   const canSpeak = () => !!window.speechSynthesis;   // 機械 の 声 が ない（録音 も ない）→ はじめ から 台本 の 練習
 
   // ---- 1回 の 練習 ----
   // opts: { box, list, title, kind: 'jlpt'|'talk', onEnd(sum), banner }
   function run(opts) {
-    const S = { i: 0, list: opts.list.slice(), res: [], picked: null, combo: 0, retried: false };
+    stop();
+    const S = { i: 0, list: opts.list.slice(), res: [], picked: null, combo: 0, retried: false, dead: false, ord: [] };
+    current = S;
     const box = opts.box;
-    const draw = () => { CJ.stopSpeak(); box.innerHTML = S.i >= S.list.length ? endHtml() : qHtml(S.list[S.i]); bind(); window.scrollTo(0, 0); };
+    const draw = () => { if (S.dead) return; CJ.stopSpeak(); box.innerHTML = S.i >= S.list.length ? endHtml() : qHtml(S.list[S.i]); bind(); window.scrollTo(0, 0); };
 
     function head(q) {
-      return '<div class="qk-top"><button type="button" class="tiny-btn" data-qk-quit>✕ ' + esc(t('tk.quit')) + '</button><span class="muted">' + (S.i + 1) + ' / ' + S.list.length + '</span></div>' +
+      return '<div class="qk-top"><button type="button" class="tiny-btn" data-qk-quit aria-label="' + esc(t('tk.back')) + '">← ' + esc(t('tk.back')) + '</button><span class="muted">' + (S.i + 1) + ' / ' + S.list.length + '</span></div>' +
         '<div class="progress"><div style="width:' + Math.round(S.i / S.list.length * 100) + '%"></div></div>' +
         (opts.banner ? '<p class="qk-banner muted">' + esc(opts.banner) + '</p>' : '') +
         (q.fmtName ? '<div class="qk-fmt">' + q.fmtName + '</div>' : '') +
@@ -104,12 +111,24 @@
     }
     function qHtml(q) {
       S.picked = null; S.st = { plays: 0, played: false, script: false, hint: false, built: [] };
-      QK.cur = q;   // テスト と 画面 の ため の いま の 問題（保存 しない）
+      S.ord = order(q);
+      QK.cur = q; QK.ord = S.ord;   // テスト と 画面 の ため の いま の 問題・表示 の 順（保存 しない）
       let h = '<div class="card qk-card" data-qid="' + esc(q.id) + '">' + head(q);
       if (q.type === 'say') h += sayHtml(q);
       else if (q.type === 'tiles') h += tilesHtml(q);
       else h += choiceHtml(q);
       return h + '<div id="qkAfter"></div></div>';
+    }
+    // 選択肢 の 表示 の 順（元 の 番号 の 並び）。正解 も 誤答 も まぜる。q.fixedOrder の とき だけ そのまま
+    //   ★ の 組み立て・並べる 問題 は、正しい 語順 の まま 出さない
+    function order(q) {
+      const n = q.type === 'tiles' ? q.pieces.length : (q.type === 'star' ? q.pieces : (q.optsTx || q.opts || [])).length;
+      const id = Array.from({ length: n }, (_, i) => i);
+      if (q.fixedOrder || n < 2) return id;
+      const bad = q.type === 'star' ? [q.order.join(',')] : q.type === 'tiles' ? q.orders.map(o => o.join(',')) : [];
+      let o = CJ.shuffle(id);
+      for (let k = 0; k < 20 && bad.includes(o.join(',')); k++) o = CJ.shuffle(id);
+      return o;
     }
     // 問題 の 中身（ここ は 決まった 表記）
     function body(q) {
@@ -129,16 +148,18 @@
         (q.audio.ask ? '<div class="qk-line qk-ask">❓ ' + jp(q.audio.ask) + '</div>' : '') + '</div>' +
         '<p class="muted qk-note" data-qk-anote>' + esc(t('tk.ttsNote')) + '</p></div>';
     }
-    const optLabel = (q, o, k) => q.audio && q.audio.optAudio ? '<b>' + (k + 1) + '</b><span class="qk-otext" hidden> ' + jp(o) + '</span>' : jp(o, { plain: q.fmt === 'hyoki' });
+    // p ＝ 画面 の 上 から の 位置、o ＝ 元 の 番号。聴解 の 番号（1〜3）は 画面 の 位置 で、読み上げ も この 順
+    const optLabel = (q, txt, p) => q.audio && q.audio.optAudio ? '<b>' + (p + 1) + '</b><span class="qk-otext" hidden> ' + jp(txt) + '</span>' : jp(txt, { plain: q.fmt === 'hyoki' });
+    const optBtn = (p, o, inner) => '<button type="button" class="option-btn qk-opt" data-qk-opt="' + p + '" data-qk-o="' + o + '">' + inner + '</button>';
     function choiceHtml(q) {
       const opts = q.type === 'star' ? q.pieces : q.opts;
       // optsTx ＝ 意味 を 選ぶ 問題（英語／ひらがな の 説明）。ここ は ふつう の 表示（自動 の 漢字・ふりがな あり）
-      if (q.optsTx) return body(q) + '<div class="options qk-opts">' + q.optsTx.map((o, k) => '<button type="button" class="option-btn qk-opt" data-qk-opt="' + k + '">' + tx(o) + '</button>').join('') + '</div>';
-      return body(q) + '<div class="options qk-opts" data-no-kj data-no-ruby>' + opts.map((o, k) => '<button type="button" class="option-btn qk-opt" data-qk-opt="' + k + '">' + optLabel(q, o, k) + '</button>').join('') + '</div>';
+      if (q.optsTx) return body(q) + '<div class="options qk-opts">' + S.ord.map((o, p) => optBtn(p, o, tx(q.optsTx[o]))).join('') + '</div>';
+      return body(q) + '<div class="options qk-opts" data-no-kj data-no-ruby>' + S.ord.map((o, p) => optBtn(p, o, optLabel(q, opts[o], p))).join('') + '</div>';
     }
     function tilesHtml(q) {
       return body(q) + '<div class="qk-build" data-no-kj data-no-ruby data-qk-built></div>' +
-        '<div class="qk-tiles" data-no-kj data-no-ruby>' + q.shuf.map(k => '<button type="button" class="ll-chip qk-tile" data-qk-tile="' + k + '">' + jp(q.pieces[k]) + '</button>').join('') + '</div>' +
+        '<div class="qk-tiles" data-no-kj data-no-ruby>' + S.ord.map(k => '<button type="button" class="ll-chip qk-tile" data-qk-tile="' + k + '">' + jp(q.pieces[k]) + '</button>').join('') + '</div>' +
         '<div class="btn-row"><button type="button" class="btn btn-secondary" data-qk-clear>↺ ' + esc(t('tk.clear')) + '</button><button type="button" class="btn" data-qk-check disabled>' + esc(t('tk.check')) + '</button></div>';
     }
     function sayHtml(q) {
@@ -158,7 +179,7 @@
       if (!q) { const a = $q('[data-qk-again]'); if (a) a.onclick = () => { S.i = 0; S.res = []; S.list = opts.list.slice(); draw(); };
         const rw = $q('[data-qk-retry]'); if (rw) rw.onclick = () => { S.list = S.res.filter(r => r.ok === false).map(r => r.q); S.i = 0; S.res = []; S.retried = true; draw(); };
         const b = $q('[data-qk-back]'); if (b) b.onclick = () => opts.onEnd && opts.onEnd(summary(), false); return; }
-      box.querySelectorAll('[data-qk-opt]').forEach(b => { b.onclick = () => pick(q, +b.dataset.qkOpt); });
+      box.querySelectorAll('[data-qk-opt]').forEach(b => { b.onclick = () => pick(q, S.ord[+b.dataset.qkOpt]); });
       const pl = $q('[data-qk-play]');
       if (pl) {
         const autoScript = () => { showScript(q, true); };
@@ -181,7 +202,9 @@
       box.querySelectorAll('[data-qk-self]').forEach(b => { b.onclick = () => self(q, b.dataset.qkSelf); });
     }
     function playAll(q, done) {
-      const lines = q.audio.lines.map(l => l.s).concat(q.audio.ask ? [q.audio.ask] : []).concat(q.audio.optAudio ? q.opts.map(o => o) : []);
+      // 選択肢 を 音声 で 出す とき は、画面 の 順 に「いち … に … さん …」と 番号 も 読む（番号 の あと と 選択肢 の あと に 間）
+      const lines = q.audio.lines.map(l => ({ s: l.s, gap: 500 })).concat(q.audio.ask ? [{ s: q.audio.ask, gap: 900 }] : []);
+      if (q.audio.optAudio) S.ord.forEach((o, p) => { lines.push({ s: NUM[p], gap: 450 }); lines.push({ s: q.opts[o], gap: 1000 }); });
       playLines(lines, done);
     }
     function showScript(q, auto) {
@@ -203,18 +226,23 @@
       if (S.picked !== null) return;
       if (q.audio && !S.st.played && !S.st.script) { CJ.toast(t('tk.playFirst')); return; }
       S.picked = k;
-      const okSet = q.ok || [q.ans], ok = okSet.includes(k);
-      box.querySelectorAll('[data-qk-opt]').forEach(b => { const i = +b.dataset.qkOpt; b.disabled = true; if (okSet.includes(i)) b.classList.add('correct'); else if (i === k) b.classList.add('wrong'); });
+      const okSet = q.grades ? q.grades.map((g, i) => (g === 'best' || g === 'ok') ? i : -1).filter(i => i >= 0) : (q.ok || [q.ans]), ok = okSet.includes(k);
+      box.querySelectorAll('[data-qk-opt]').forEach(b => { const i = S.ord[+b.dataset.qkOpt]; b.disabled = true; if (okSet.includes(i)) b.classList.add('correct'); else if (i === k) b.classList.add('wrong'); });
       box.querySelectorAll('.qk-otext').forEach(e => { e.hidden = false; });
       const sc = box.querySelector('.qk-script'); if (sc) sc.hidden = false;
       // 聴解：音声 を 最後 まで 流して、台本 を 見ず に 答えた とき だけ 記録
       let noRec = false, flags = 0;
       if (q.audio) { if (!S.st.played || S.st.script) noRec = true; else if (S.st.plays > 1) flags |= CJ_REC.F.REPLAY; }
       const opts2 = q.type === 'star' ? q.pieces : q.opts;
-      let extra = '<div class="qk-ans" data-no-kj data-no-ruby>✔ ' + (q.optsTx ? tx(q.optsTx[q.ans]) : (q.ok || [q.ans]).map(i => jp(opts2[i])).join(' ／ ')) + (q.type === 'star' ? '<div class="qk-full">' + jp((q.pre || '') + ' ' + q.order.map(i => q.pieces[i]).join(' ') + ' ' + (q.post || '')) + '</div>' : '') + '</div>';
-      if (!ok && q.wrong && q.wrong[k]) extra += '<p class="qk-why">✖ ' + tx(q.wrong[k]) + '</p>';
+      let extra = q.grades ? nuanceTable(q, k) : '<div class="qk-ans" data-no-kj data-no-ruby>✔ ' + (q.optsTx ? tx(q.optsTx[q.ans]) : okSet.map(i => jp(opts2[i])).join(' ／ ')) + (q.type === 'star' ? '<div class="qk-full">' + jp((q.pre || '') + ' ' + q.order.map(i => q.pieces[i]).join(' ') + ' ' + (q.post || '')) + '</div>' : '') + '</div>';
+      if (!ok && !q.grades && q.wrong && q.wrong[k]) extra += '<p class="qk-why">✖ ' + tx(q.wrong[k]) + '</p>';
       if (noRec) extra += '<p class="muted qk-note">📄 ' + esc(t('tk.notCounted')) + '</p>';
       finishQ(q, ok, ok ? 'ok' : 'ng', flags, extra, noRec);
+    }
+    const GR = { best: '◎', ok: '○', meh: '△', no: '✕' };
+    function nuanceTable(q, k) {
+      return '<div class="qk-nu">' + S.ord.map(o => '<div class="qk-nu-row' + (o === k ? ' me' : '') + '"><span class="qk-gr qk-gr-' + q.grades[o] + '">' + GR[q.grades[o]] + '</span>' +
+        '<div><b data-no-kj data-no-ruby>' + jp(q.opts[o]) + '</b><br><small>' + esc(t('tk.gr.' + q.grades[o])) + ' — ' + tx(q.notes[o]) + '</small></div></div>').join('') + '</div>';
     }
     function self(q, r) {
       if (S.picked !== null) return; S.picked = r;
@@ -223,6 +251,7 @@
       finishQ(q, null, r, S.st.hint ? CJ_REC.F.HINT : 0, '');
     }
     function finishQ(q, ok, result, flags, extra, noRec) {
+      if (S.dead) return;
       let saved = null;
       if (!noRec) saved = rec(q.tgt, q.sk, result, flags);
       S.res.push({ q, ok, result, rec: !noRec && saved && saved.saved !== false, hint: !!(flags & CJ_REC.F.HINT) });
@@ -236,8 +265,10 @@
       after.innerHTML = h;
       const last = S.i >= S.list.length - 1;
       const go = () => { S.i++; draw(); };
-      if (q.type === 'say') { after.insertAdjacentHTML('beforeend', '<button type="button" class="btn" data-qk-next>' + esc(t(last ? 'fs.result' : 'tk.next')) + '</button>'); after.querySelector('[data-qk-next]').onclick = go; }
-      else CJ.resultSheet({ ok: !!ok, combo: S.combo, left: S.list.length - S.i - 1, last, anchor: after, onNext: go });
+      const go2 = () => { if (!S.dead) go(); };
+      // 自己評価（言えた／まだ）も、客観 の 問題 と 同じ ふぅ の シート（言えた ＝ よろこぶ、まだ ＝ こまり顔）。連続 正解 の 数 には 入れない
+      if (q.type === 'say') CJ.resultSheet({ ok: result !== 'not', combo: 0, left: S.list.length - S.i - 1, last, anchor: after, onNext: go2 });
+      else CJ.resultSheet({ ok: !!ok, combo: S.combo, left: S.list.length - S.i - 1, last, anchor: after, onNext: go2 });
     }
     function summary() {
       const obj = S.res.filter(r => r.ok !== null), self = S.res.filter(r => r.ok === null);
@@ -253,8 +284,6 @@
         '<button class="btn btn-secondary" data-qk-again style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button>' +
         '<button class="btn btn-secondary" data-qk-back style="margin-top:0.6rem;">' + esc(t('tk.back')) + '</button></div>';
     }
-    // tiles の 並び を まぜる（正解 の 並び と 同じ に ならない ように）
-    S.list.forEach(q => { if (q.type === 'tiles') { let s; for (let n = 0; n < 8; n++) { s = CJ.shuffle(q.pieces.map((_, i) => i)); if (!q.orders.some(o => o.join(',') === s.join(','))) break; } q.shuf = s; } });
     draw();
     return S;
   }
@@ -274,8 +303,10 @@
     '.qk-build{min-height:3rem;border:1px dashed var(--border);border-radius:12px;padding:.5rem;margin:.4rem 0;font-size:1.1rem}.qk-tiles{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}' +
     '.qk-piece{display:inline-block;padding:.1rem .4rem;border-radius:8px;background:var(--dk-panel, var(--card-bg))}' +
     '.qk-list{display:flex;flex-direction:column;gap:.5rem}.qk-row{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left}.qk-row .qk-st{margin-left:auto;font-size:.78rem;color:var(--text-muted);text-align:right}' +
+    '.qk-nu{margin:.6rem 0}.qk-nu-row{display:flex;gap:.6rem;align-items:flex-start;padding:.45rem .2rem;border-bottom:1px solid var(--border)}.qk-nu-row.me{background:var(--dk-panel, var(--card-bg));border-radius:10px}' +
+    '.qk-gr{font-weight:800;font-size:1.2rem;min-width:1.4em;text-align:center}.qk-gr-best,.qk-gr-ok{color:var(--good, #2E9E5B)}.qk-gr-no{color:var(--bad, #e0517a)}' +
     '.qk-row[disabled]{opacity:.55}.qk-tabs{display:flex;gap:.4rem;margin-bottom:.8rem}.qk-tabs button{flex:1}.qk-tabs button.on{border-color:var(--primary);color:var(--primary);font-weight:700}';
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  window.QK = { jp, read, tx, who, rec, evFor, cando, stats, queue, run, playLines, SELF, GOOD };
+  window.QK = { jp, read, tx, who, rec, evFor, cando, stats, queue, run, stop, playLines, SELF, GOOD, NUM, running: () => !!current, isPlaying: () => playing };
 })();

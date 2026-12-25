@@ -29,30 +29,26 @@ SPY = "window.__rec=[]; const _r=CJ_REC.record; CJ_REC.record=function(i,s,r,f){
 
 # 1つ の 練習 を 最後 まで：選ぶ 問題 は pick（'ans' ＝ 正解、'first' ＝ 1つめ）、聴解 は 台本 か 音声
 async def play_through(pg, pick='ans', listen='audio', self_r='quick', check=None, limit=40):
+  # 画面 の 中 で 直接 押す（Playwright の「押せる まで 待つ」で おそく ならない ように）
   n = 0
   for _ in range(limit):
-    if await pg.evaluate("()=>!!document.querySelector('.co-end')"): break
-    if not await pg.evaluate("()=>!!document.querySelector('.qk-card')"): break
+    st = await pg.evaluate("()=>({end:!!document.querySelector('.co-end'), card:!!document.querySelector('.qk-card'), play:!!document.querySelector('[data-qk-play]'), tile:!!document.querySelector('[data-qk-tile]'), self:!!document.querySelector('[data-qk-self]')})")
+    if st['end'] or not st['card']: break
     if check: await check(pg)
-    if await pg.evaluate("()=>!!document.querySelector('[data-qk-play]')"):
+    if st['play']:
       if listen == 'audio':
-        await pg.evaluate("()=>{window.__played=false;}")
-        await pg.click('[data-qk-play]')
-        await pg.wait_for_function("()=>{const b=document.querySelector('[data-qk-opt]'); return true;}")
-        await pg.wait_for_timeout(2600)   # 行 の 間 に 0.35秒 あける ので、最後 まで 流れる の を まつ
-      else: await pg.click('[data-qk-script]'); await pg.wait_for_timeout(50)
-    if await pg.evaluate("()=>!!document.querySelector('[data-qk-tile]')"):
-      # 正しい 並び：片 の 文字 を 正解 の 順 に 押す（ページ の データ から）
-      await pg.evaluate("""()=>{ const q=QK.cur; q.orders[0].forEach(k=>document.querySelector('[data-qk-tile="'+k+'"]').click()); }""")
-      await pg.click('[data-qk-check]'); await pg.wait_for_timeout(120)
-    elif await pg.evaluate("()=>!!document.querySelector('[data-qk-self]')"):
-      await pg.click('[data-qk-self="' + self_r + '"]'); await pg.wait_for_timeout(80)
-      await pg.click('[data-qk-next]'); await pg.wait_for_timeout(150); n += 1; continue
+        await pg.evaluate("()=>document.querySelector('[data-qk-play]').click()")
+        await pg.wait_for_function("()=>!QK.isPlaying()", timeout=20000); await pg.wait_for_timeout(50)   # 最後 まで 流れる の を まつ
+      else: await pg.evaluate("()=>document.querySelector('[data-qk-script]').click()")
+    if st['tile']:
+      await pg.evaluate("""()=>{ const q=QK.cur; q.orders[0].forEach(k=>document.querySelector('[data-qk-tile="'+k+'"]').click()); document.querySelector('[data-qk-check]').click(); }""")
+    elif st['self']:
+      await pg.evaluate("r=>document.querySelector('[data-qk-self=\"'+r+'\"]').click()", self_r)
     else:
-      k = await pg.evaluate("p=>{ return p==='ans' ? QK.cur.ans : 0; }", pick)
-      await pg.click('[data-qk-opt="%d"]' % k); await pg.wait_for_timeout(120)
-    nx = await pg.query_selector('.fs-next')
-    if nx: await nx.click(); await pg.wait_for_timeout(150)
+      await pg.evaluate("p=>{ const k = p==='ans' ? QK.cur.ans : QK.ord[0]; document.querySelector('[data-qk-o=\"'+k+'\"]').click(); }", pick)
+    await pg.wait_for_timeout(120)
+    await pg.evaluate("()=>{ const nx=document.querySelector('.fs-next'); nx&&nx.click(); }")
+    await pg.wait_for_timeout(120)
     n += 1
   return n
 
@@ -164,8 +160,8 @@ async def main():
     rec = await pg.evaluate("()=>window.__rec")
     ok('音声 を 最後 まで 聞いて 答えた → 5問 とも j:lc に 記録', n == 5 and len([r for r in rec if r[1] == 'j:lc']) == 5, rec)
     await go(pg, 'jlpt.html#sec=chokai'); await pg.evaluate(SPY + FAKE_SPEAK)
-    await pg.click('[data-qk-play]'); await pg.wait_for_timeout(2600); await pg.click('[data-qk-play]'); await pg.wait_for_timeout(2600)
-    await pg.click('[data-qk-opt="%d"]' % await pg.evaluate("()=>QK.cur.ans")); await pg.wait_for_timeout(100)
+    await pg.click('[data-qk-play]'); await pg.wait_for_function("()=>!QK.isPlaying()", timeout=20000); await pg.wait_for_timeout(50); await pg.click('[data-qk-play]'); await pg.wait_for_function("()=>!QK.isPlaying()", timeout=20000); await pg.wait_for_timeout(50)
+    await pg.click('[data-qk-o="%d"]' % await pg.evaluate("()=>QK.cur.ans")); await pg.wait_for_timeout(100)
     rec = await pg.evaluate("()=>window.__rec")
     ok('2回 聞いた → 旗 REPLAY（2）つき', rec and rec[0][3] & 2 == 2, rec)
     ok('ページ の エラー 0', not errs, errs[:3])
@@ -279,6 +275,187 @@ async def main():
     n = await play_through(pg)
     toast = await pg.evaluate("()=>{const e=document.getElementById('toast'); return e?e.textContent:''}")
     ok('cj_rec が 保存 できない → 9問 とも 進めて、お知らせ、エラー なし', n == 9 and not errs, {'n': n, 'toast': toast[:40], 'errs': errs[:2]})
+    await ctx.close()
+
+    # ===================== v134-p3 の 再発 防止（実機 で 見つかった 不具合）=====================
+    print('\n■ R-1 選択肢 の 位置：正解 が いつも 同じ 場所 に ならない（問題 を 出す たび に まぜる）')
+    ctx, pg, errs = await fresh(b)
+    await go(pg, 'jlpt.html')
+    r = await pg.evaluate("""async()=>{
+      const pos={}, starSame=[], flips={}; const all=CJ_JLPT.Q;
+      for (let k=0;k<12;k++){ QK.run({box:document.getElementById('jlBox'), list:all.slice(), onEnd:()=>{}});
+        for (let i=0;i<all.length;i++){ const q=QK.cur, ord=QK.ord; const p=ord.indexOf(q.ans); (pos[q.id]=pos[q.id]||[]).push(p);
+          if (q.type==='star' && ord.join(',')===q.order.join(',')) starSame.push(q.id);
+          // 答える 前 の 並び と、答えた あと の 並び が 同じ（途中 で 変えない）
+          const before=[...document.querySelectorAll('[data-qk-o]')].map(b=>b.dataset.qkO).join(',');
+          if (q.audio) document.querySelector('[data-qk-script]').click();
+          document.querySelector('[data-qk-o="'+q.ans+'"]').click();
+          const after=[...document.querySelectorAll('[data-qk-o]')].map(b=>b.dataset.qkO).join(',');
+          if (before!==after) flips[q.id]=1;
+          const nx=document.querySelector('.fs-next'); nx&&nx.click(); } }
+      QK.stop();
+      const top=Object.values(pos).flat().filter(p=>p===0).length, n=Object.values(pos).flat().length;
+      const stuck=Object.entries(pos).filter(([id,a])=>new Set(a).size<2).map(([id])=>id);
+      return {top, n, stuck, starSame, flips:Object.keys(flips)}; }""")
+    ok('JLPT 24問 × 12回：正解 が いちばん 上 の 割合 が 4割 より 少ない（いつも 上 では ない）', r['top'] / r['n'] < 0.4, r)
+    ok('どの 問題 も 12回 の 中 で 正解 の 位置 が 2か所 以上 に 変わる', not r['stuck'], r['stuck'])
+    ok('★ の 組み立て：選択肢 が 正しい 語順 の まま 並ばない', not r['starSame'], r['starSame'])
+    ok('答えて いる 間 に 選択肢 の 並び が 変わらない', not r['flips'], r['flips'])
+    await go(pg, 'talk.html')
+    r = await pg.evaluate("""()=>{ const lists=[CJ_TALK.REL.filter(q=>q.type==='choice'), CJ_TALK.NQ, CJ_TALK.SCENES.reduce((a,s)=>a.concat(CJ_TALK.sceneSteps(s,false).filter(q=>q.type==='choice')),[])];
+      const res={}; lists.forEach((L,li)=>{ const pos={}; for(let k=0;k<12;k++){ QK.run({box:document.getElementById('tkBox'), list:L.slice(), onEnd:()=>{}});
+        for(let i=0;i<L.length;i++){ const q=QK.cur; (pos[q.id]=pos[q.id]||[]).push(QK.ord.indexOf(q.ans)); if(q.audio) document.querySelector('[data-qk-script]').click(); document.querySelector('[data-qk-o="'+q.ans+'"]').click(); const nx=document.querySelector('.fs-next'); nx&&nx.click(); } }
+        res[li]=Object.entries(pos).filter(([id,a])=>new Set(a).size<2).map(([id])=>id); });
+      // 並べる：最初 の 並び が 正しい 並び に ならない
+      const tl=CJ_TALK.REL.filter(q=>q.type==='tiles'); let same=0; for(let k=0;k<20;k++){ QK.run({box:document.getElementById('tkBox'), list:tl.slice(), onEnd:()=>{}}); for(let i=0;i<tl.length;i++){ const q=QK.cur; const shown=[...document.querySelectorAll('[data-qk-tile]')].map(b=>b.dataset.qkTile).join(','); if(q.orders.some(o=>o.join(',')===shown)) same++; document.querySelector('[data-qk-tile]').click(); [...document.querySelectorAll('[data-qk-tile]:not([disabled])')].forEach(b=>b.click()); document.querySelector('[data-qk-check]').click(); const nx=document.querySelector('.fs-next'); nx&&nx.click(); } }
+      QK.stop(); return {res, same}; }""")
+    ok('関連表現・ニュアンス・場面 の 選ぶ 問題 も、正解 の 位置 が 変わる', not any(r['res'].values()), r['res'])
+    ok('関連表現 の 並べる 問題：最初 の 並び が 正しい 語順 に ならない（60回）', r['same'] == 0, r)
+    await ctx.close()
+
+    print('\n■ R-2 並べかえ た あと も 正解 判定 と 解説 が 合う')
+    ctx, pg, errs = await fresh(b)
+    await go(pg, 'jlpt.html#sec=moji'); await pg.evaluate(SPY + FAKE_SPEAK)
+    r = await pg.evaluate("""()=>{ const out=[]; for(let i=0;i<9;i++){ const q=QK.cur, wrong=QK.ord.find(o=>!(q.ok||[q.ans]).includes(o));
+        const pickWrong = i%2===1; const o = pickWrong ? wrong : q.ans; const btn=document.querySelector('[data-qk-o="'+o+'"]'); btn.click();
+        const okBtn=document.querySelector('[data-qk-o="'+q.ans+'"]'); const ans=document.querySelector('.qk-ans').innerText.replace('✔','').replace(/\\s/g,'');
+        const optTxt=okBtn.innerText.replace(/\\s/g,'');
+        const sheet=document.getElementById('fuuSheet');
+        out.push({id:q.id, pickWrong, okMark:okBtn.classList.contains('correct'), wrongMark: pickWrong ? btn.classList.contains('wrong') : true, sameText: ans===optTxt, sheetOk: sheet.classList.contains(pickWrong?'oops':'ok'), rec: window.__rec[window.__rec.length-1][2]});
+        document.querySelector('.fs-next').click(); } return out; }""")
+    bad = [x for x in r if not (x['okMark'] and x['wrongMark'] and x['sameText'] and x['sheetOk'] and x['rec'] == ('ng' if x['pickWrong'] else 'ok'))]
+    ok('正解 を 押す → ✔ と ふぅ が よろこぶ・記録 ok、ちがう もの → ✖ と 困り顔・記録 ng、✔ の 文 は 正解 の ボタン と 同じ', not bad, bad[:3])
+    ok('ページ の エラー 0', not errs, errs[:3])
+    await ctx.close()
+
+    print('\n■ R-3 聴解：選択肢 を 音声 で 出す 問題 は 番号 も 読む（画面 の 順 と 同じ）')
+    ctx, pg, errs = await fresh(b)
+    await go(pg, 'jlpt.html#sec=chokai'); await pg.evaluate(FAKE_SPEAK)
+    res = []
+    for i in range(5):
+      q = await pg.evaluate("()=>({id:QK.cur.id, opt:!!(QK.cur.audio&&QK.cur.audio.optAudio), ord:QK.ord, opts:(QK.cur.opts||[]).map(o=>QK.read(o)), lines:QK.cur.audio.lines.length})")
+      await pg.evaluate("()=>{window.__spoke=[];}")
+      await pg.click('[data-qk-play]'); await pg.wait_for_function("()=>!QK.isPlaying()", timeout=20000); await pg.wait_for_timeout(50)
+      spoke = await pg.evaluate("()=>window.__spoke")
+      if q['opt']:
+        tail = spoke[-2 * len(q['ord']):]
+        want = []
+        for p, o in enumerate(q['ord']): want += [['いち', 'に', 'さん', 'よん'][p], q['opts'][o]]
+        res.append({'id': q['id'], 'ok': tail == want, 'tail': tail, 'want': want})
+        labels = await pg.evaluate("()=>[...document.querySelectorAll('.qk-opt b')].map(b=>b.innerText)")
+        res[-1]['ok'] = res[-1]['ok'] and labels == ['1', '2', '3']
+      await pg.click('[data-qk-o="%d"]' % await pg.evaluate("()=>QK.cur.ans")); await pg.wait_for_timeout(100)
+      nx = await pg.query_selector('.fs-next')
+      if nx: await nx.click(); await pg.wait_for_timeout(150)
+    ok('発話表現・即時応答 3問：「いち … に … さん …」の 順 に 番号 と 選択肢 を 読み、画面 の 番号 1・2・3 と 同じ', len(res) == 3 and all(x['ok'] for x in res), res)
+    gaps = await pg.evaluate("()=>{ const src=String(QK.playLines); return /gap/.test(src); }")
+    ok('番号 と 選択肢 の あと に 間 を あける（gap）', gaps)
+    await ctx.close()
+
+    print('\n■ R-4 答え 漏れ：並べる 問題 の 指示 に 日本語 の 答え が ない、ヒント・音声・ふりがな で 漏れない')
+    for lang in [{'lang': 'en', 'langPicked': True}, {'lang': 'ja', 'jaStyle': 'kanji', 'jaLevel': 'ruby', 'langPicked': True}, {'lang': 'ja', 'jaStyle': 'kana', 'jaLevel': 'kana', 'langPicked': True}]:
+      ctx, pg, errs = await fresh(b, dict(lang, langInitV=1))
+      await go(pg, 'talk.html#rel')
+      r = await pg.evaluate("""()=>{ const tl=CJ_TALK.REL.filter(q=>q.type==='tiles'); const bad=[];
+        QK.run({box:document.getElementById('tkBox'), list:tl.slice(), onEnd:()=>{}});
+        for (let i=0;i<tl.length;i++){ const q=QK.cur, c=document.querySelector('.qk-card');
+          const pr=(c.querySelector('.qk-prompt')||{innerText:''}).innerText.replace(/[\\s「」。、]/g,'');
+          const ans=q.orders[0].map(k=>q.pieces[k]); const kana=ans.map(x=>QK.read(x)).join('').replace(/\\s/g,''), kanji=ans.map(x=>CJ.plain(x)).join('').replace(/\\s/g,'');
+          if (pr.includes(kana) || pr.includes(kanji)) bad.push(q.id+':prompt');
+          if (c.querySelector('[data-say], [data-qk-hint], .romaji, .wt')) bad.push(q.id+':extra');
+          const built=c.querySelector('[data-qk-built]').innerText.trim(); if (built) bad.push(q.id+':built');
+          c.querySelector('[data-qk-tile]').click(); [...c.querySelectorAll('[data-qk-tile]:not([disabled])')].forEach(b=>b.click()); c.querySelector('[data-qk-check]').click(); const nx=document.querySelector('.fs-next'); nx&&nx.click(); }
+        QK.stop(); return bad; }""")
+      ok(json.dumps(lang)[8:22] + '：並べる 問題 の 指示・ヒント・音声・ローマ字・タップ に 答え が 出ない', not r and not errs, r + errs[:2])
+      await ctx.close()
+
+    print('\n■ R-5 正解・自己評価 の 演出（ふぅ）と 記録 の 区別')
+    ctx, pg, errs = await fresh(b)
+    await go(pg, 'talk.html#scene=cd%3Acafe-pay'); await pg.evaluate(SPY + FAKE_SPEAK)
+    await pg.click('[data-go]'); await pg.wait_for_timeout(300)
+    await pg.click('[data-qk-play]'); await pg.wait_for_function("()=>!QK.isPlaying()", timeout=20000); await pg.wait_for_timeout(50)
+    await pg.click('[data-qk-o="%d"]' % await pg.evaluate("()=>QK.cur.ans")); await pg.wait_for_timeout(150)
+    s1 = await pg.evaluate("()=>document.getElementById('fuuSheet').className")
+    await pg.click('.fs-next'); await pg.wait_for_timeout(150)
+    await pg.click('[data-qk-o="%d"]' % await pg.evaluate("()=>QK.cur.ans")); await pg.wait_for_timeout(150)
+    await pg.click('.fs-next'); await pg.wait_for_timeout(150)
+    await pg.click('[data-qk-self="think"]'); await pg.wait_for_timeout(150)
+    s3 = await pg.evaluate("()=>{const w=document.getElementById('fuuSheet'); return w?w.className:''}")
+    await pg.click('.fs-next'); await pg.wait_for_timeout(150)
+    await pg.click('[data-qk-self="not"]'); await pg.wait_for_timeout(150)
+    s4 = await pg.evaluate("()=>{const w=document.getElementById('fuuSheet'); return w?w.className:''}")
+    rec = await pg.evaluate("()=>window.__rec")
+    ok('場面：正解 → ふぅ が よろこぶ シート（ok）', 'ok' in s1.split(), s1)
+    ok('自己評価「考えて 言えた」→ ふぅ が よろこぶ（ok）、「まだ 言えない」→ 困り顔（oops）', 'ok' in s3.split() and 'oops' in s4.split(), [s3, s4])
+    ok('記録：客観 は ok/ng、自己評価 は think/not（まざらない）', [r[2] for r in rec] == ['ok', 'ok', 'think', 'not'], rec)
+    await pg.click('.fs-next'); await pg.wait_for_timeout(200)
+    end = await pg.evaluate("()=>document.querySelector('.co-end').innerText")
+    ok('結果：客観 の 正解 2/2 と、自己評価 2問 を 分けて 出す', '2 / 2' in end and '2' in end, end[:100])
+    await go(pg, 'talk.html#rel'); await pg.evaluate(FAKE_SPEAK); await pg.click('[data-relgo]'); await pg.wait_for_timeout(200)
+    kinds = set()
+    for i in range(8):
+      typ = await pg.evaluate("()=>QK.cur.type")
+      if typ == 'say': await pg.click('[data-qk-self="quick"]')
+      elif typ == 'tiles': await pg.evaluate("()=>{QK.cur.orders[0].forEach(k=>document.querySelector('[data-qk-tile=\"'+k+'\"]').click()); document.querySelector('[data-qk-check]').click();}")
+      else: await pg.click('[data-qk-o="%d"]' % await pg.evaluate("()=>QK.cur.ans"))
+      await pg.wait_for_timeout(150)
+      cls = await pg.evaluate("()=>{const w=document.getElementById('fuuSheet'); return w?w.className:''}")
+      if 'ok' in cls.split() or 'combo' in cls.split(): kinds.add(typ)
+      await pg.click('.fs-next'); await pg.wait_for_timeout(150)
+    ok('関連表現：選ぶ・並べる・言う（自己評価）の どれ でも 正解 の とき ふぅ の 演出 が 出る', kinds == {'choice', 'tiles', 'say'}, sorted(kinds))
+    await pg.click('[data-qk-back]'); await pg.wait_for_timeout(200)
+    await pg.click('[data-nugo]'); await pg.wait_for_timeout(200)
+    q = await pg.evaluate("()=>({g:QK.cur.grades, ord:QK.ord})")
+    okk = [i for i, g in enumerate(q['g']) if g == 'ok']
+    if okk:
+      await pg.click('[data-qk-o="%d"]' % okk[0]); await pg.wait_for_timeout(150)
+      cls = await pg.evaluate("()=>document.getElementById('fuuSheet').className")
+      rows = await pg.evaluate("()=>document.querySelectorAll('.qk-nu-row').length")
+      ok('ニュアンス：○（これ も 自然）を 選んでも 正解（ふぅ が よろこぶ）、ぜんぶ の 言い方 の ちがい を 出す', 'ok' in cls.split() and rows == len(q['g']), [cls, rows])
+    await ctx.close()
+
+    print('\n■ R-6 戻る 操作（端末 の 戻る・画面 の ← もどる）。記録 は 二重 に ならない')
+    ctx, pg, errs = await fresh(b)
+    await pg.goto(BASE + 'index.html'); await pg.wait_for_timeout(900); await pg.goto(BASE + 'talk.html'); await pg.wait_for_timeout(700)
+    await pg.click('[data-sc="cd:cafe-order"]'); await pg.wait_for_timeout(300)
+    await pg.click('[data-go]'); await pg.wait_for_timeout(300); await pg.evaluate(FAKE_SPEAK)
+    await pg.click('[data-qk-script]'); await pg.click('[data-qk-o="%d"]' % await pg.evaluate("()=>QK.cur.ans")); await pg.wait_for_timeout(150)
+    await pg.click('.fs-next'); await pg.wait_for_timeout(150)
+    await pg.click('[data-qk-o="%d"]' % await pg.evaluate("()=>QK.cur.ans")); await pg.wait_for_timeout(150)
+    ev1 = await pg.evaluate("()=>JSON.parse(localStorage.getItem('cj_rec')).ev.length")
+    await pg.go_back(); await pg.wait_for_timeout(500)
+    v1 = await pg.evaluate("()=>({path:location.pathname, hash:location.hash, scene:!!document.querySelector('[data-go]'), sheet:!!document.getElementById('fuuSheet'), run:QK.running()})")
+    ok('練習 中 に 端末 の 戻る → 場面 の 画面（ホーム に 行かない、シート も 消える）', v1['path'].endswith('talk.html') and v1['scene'] and not v1['sheet'] and not v1['run'], v1)
+    await pg.go_forward(); await pg.wait_for_timeout(500)
+    v2 = await pg.evaluate("()=>({hash:location.hash, card:!!document.querySelector('.qk-card'), ev:JSON.parse(localStorage.getItem('cj_rec')).ev.length})")
+    ok('進む で 練習 に もどらない（終わった 練習 は 再開 しない）、記録 は 増えない', not v2['card'] and v2['ev'] == ev1, v2)
+    await pg.go_back(); await pg.wait_for_timeout(400)
+    await pg.go_back(); await pg.wait_for_timeout(400)
+    v3 = await pg.evaluate("()=>({path:location.pathname, list:document.querySelectorAll('[data-sc]').length})")
+    ok('もう一度 戻る → 場面 の 一覧（talk.html の 中）', v3['path'].endswith('talk.html') and v3['list'] == 6, v3)
+    await pg.go_back(); await pg.wait_for_timeout(900)
+    v4 = await pg.evaluate("()=>location.pathname")
+    ok('さらに 戻る → 前 の ページ（ホーム）', v4.endswith('index.html') or v4.endswith('/'), v4)
+    await go(pg, 'talk.html#scene=cd%3Acafe-pay'); await pg.click('[data-go]'); await pg.wait_for_timeout(300)
+    await pg.click('[data-qk-quit]'); await pg.wait_for_timeout(400)
+    ok('画面 の「← もどる」（練習）→ 場面 の 画面', await pg.evaluate("()=>!!document.querySelector('[data-go]')"))
+    await pg.click('[data-back]'); await pg.wait_for_timeout(400)
+    ok('画面 の「← もどる」（場面）→ 一覧', await pg.evaluate("()=>document.querySelectorAll('[data-sc]').length===6"))
+    await pg.click('[data-tab=rel]'); await pg.wait_for_timeout(200); await pg.click('[data-relgo]'); await pg.wait_for_timeout(300)
+    await pg.go_back(); await pg.wait_for_timeout(400)
+    ok('関連表現 の 練習 中 に 戻る → 関連表現 の タブ', await pg.evaluate("()=>!!document.querySelector('[data-relgo]')"))
+    await go(pg, 'jlpt.html'); await pg.evaluate(SPY + FAKE_SPEAK)
+    await pg.click('[data-sec=moji]'); await pg.wait_for_timeout(300)
+    await pg.click('[data-qk-o="%d"]' % await pg.evaluate("()=>QK.cur.ans")); await pg.wait_for_timeout(150)
+    await pg.go_back(); await pg.wait_for_timeout(400)
+    j1 = await pg.evaluate("()=>({path:location.pathname, list:!!document.querySelector('[data-sec]'), rec:window.__rec.length})")
+    await pg.go_forward(); await pg.wait_for_timeout(400)
+    j2 = await pg.evaluate("()=>({card:!!document.querySelector('.qk-card'), rec:window.__rec.length})")
+    ok('JLPT：練習 中 に 戻る → JLPT の 一覧、進む でも 再開 しない、記録 は 1回 だけ', j1['path'].endswith('jlpt.html') and j1['list'] and not j2['card'] and j1['rec'] == 1 and j2['rec'] == 1, [j1, j2])
+    await go(pg, 'jlpt.html#sec=bunpo'); await pg.wait_for_timeout(300)
+    await pg.go_back(); await pg.wait_for_timeout(400)
+    ok('JLPT：#sec=… から 始めて 戻る → JLPT の 一覧', await pg.evaluate("()=>location.pathname.endsWith('jlpt.html') && !!document.querySelector('[data-sec]')"))
+    ok('ページ の エラー 0', not errs, errs[:3])
     await ctx.close()
 
     print('\n■ 設定：新しい 記録 が ない とき')

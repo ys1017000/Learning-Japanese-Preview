@@ -75,18 +75,12 @@
       why: ['コーヒーを 飲む = drink coffee. Drinks go with 飲む.', 'のみもの は「{飲|の}む」。'], card: { p: 'まいあさ コーヒー を {飲|の}みます', c: 'まいあさ コーヒー {飲|の}む', en: 'I drink coffee every morning.' } },
     { id: 'r:milk-ireru', type: 'choice', tgt: 'c000010', sk: 'c:recall', prompt: ['Choose the word that fits.', 'あう ことば を えらんで ください。'], stem: 'コーヒーに ミルクを（　）。', opts: ['{入|い}れます', '{飲|の}みます', '{見|み}ます', '{買|か}います'], ans: 0,
       why: ['〜に ミルクを 入れる = put milk in ~.', '「〜に ミルク を {入|い}れる」。'], card: { p: 'コーヒー に ミルク を {入|い}れます', c: 'コーヒー に ミルク {入|い}れる', en: 'I put milk in my coffee.' } },
-    { id: 'r:sato-nashi', type: 'tiles', tgt: 'c000011', sk: 'c:build', prompt: ['Make: "No sugar, please."', 'つくって：「さとう なし で おねがいします」'], pieces: ['{砂糖|さとう}', 'なしで', 'お{願|ねが}いします'], orders: [[0, 1, 2]],
+    { id: 'r:sato-nashi', type: 'tiles', tgt: 'c000011', sk: 'c:build', prompt: ['You don\'t want sugar. Tell the staff politely. ("No sugar, please.")', 'コーヒー に さとう は いりません。{店員|てんいん} に ていねい に つたえる 文 を つくって ください。'], en: 'No sugar, please.', pieces: ['{砂糖|さとう}', 'なしで', 'お{願|ねが}いします'], orders: [[0, 1, 2]],
       why: ['〜なしで = without ~.', '「〜なし で」＝ 〜を {入|い}れない で。'] },
-    { id: 'r:mochikaeri', type: 'tiles', tgt: 'c000013', sk: 'c:build', prompt: ['Make: "I\'ll take it to go."', 'つくって：「もちかえり に します」'], pieces: ['{持|も}ち{帰|かえ}り', 'に', 'します'], orders: [[0, 1, 2]],
+    { id: 'r:mochikaeri', type: 'tiles', tgt: 'c000013', sk: 'c:build', prompt: ['The staff asks "For here?" You want to take it home. ("I\'ll take it to go.")', '{店員|てんいん}：「{店内|てんない} です か」。{持|も}って {帰|かえ}りたい です。こたえる 文 を つくって ください。'], en: 'I\'ll take it to go.', pieces: ['{持|も}ち{帰|かえ}り', 'に', 'します'], orders: [[0, 1, 2]],
       why: ['持ち帰りに します = I\'ll take it to go. 〜に します = choose ~.', '「〜に します」＝ えらぶ。'] },
-    { id: 'r:chumon', type: 'tiles', tgt: 'c000014', sk: 'c:build', prompt: ['Make: "I\'d like to order."', 'つくって：「ちゅうもん を おねがいします」'], pieces: ['{注文|ちゅうもん}', 'を', 'お{願|ねが}いします'], orders: [[0, 1, 2]],
+    { id: 'r:chumon', type: 'tiles', tgt: 'c000014', sk: 'c:build', prompt: ['You are ready. Tell the staff you want to order. ("I\'d like to order.")', 'のみもの が きまりました。{店員|てんいん} を {呼|よ}んで、たのむ 文 を つくって ください。'], en: 'I\'d like to order.', pieces: ['{注文|ちゅうもん}', 'を', 'お{願|ねが}いします'], orders: [[0, 1, 2]],
       why: ['You can also just say すみません to call the staff first.', 'さき に「すみません」と よんでも いい です。'] },
-    { id: 'r:ni-shimasu', type: 'choice', tgt: 'c000016', sk: 'c:know', prompt: ['The staff asks: "Coffee or black tea?" Which answer is natural?', 'てんいん：「コーヒー と こうちゃ、どちら に しますか」。しぜん な こたえ は？'], stem: '「コーヒーと {紅茶|こうちゃ}、どちらに しますか。」',
-      opts: ['コーヒーに します。', 'コーヒーで お{願|ねが}いします。', 'コーヒーを {飲|の}みました。', 'コーヒーが ありました。'], ans: 0, ok: [0, 1],
-      why: ['Both are natural: 〜に します (I choose ~) and 〜で お願いします (my choice is ~, please).', 'どちら も しぜん です。「〜に します」＝ えらぶ。「〜で お{願|ねが}いします」＝ えらんだ もの を たのむ。'] },
-    { id: 'r:wo-kudasai', type: 'choice', tgt: 'g:kudasai', sk: 'c:know', prompt: ['You want water (it is free, not on the menu). What do you say?', 'みず が ほしい です（メニュー に ない、{無料|むりょう} の もの）。なんと いいますか。'],
-      opts: ['お{水|みず}を ください。', 'お{水|みず}に します。', 'お{水|みず}で お{願|ねが}いします。'], ans: 0,
-      why: ['を ください = ask for a thing. に します = choose from options. で お願いします = say your choice (ホットで, カードで).', '「を ください」＝ もの を たのむ。「に します」＝ えらぶ。「で お{願|ねが}いします」＝ えらんだ もの を いう（ホット で、カード で）。'] },
     { id: 'r:tennai', type: 'say', tgt: 'c000012', sk: 'c:speak', prompt: ['Tell the staff you will drink it here.', 'みせ の なか で のむ と いって ください。'], cue: { who: 'staff', s: '{店内|てんない}で お{召|め}し{上|あ}がりですか。' }, model: ['{店内|てんない}で お{願|ねが}いします。', 'はい、{店内|てんない}で {飲|の}みます。'] },
     { id: 'r:kaikei', type: 'say', tgt: 'c000008', sk: 'c:speak', prompt: ['At a restaurant, ask for the bill.', 'レストラン で、かいけい を たのんで ください。'], model: ['すみません、お{会計|かいけい}を お{願|ねが}いします。'],
       why: ['In many cafés you pay first. Asking for the bill after eating is said to be more common in restaurants.', 'カフェ は さき に はらう みせ も おおい です。たべた あと に かいけい を たのむ の は レストラン で よく つかう と いわれます。'] },
@@ -99,5 +93,29 @@
     ['コーヒーで お{願|ねが}いします', 'Saying your choice when asked "which?".', '「どちら？」と きかれて、えらんだ もの を いう。'],
     ['コーヒーに する', 'Casual, with friends.', 'ともだち と（ふつう）。']
   ];
-  window.CJ_TALK = { SCENES, REL, NUANCE, sceneSteps, CD: ['none', 'tried', 'hint', 'self', 'use', 'old'] };
+  // 🎨 ニュアンス の 練習：場面（だれ に・どこ で）を 読んで、いちばん あう 言い方 を 選ぶ
+  //   grades：best ◎ いちばん 自然／ok ○ 自然（これ も 正解）／meh △ 通じる が 少し 不自然（正解 に しない）／no ✕ 場面 に あわない
+  //   ◎ と ○ は どちら も 正解（自然 な 言い方 が いくつ も ある とき に 不正解 に しない）。答えた あと に ぜんぶ の 言い方 の ちがい を 見せる
+  const NQ = [
+    { id: 'n:which', tgt: 'c000007', prompt: ['At a café. The staff asks: "Hot or iced?" You want iced.', 'カフェ で。{店員|てんいん}：「ホット と アイス、どちら に なさいますか」。アイス が いい です。'],
+      opts: ['アイスで お{願|ねが}いします。', 'アイスに します。', 'アイスを ください。', 'アイスに する。'], grades: ['best', 'ok', 'meh', 'no'],
+      notes: [['Polite and natural. で お願いします tells your choice.', 'ていねい で しぜん。「で お{願|ねが}いします」で えらんだ もの を つたえます。'], ['Natural too: "I\'ll go with iced."', 'これ も しぜん。「〜に します」＝ えらぶ。'], ['Understood, but を ください is for asking for a thing, not for answering "which?".', 'つうじます が、「を ください」は もの を たのむ とき。「どちら？」の こたえ には 少し ふしぜん。'], ['Casual (for friends). To staff it sounds rude.', 'ふつう の はなしかた（ともだち）。{店員|てんいん} には しつれい に きこえます。']] },
+    { id: 'n:friend', tgt: 'c000016', prompt: ['With a friend. Your friend asks: "What are you drinking?" You want a matcha latte.', 'ともだち と。ともだち：「{何|なに} {飲|の}む？」。{抹茶|まっちゃ}ラテ が いい です。'],
+      opts: ['{抹茶|まっちゃ}ラテに する。', '{抹茶|まっちゃ}ラテ。', '{抹茶|まっちゃ}ラテに します。', '{抹茶|まっちゃ}ラテで ございます。'], grades: ['best', 'ok', 'meh', 'no'],
+      notes: [['Natural casual answer.', 'ともだち に しぜん な こたえ。'], ['Natural: just the name is fine between friends.', 'これ も しぜん。ともだち なら 名前 だけ でも いい です。'], ['Polite form. Not wrong, but it can feel distant with a close friend.', 'ていねい。まちがい では ない けど、なかよし の ともだち には 少し とおい {感|かん}じ。'], ['This is how staff speak (very formal). Not for you.', '{店員|てんいん} の とても ていねい な ことば。じぶん は つかいません。']] },
+    { id: 'n:water', tgt: 'g:kudasai', prompt: ['You want water (it is free, not on the menu). What do you say to the staff?', 'みず が ほしい です（メニュー に ない、{無料|むりょう} の もの）。{店員|てんいん} に なんと いいますか。'],
+      opts: ['すみません、お{水|みず}を ください。', 'すみません、お{水|みず}を お{願|ねが}いします。', 'お{水|みず}に します。', 'お{水|みず}で お{願|ねが}いします。'], grades: ['best', 'best', 'no', 'meh'],
+      notes: [['Natural: を ください asks for a thing.', 'しぜん。「を ください」で もの を たのみます。'], ['Natural and polite too.', 'これ も しぜん で ていねい。'], ['に します is for choosing from options (like a menu). Water is not a choice here.', '「に します」は えらぶ とき（メニュー など）。ここ では えらんで いません。'], ['で お願いします is for telling your choice when asked "which?". Here nobody asked.', '「で お{願|ねが}いします」は「どちら？」と きかれて えらんだ もの を いう とき。']] },
+    { id: 'n:point', tgt: 'c000001', prompt: ['At the counter you point at a cake in the case.', 'カウンター で、ケース の ケーキ を ゆびさして たのみます。'],
+      opts: ['これを ください。', 'これを お{願|ねが}いします。', 'これに します。', 'これで ございます。'], grades: ['best', 'best', 'ok', 'no'],
+      notes: [['Natural.', 'しぜん。'], ['Natural and a little softer.', 'しぜん。少し やわらかい。'], ['Natural when you have been deciding ("I\'ll take this one").', 'まよって いて きめた とき に しぜん（「これ に します」）。'], ['Staff language. Not for customers.', '{店員|てんいん} の ことば。お{客|きゃく}さん は つかいません。']] },
+    { id: 'n:bill', tgt: 'c000008', prompt: ['At a restaurant, after eating. You want to pay.', 'レストラン で たべた あと。はらいたい です。'],
+      opts: ['すみません、お{会計|かいけい} お{願|ねが}いします。', 'すみません、お{会計|かいけい}を。', 'お{会計|かいけい}を ください。', 'お{会計|かいけい}に します。'], grades: ['best', 'ok', 'meh', 'no'],
+      notes: [['The most common way.', 'いちばん よく いう 言い方。'], ['Natural short way (the rest is understood).', 'みじかく いう しぜん な 言い方。'], ['Understood, but not usually said.', 'つうじます が、あまり いいません。'], ['に します is for choosing. Wrong here.', '「に します」は えらぶ とき。ここ では あいません。']] },
+    { id: 'n:again', tgt: 'c000015', prompt: ['You did not catch what the staff said.', '{店員|てんいん} の ことば が {聞|き}きとれません でした。'],
+      opts: ['すみません、もう{一度|いちど} お{願|ねが}いします。', 'すみません、もう{少|すこ}し ゆっくり お{願|ねが}いします。', 'もう{一回|いっかい} いい？', 'え？'], grades: ['best', 'best', 'meh', 'no'],
+      notes: [['Polite and natural.', 'ていねい で しぜん。'], ['Also natural, when they spoke fast.', 'これ も しぜん。はやかった とき に。'], ['Casual. OK with friends, too casual for staff.', 'ふつう の はなしかた。ともだち なら いい けど、{店員|てんいん} には くだけすぎ。'], ['Can sound rude. Add すみません and ask politely.', 'しつれい に きこえる こと が あります。「すみません」を つけて たのみましょう。']] }
+  ];
+  NQ.forEach(q => { q.type = 'choice'; q.sk = 'c:know'; q.ans = q.grades.indexOf('best'); });
+  window.CJ_TALK = { SCENES, REL, NUANCE, NQ, sceneSteps, CD: ['none', 'tried', 'hint', 'self', 'use', 'old'] };
 })();

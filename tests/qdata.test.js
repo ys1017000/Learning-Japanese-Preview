@@ -10,11 +10,13 @@ const W = ctx.window, LC = W.CJ_LEX_CORE, J = W.CJ_JLPT, T = W.CJ_TALK, R = W.CJ
 const lexIds = new Set(LC.all().map(x => x.id));
 const plain = s => String(s).replace(/\[\[|\]\]/g, '').replace(/\{([^|}]+)\|([^}]+)\}/g, '$1').replace(/[\s。、？！]/g, '');
 const kana = s => String(s).replace(/\[\[|\]\]/g, '').replace(/\{([^|}]+)\|([^}]+)\}/g, '$2').replace(/[\s。、？！]/g, '');
-const sigQ = q => LC.hash(JSON.stringify(['fmt', 'type', 'stem', 'pre', 'post', 'passage', 'table', 'pieces', 'order', 'alts', 'star', 'opts', 'optsTx', 'ans', 'ok', 'orders', 'audio', 'cue', 'model', 'tgt', 'sk'].map(k => q[k] === undefined ? null : q[k])));
+const sigQ = q => { const a = ['fmt', 'type', 'stem', 'pre', 'post', 'passage', 'table', 'pieces', 'order', 'alts', 'star', 'opts', 'optsTx', 'ans', 'ok', 'orders', 'audio', 'cue', 'model', 'tgt', 'sk'].map(k => q[k] === undefined ? null : q[k]);
+  if (q.grades) a.push(q.grades, q.notes);   // ニュアンス（v134-p3）。前 から ある 問題 の 署名 は 変わらない
+  return LC.hash(JSON.stringify(a)); };
 const sigSc = sc => LC.hash(JSON.stringify([sc.dlg, sc.know, sc.resp, sc.say, sc.use]));
 const SCID = new Set(T.SCENES.map(s => s.id));
 
-const JQ = J.Q, REL = T.REL, STEPS = T.SCENES.reduce((a, s) => a.concat(T.sceneSteps(s, false)), []);
+const JQ = J.Q, REL = T.REL.concat(T.NQ), STEPS = T.SCENES.reduce((a, s) => a.concat(T.sceneSteps(s, false)), []);
 const ALLQ = JQ.concat(REL);
 
 console.log('■ id と 台帳');
@@ -73,5 +75,17 @@ ok('個人 の 名前 は 一般 の もの だけ（アンナ・ゆい）、「
 ok('英語 と 日本語 の 説明 が そろって いる（why・prompt は [英, 日]）', ALLQ.concat(STEPS).every(q => (!q.why || (Array.isArray(q.why) && q.why.length === 2)) && (!q.prompt || q.prompt.length === 2)));
 ok('JLPT の 問題 は 20〜30問（u9 の 試作：各 形式 1〜3問）', JQ.length >= 20 && JQ.length <= 30 && Object.keys(J.FMT).every(f => { const n = JQ.filter(q => q.fmt === f).length; return n >= 1 && n <= 3; }));
 ok('カフェ の 場面 は 6つ', T.SCENES.length === 6);
-ok('関連 表現 は 1回 8問 まで 出せる 数（8〜12問）', REL.length >= 8 && REL.length <= 12);
+ok('関連 表現 は 1回 8問 出せる 数（8〜12問）', T.REL.length >= 8 && T.REL.length <= 12);
+
+console.log('\n■ ニュアンス（v134-p3）');
+ok('ニュアンス の 問題 は 6つ、選択肢 ごと に 評価（◎○△✕）と 説明 [英, 日] が ある', T.NQ.length === 6 && T.NQ.every(q => q.grades.length === q.opts.length && q.notes.length === q.opts.length && q.notes.every(n => n.length === 2) && q.grades.every(g => ['best', 'ok', 'meh', 'no'].includes(g))));
+ok('どの ニュアンス 問題 にも ◎ が 1つ 以上、場面 に あわない（✕）か 少し 不自然（△）も ある', T.NQ.every(q => q.grades.includes('best') && q.grades.some(g => g === 'no' || g === 'meh')));
+ok('自然 な 言い方 が 2つ 以上 ある 問題 が ある（不当 に 不正解 に しない ため ◎・○ は どれ も 正解）', T.NQ.filter(q => q.grades.filter(g => g === 'best' || g === 'ok').length >= 2).length >= 4);
+ok('場面（だれ に・どこ で）の 説明 が ある', T.NQ.every(q => q.prompt && q.prompt[0].length > 15));
+
+console.log('\n■ 並べる 問題 の 答え 漏れ（v134-p3）');
+const tl = T.REL.filter(q => q.type === 'tiles');
+const leak = tl.filter(q => { const ans = q.orders[0].map(k => q.pieces[k]); const k1 = ans.map(kana).join(''), k2 = ans.map(plain).join(''); return q.prompt.some(p => { const x = kana(p), y = plain(p); return x.includes(k1) || y.includes(k2); }); }).map(q => q.id);
+ok('並べる 問題 の 指示 に 日本語 の 答え（つないだ 文）が 入って いない（英語 の 意味・場面 で 出す）', !leak.length, leak);
+ok('並べる 問題 は 英語 の 意味（en）を 持つ', tl.every(q => q.en));
 done('qdata.test.js');
