@@ -15,7 +15,7 @@
         why: ['Say what you want ＋ (number) ＋ ください. Asking the price is fine too, but it does not answer "Have you decided?"', 'ほしい もの ＋ かず ＋ ください。ねだん を きく の も いい です が、「きまりましたか」の こたえ には なりません。'] },
       say: { prompt: ['Order one matcha latte.', '{抹茶|まっちゃ}ラテ を ひとつ ちゅうもん して ください。'], model: ['{抹茶|まっちゃ}ラテを ひとつ ください。', '{抹茶|まっちゃ}ラテを ひとつ お{願|ねが}いします。'] },
       use: { prompt: ['New situation: order two coffees.', 'こんど は：コーヒー を ふたつ。'], model: ['コーヒーを ふたつ ください。', 'コーヒー ふたつ お{願|ねが}いします。'] } },
-    { id: 'cd:cafe-here-2', icon: '🪑',   // v134-p6：「こんど は」の 手本「はい、持ち帰りで。」（はい／いいえ が 逆）を なおした。前 の id は cd:cafe-here t: ['For here or to go', '{店内|てんない}／{持|も}ち{帰|かえ}り'], s3: 'l1',
+    { id: 'cd:cafe-here-2', icon: '🪑',   // v134-p7：「こんど は」の 手本「はい、持ち帰りで。」（はい／いいえ が 逆）を なおした。前 の id は cd:cafe-here t: ['For here or to go', '{店内|てんない}／{持|も}ち{帰|かえ}り'], s3: 'l1',
       sit: ['The staff asks if you will drink it in the shop.', 'てんいん が、みせ の なか で のむ か ききます。'],
       dlg: [{ who: 'staff', s: '{店内|てんない}で お{召|め}し{上|あ}がりですか。' }, { who: 'me', s: 'はい、{店内|てんない}で お{願|ねが}いします。' }],
       know: { line: 'こちらで お{召|め}し{上|あ}がりですか。', opts: [['Will you have it here?', 'ここ で のみますか？'], ['What size?', 'サイズ は？'], ['Card or cash?', 'カード？ げんきん？'], ['Anything else?', 'ほか に なにか？']], ans: 0,
@@ -134,7 +134,7 @@
   //   入れて よい の は why が en・note・typo・ruby・order・wording の とき だけ。台帳（lex-ids.js）の RETIRED_Q に 古い id が ある こと
   const SAME = {
     'cd:cafe-friend-2': { of: 'cd:cafe-friend', v: 'v134-p4', why: 'en' },   // 英訳 だけ（What are you having?）。会話・答え・技能 は 同じ
-    'cd:cafe-here-2': { of: 'cd:cafe-here', v: 'v134-p6', why: 'wording' }    // 手本 の 言い方 だけ（はい／いいえ の 逆 を なおした）。場面・相手・技能 は 同じ
+    'cd:cafe-here-2': { of: 'cd:cafe-here', v: 'v134-p7', why: 'wording' }    // 手本 の 言い方 だけ（はい／いいえ の 逆 を なおした）。場面・相手・技能 は 同じ
   };
   if (window.QK && QK.addSame) QK.addSame(SAME);
   window.CJ_TALK = { SCENES, REL, NUANCE, NQ, SAME, sceneSteps, CD: ['none', 'tried', 'hint', 'self', 'use', 'old'] };

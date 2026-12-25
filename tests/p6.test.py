@@ -1,121 +1,77 @@
-# 🧪 v134-p6：Can-do の「同じ 力」の 対応 表（何代 でも・二重 に 数えない・いちばん よい 評価・古い 記録 は そのまま）
-# 使い方：python3 -m http.server 8766 を 動かして から  python3 tests/p6.test.py
-import asyncio, json, sys
-from playwright.async_api import async_playwright
-
-BASE = 'http://localhost:8766/'
+# 🖼️ v134-p6 の テスト：コース の 絵（表示・読めない とき の 絵文字・はみ出し・4つ の 色・小さい 画面・オフライン・かな で えらぶ 絵）
+#   python3 -m http.server 8766 を 動かして から  python3 tests/p6.test.py
+import json, sys
+from playwright.sync_api import sync_playwright
+B = 'http://localhost:8766/'
 OK = NG = 0
-def ok(name, cond, info=None):
-  global OK, NG
-  if cond: OK += 1; print('  OK  ' + name)
-  else: NG += 1; print('  NG  ' + name + ('  ' + json.dumps(info, ensure_ascii=False)[:600] if info is not None else ''))
-
-FAKE_SPEAK = "CJ.speak=(k,s,onEnd)=>{ setTimeout(()=>onEnd&&onEnd(),5); return true; }; 0;"
-# 記録 を つくる：[id, 技能, 結果, 旗]
-REC = "(a)=>{ a.forEach(x=>CJ_REC.record(x[0], x[1], x[2], x[3]||0)); return true; }"
-CLEAR = "()=>{ localStorage.removeItem('cj_rec'); CJ_REC._reset(); return true; }"
-
-async def main():
-  async with async_playwright() as p:
-    b = await p.chromium.launch()
-    ctx = await b.new_context(viewport={'width': 390, 'height': 844})
-    pg = await ctx.new_page(); errs = []
+def t(name, cond, more=''):
+    global OK, NG
+    if cond: OK += 1; print('  OK', name)
+    else: NG += 1; print('  NG', name, more)
+SETUP = """()=>{const c={};CJ_COURSE.UNITS.forEach(u=>{u.lessons.forEach(l=>c[u.id+'.'+l.id]={s:2,d:'2026-12-20'});c[u.id+'.test']={s:2,d:'2026-12-20'};});
+ const d=JSON.parse(localStorage.getItem('cj_data')||'{}');d.v=6;d.course=c;localStorage.setItem('cj_data',JSON.stringify(d));
+ const p=JSON.parse(localStorage.getItem('cj_prefs')||'{}');Object.assign(p,{lang:'en',langInitV:1,langPicked:true});localStorage.setItem('cj_prefs',JSON.stringify(p));}"""
+KIND = """()=>document.querySelector('.co-pairs')?'pairs':document.querySelector('.co-match')?'match':document.querySelector('.co-tiles')?'tiles':document.querySelector('.co-bigpic')?'en2ja':document.querySelector('.co-opt .co-pic.big')?'listen':document.querySelector('.co-opt .co-pic')?'ja2en':'?'"""
+STEP = """k=>{const q=s=>document.querySelector(s);if(k==='pairs'||k==='match'){for(let i=0;i<6;i++){(k==='pairs'?['[data-pr="en|'+i+'"]','[data-pr="ja|'+i+'"]']:['[data-ml="'+i+'"]','[data-mr="'+i+'"]']).forEach(s=>{const b=q(s);b&&!b.disabled&&b.click();});}}
+ else if(k==='tiles'){q('[data-tile]').click();q('[data-check]').click();}else q('[data-opt]').click();}"""
+NEXT = """()=>{const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&/next|continue|see|finish/i.test(b.textContent)).pop();b&&b.click();}"""
+IMG = "()=>[...document.querySelectorAll('.co-img')].map(i=>[i.getAttribute('src'),i.complete&&i.naturalWidth>0])"
+def open_lesson(cx, go, block=False):
+    pg = cx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    await pg.goto(BASE + 'index.html'); await pg.wait_for_timeout(3000)
-    await pg.evaluate("()=>{localStorage.clear(); localStorage.setItem('cj_prefs', JSON.stringify({lang:'ja',jaStyle:'kana',jaLevel:'kana',langPicked:true}));}")
-    await pg.goto(BASE + 'talk.html'); await pg.wait_for_timeout(800); await pg.evaluate(FAKE_SPEAK)
-    H = await pg.evaluate("()=>CJ_REC.F.HINT"); EX = await pg.evaluate("()=>CJ_REC.F.EXAM")
-    async def cd(i): return await pg.evaluate("i=>QK.cando(i)", i)
-    async def reset(): await pg.evaluate(CLEAR)
-
-    print('■ CD-1 今 の 対応 表：友だち の 場面（英訳 だけ 直した）')
-    ok('cd:cafe-friend-2 は cd:cafe-friend に つながる', await pg.evaluate("()=>JSON.stringify(QK.lineage('cd:cafe-friend-2'))") == '["cd:cafe-friend-2","cd:cafe-friend"]')
-    ok('cd:cafe-here-2（手本 の 直し）は cd:cafe-here に つながる', await pg.evaluate("()=>JSON.stringify(QK.lineage('cd:cafe-here-2'))") == '["cd:cafe-here-2","cd:cafe-here"]')
-    ok('表 に ない 場面 は つながない（自分 だけ）', await pg.evaluate("()=>CJ_TALK.SCENES.filter(s=>!CJ_TALK.SAME[s.id]).length===4 && CJ_TALK.SCENES.filter(s=>!CJ_TALK.SAME[s.id]).every(s=>QK.lineage(s.id).length===1)"))
-    await reset()
-    await pg.evaluate(REC, [['cd:cafe-friend', 'c:use', 'quick']])
-    ok('前 の 版 で「別 の 場面 でも できた」→ 今 の 版 でも「別 の 場面 でも できた」', await cd('cd:cafe-friend-2') == 'use')
-    ok('ほか の 場面 に は うつらない', await cd('cd:cafe-order') == 'none')
-    await pg.reload(); await pg.wait_for_timeout(700); await pg.evaluate(FAKE_SPEAK)
-    lab = await pg.evaluate("()=>{ const b=document.querySelector('[data-sc=\"cd:cafe-friend-2\"]'); return b ? b.innerText : ''; }")
-    want = await pg.evaluate("()=>CJ.t('tk.cd.use')")
-    ok('場面 の 一覧 の 表示 も 引きつぐ（' + lab.replace('\n', ' ')[:40] + '）', want in lab, [lab, want])
-    # はじめて か どうか（ヒント を 開いて おく か）
-    await pg.click('[data-sc="cd:cafe-friend-2"]'); await pg.wait_for_timeout(250); await pg.click('[data-go]'); await pg.wait_for_timeout(250)
-    hint = await pg.evaluate("()=>{ const s=CJ_TALK.sceneSteps(CJ_TALK.SCENES.find(x=>x.id==='cd:cafe-friend-2'), QK.evSame('cd:cafe-friend-2').length===0).find(q=>q.sk==='c:speak'); return s.hintOpen; }")
-    ok('前 の 版 を やった 人 は「はじめて」に しない（ヒント を 開かない）', hint is False, hint)
-    await pg.evaluate("()=>QK.stop()")
-    await reset()
-    hint = await pg.evaluate("()=>QK.evSame('cd:cafe-friend-2').length===0")
-    ok('どちら の 版 も やって いない → はじめて（ヒント を 開く）', hint is True)
-
-    print('\n■ CD-2 何代 も の 対応（a → b → c）と、とちゅう で 力 が 変わった とき')
-    await pg.evaluate("""()=>QK.addSame({
-      'cd:t-c': {of:'cd:t-b', v:'x', why:'en'}, 'cd:t-b': {of:'cd:t-a', v:'x', why:'typo'},
-      'cd:t-e': {of:'cd:t-d', v:'x', why:'grades'},
-      'cd:t-h': {of:'cd:t-g', v:'x', why:'en'}, 'cd:t-g': {of:'cd:t-f', v:'x', why:'answer'},
-      'cd:t-p': {of:'cd:t-q', v:'x', why:'en'}, 'cd:t-q': {of:'cd:t-p', v:'x', why:'en'} })""")
-    ok('3代：c → b → a と さかのぼる', await pg.evaluate("()=>JSON.stringify(QK.lineage('cd:t-c'))") == '["cd:t-c","cd:t-b","cd:t-a"]')
-    await reset(); await pg.evaluate(REC, [['cd:t-a', 'c:use', 'quick']])
-    ok('いちばん 古い a で できた → c も「できた」、まん中 の b も', await cd('cd:t-c') == 'use' and await cd('cd:t-b') == 'use')
-    ok('古い 方 から 新しい 方 へ だけ 引きつぐ（a は c の 記録 を 見ない）', await pg.evaluate("()=>JSON.stringify(QK.lineage('cd:t-a'))") == '["cd:t-a"]')
-    await reset(); await pg.evaluate(REC, [['cd:t-c', 'c:use', 'quick']])
-    ok('新しい c で できた → 古い a は「まだ」のまま', await cd('cd:t-a') == 'none')
-    await reset(); await pg.evaluate(REC, [['cd:t-d', 'c:use', 'quick']])
-    ok('力 が 変わった（why が 表示 だけ で ない）→ つながない（「まだ」）', await cd('cd:t-e') == 'none' and await pg.evaluate("()=>QK.lineage('cd:t-e').length") == 1)
-    await reset(); await pg.evaluate(REC, [['cd:t-f', 'c:use', 'quick'], ['cd:t-g', 'c:speak', 'quick']])
-    ok('h → g は 表示 だけ、g → f は 力 が 変わった：h は g まで（f の「別 の 場面」は 入らず「自分 で できた」）', await cd('cd:t-h') == 'self' and await pg.evaluate("()=>JSON.stringify(QK.lineage('cd:t-h'))") == '["cd:t-h","cd:t-g"]')
-    ok('輪 に なって いても 止まる', await pg.evaluate("()=>QK.lineage('cd:t-p').length") == 2 and await cd('cd:t-p') == 'none')
-
-    print('\n■ CD-3 評価 の 優先：30日 の 中 で いちばん よい もの（古い 版 か 新しい 版 か で 決めない）')
-    cases = [
-      ('古い 版 で 別 の 場面 も できた ＋ 新しい 版 で 言えなかった → 別 の 場面 でも できた', [['cd:t-a', 'c:use', 'quick'], ['cd:t-c', 'c:speak', 'not']], 'use'),
-      ('古い 版 で ヒント ＋ 新しい 版 で 自分 で できた → 自分 で できた', [['cd:t-a', 'c:speak', 'quick', H], ['cd:t-c', 'c:speak', 'think']], 'self'),
-      ('新しい 版 で ヒント ＋ 古い 版 で 自分 で できた → 自分 で できた', [['cd:t-c', 'c:speak', 'quick', H], ['cd:t-a', 'c:speak', 'alt']], 'self'),
-      ('どちら も 聞く・選ぶ だけ → やってみた', [['cd:t-a', 'c:know', 'ok'], ['cd:t-c', 'c:recall', 'ok']], 'tried'),
-      ('古い 版 の 試験 モード の 回答 は 入れない', [['cd:t-a', 'c:use', 'quick', EX]], 'none'),
-    ]
-    for name, recs, want in cases:
-      await reset(); await pg.evaluate(REC, recs); got = await cd('cd:t-c')
-      ok(name, got == want, [got, want])
-    same = []
-    for name, recs, want in cases:
-      await reset(); await pg.evaluate(REC, [['cd:t-z', r[1], r[2]] + r[3:] for r in recs]); same.append(await cd('cd:t-z') == want)
-    ok('…上 の 5つ を 1つ の id（つながり なし）で やって も 同じ 結果', all(same), same)
-
-    print('\n■ CD-4 二重 に 数えない・古い 記録 は 書きかえない')
-    await reset()
-    await pg.evaluate(REC, [['cd:t-a', 'c:speak', 'quick'], ['cd:t-b', 'c:speak', 'think'], ['cd:t-c', 'c:use', 'quick'], ['cd:t-c', 'c:know', 'ok']])
-    r = await pg.evaluate("()=>({same:QK.evSame('cd:t-c').length, all:CJ_REC.load().ev.length, sp:QK.evSame('cd:t-c','c:speak').length, st:QK.stats(['c:speak','c:use','c:know'])})")
-    ok('つながる 回答 は 1つ ずつ（4つ の 記録 → 4つ、技能 で しぼる と 2つ）', r['same'] == 4 == r['all'] and r['sp'] == 2, r)
-    ok('正答率 など の 集計（技能 ごと）は 対応 表 で 増えない（客観 1、自己評価 3）', r['st'] == {'n': 1, 'ok': 1, 'self': 3}, r['st'])
-    before = await pg.evaluate("()=>localStorage.getItem('cj_rec')")
-    await pg.evaluate("()=>{ for (let i=0;i<5;i++){ QK.cando('cd:t-c'); QK.cando('cd:cafe-friend-2'); QK.evSame('cd:t-c'); } }")
-    after = await pg.evaluate("()=>localStorage.getItem('cj_rec')")
-    ok('Can-do を 何回 出して も cj_rec は 1文字 も 変わらない', before == after)
-    items = await pg.evaluate("()=>Object.keys(CJ_REC.load().items).sort()")
-    ok('記録 は それぞれ の id の まま（古い id の 項目 を 新しい id に 移さない）', items == ['cd:t-a|c:speak', 'cd:t-b|c:speak', 'cd:t-c|c:know', 'cd:t-c|c:use'], items)
-
-    print('\n■ CD-5 30日 より 前 の 記録（集計 ずみ）')
-    await reset()
-    await pg.evaluate(REC, [['cd:cafe-friend', 'c:speak', 'quick']])
-    await pg.evaluate("()=>{ const r=CJ_REC.load(); r.ev=r.ev.filter(e=>e[2]!=='cd:cafe-friend'); CJ_REC.save(r); return true; }")
-    ok('前 の 版 に 集計 だけ が 残る、今 の 版 は 何も ない →「わかりません」（推定 しない）', await cd('cd:cafe-friend-2') == 'old')
-    await pg.evaluate(REC, [['cd:cafe-friend-2', 'c:know', 'ok']])
-    ok('今 の 版 で 30日 以内 に 答えた → その 回答 から（やってみた）', await cd('cd:cafe-friend-2') == 'tried')
-
-    print('\n■ CD-6 バックアップ 8 で ほか の 端末 へ：同じ Can-do')
-    await reset(); await pg.evaluate(REC, [['cd:cafe-friend', 'c:use', 'quick']])
-    bk = await pg.evaluate("()=>CJ.buildBackup()")
-    ctx2 = await b.new_context(viewport={'width': 390, 'height': 844}); pg2 = await ctx2.new_page()
-    await pg2.goto(BASE + 'index.html'); await pg2.wait_for_timeout(3000)
-    await pg2.goto(BASE + 'talk.html'); await pg2.wait_for_timeout(800)
-    r = await pg2.evaluate("bk=>{ CJ.importBackup(JSON.stringify(bk), 'replace'); CJ_REC._reset(); return QK.cando('cd:cafe-friend-2'); }", bk)
-    ok('読みこんだ 端末 でも「別 の 場面 でも できた」', r == 'use', r)
-    await ctx2.close()
-    ok('ページ の エラー 0', not errs, errs[:3])
-    await b.close()
-  print(f'\np6.test.py：{OK} OK / {NG} NG')
-  sys.exit(1 if NG else 0)
-
-asyncio.run(main())
+    if block: pg.route('**/pics/*', lambda r: r.abort())
+    pg.goto(B + 'course.html'); pg.wait_for_timeout(500); pg.evaluate(SETUP)
+    pg.goto(B + 'course.html?x=1#go=' + go); pg.wait_for_timeout(900)
+    return pg, errs
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    print('■ 1. 6つ の 出題 で 絵 が 出る（390×844）')
+    seen, bad, over, allerr = set(), [], [], []
+    for go in ['u4|l1', 'u10|l2', 'u22|l1', 'u34|l2', 'u36|l3']:
+        cx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); pg, errs = open_lesson(cx, go)
+        for n in range(11):
+            k = pg.evaluate(KIND)
+            if k == '?': break
+            pg.wait_for_timeout(250); im = pg.evaluate(IMG)
+            if im: seen.add(k)
+            bad += [i[0] for i in im if not i[1]]
+            if pg.evaluate('document.documentElement.scrollWidth') > 390: over.append(go + ':' + k)
+            pg.evaluate(STEP, k); pg.wait_for_timeout(350); pg.evaluate(NEXT); pg.wait_for_timeout(350)
+        allerr += errs; cx.close()
+    t('6つ の 出題 ぜんぶ で 画像 が 出る', seen >= {'ja2en', 'listen', 'pairs', 'en2ja', 'tiles', 'match'}, str(seen))
+    t('読めない 画像 が ない', not bad, str(bad[:5])); t('横 に はみ出さない', not over, str(over)); t('エラー なし', not allerr, str(allerr[:3]))
+    print('■ 2. 画像 が 読めない とき は 絵文字')
+    cx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); pg, errs = open_lesson(cx, 'u7|l1', True)
+    left, emo = 0, 0
+    for n in range(4):
+        k = pg.evaluate(KIND)
+        if k == '?': break
+        pg.wait_for_timeout(300); left += pg.evaluate("()=>document.querySelectorAll('.co-img').length")
+        emo += pg.evaluate("()=>[...document.querySelectorAll('.co-pic,.co-bigpic')].filter(e=>e.textContent.trim()).length")
+        pg.evaluate(STEP, k); pg.wait_for_timeout(350); pg.evaluate(NEXT); pg.wait_for_timeout(350)
+    t('こわれた 画像 が 残らず、絵文字 が 出る', left == 0 and emo > 0, '%d %d' % (left, emo)); t('エラー なし', not errs, str(errs[:3])); cx.close()
+    print('■ 3. 小さい 画面（320×568）と 4つ の 色')
+    for th in ['matcha', 'night', 'pink', 'sky']:
+        cx = b.new_context(viewport={'width': 320, 'height': 568}, service_workers='block'); pg, errs = open_lesson(cx, 'u35|l1')
+        pg.evaluate("t=>{const p=JSON.parse(localStorage.getItem('cj_prefs'));p.theme=t;p.themePicked=true;localStorage.setItem('cj_prefs',JSON.stringify(p));}", th)
+        pg.goto(B + 'course.html?y=1#go=u35|l1'); pg.wait_for_timeout(700); o = [] if pg.evaluate("t=>document.body.classList.contains('theme-'+t)", th) else ['色 が 変わって いない']
+        for n in range(5):
+            k = pg.evaluate(KIND)
+            if k == '?': break
+            if pg.evaluate('document.documentElement.scrollWidth') > 320: o.append(k)
+            pg.evaluate(STEP, k); pg.wait_for_timeout(300); pg.evaluate(NEXT); pg.wait_for_timeout(300)
+        t(th + '：はみ出し・エラー なし', not o and not errs, str(o) + str(errs[:2])); cx.close()
+    print('■ 4. 一度 見た 絵 は オフライン でも 出る')
+    cx = b.new_context(viewport={'width': 390, 'height': 844}); pg = cx.new_page(); pg.goto(B + 'course.html'); pg.wait_for_timeout(4500)
+    r = pg.evaluate("async()=>{const r=await fetch('pics/cat.webp');await r.blob();await new Promise(z=>setTimeout(z,300));return r.ok}")
+    cx.set_offline(True)
+    r2 = pg.evaluate("async()=>{try{const r=await fetch('pics/cat.webp');return r.ok&&(await r.blob()).size>0}catch(e){return false}}")
+    t('見た 絵 は 保存 から 出る', r and r2, '%s %s' % (r, r2))
+    r3 = pg.evaluate("async()=>!!(await caches.match(new URL('pics-data.js',location.href).href))")
+    t('pics-data.js は 先 に 保存', r3); cx.close()
+    print('■ 5. 記録 の 形 は 変わらない')
+    cx = b.new_context(service_workers='block'); pg = cx.new_page(); pg.goto(B + 'course.html'); pg.wait_for_timeout(500)
+    t('cj_ の キー が 増えて いない', pg.evaluate("()=>Object.keys(localStorage).filter(k=>/pic/i.test(k)).length") == 0)
+    t('げんかん と いりぐち は ちがう 絵', pg.evaluate("()=>CJ_PICS_JA['げんかん|entrance']==='entrance_h'&&CJ_PICS['entrance']==='entrance'")); cx.close()
+    b.close()
+print('\n%d OK / %d NG' % (OK, NG)); sys.exit(1 if NG else 0)

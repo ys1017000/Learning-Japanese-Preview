@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v134-p6', d: [2026, 12, 25], icon: '🖼️', link: 'course.html',
+      title: 'New pictures for every course word',
+      titleJa: 'コース の ことば に あたらしい {絵|え}',
+      text: 'All words in the course now have their own picture, including greetings, days, numbers and words like "yesterday" and "this one".',
+      textJa: 'コース の ことば ぜんぶ に {絵|え} が つきました。 あいさつ・ようび・かず・「{昨日|きのう}」や「これ」など の ことば にも あります。' },
     { id: 'v134-p5', d: [2026, 12, 25], icon: '↩️',
       title: 'The back button now closes the screen you are on',
       titleJa: 'もどる で いま の がめん を とじる ように なりました',

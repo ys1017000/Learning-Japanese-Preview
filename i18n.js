@@ -1499,6 +1499,7 @@ Object.assign(window.CJ_I18N, {
   'mn.vsNote': ['Neither is "right" — each fits the place it grew up in. And of course it differs from person to person.', 'どちら が ただしい という わけ では なく、 それぞれ の ばしょ に {合|あ}った やりかた です。 もちろん ひと に よって も ちがいます。'],
   'mn.closeT': ['💡 In one sentence', '💡 ひとこと で いう と'],
   'mn.close': ['Everyday manners help people share spaces smoothly. But a rule is useful only when it fits the situation and leaves room for individual needs.', 'まいにち の マナー は、 みんな で ばしょ を きもちよく つかう たすけ に なります。 ただし、 ルール が ばめん に あわなかったり、 ひとり ひとり の じょうきょう を みなく なったり すると、 ふたん に なる こと も あります。'],
+  'menu.news': ['What\'s new', 'おしらせ'],
   'nw.title': ['🆕 What\'s new', '🆕 おしらせ'],
   'nw.intro': ['New things in the app, newest first.', 'アプリ に あたらしく なった こと。 あたらしい じゅん です。'],
   'nw.open': ['Open', 'ひらく'],

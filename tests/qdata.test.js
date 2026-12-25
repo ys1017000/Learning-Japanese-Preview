@@ -109,7 +109,7 @@ const lin = id => { const out = [id], seen = new Set(out); let c = id; while (SA
 ok('対応 表 は 輪 に ならない（どの id も さかのぼる と 止まる）', Object.keys(SAME).every(k => lin(k).length <= Object.keys(SAME).length + 1));
 ok('評価（◎○△✕）や 正解 を 変えた ニュアンス の id、練習 を 移した id は つながない', ['n:which-2', 'n:friend-2', 'n:bill-2', 'n:again-2', 'n:friend', 'n:water'].every(k => !SAME[k]));
 ok('つないだ 場面 は 今 も 同じ 技能（知る・思い出す・話す・使う）を 持つ', Object.keys(SAME).filter(k => k.startsWith('cd:')).every(k => sk(k) === 'c:know,c:recall,c:speak,c:use'), Object.keys(SAME).map(sk));
-console.log('\n■ v134-p6：教材 の 再点検 で 見つけた 間違い の 再発 防止');
+console.log('\n■ v134-p7：教材 の 再点検 で 見つけた 間違い の 再発 防止');
 const hereQ = T.SCENES.reduce((a, sc) => a.concat([sc.say, sc.use].filter(x => x && x.cue && /お{召|め}し{上|あ}がり/.test(x.cue.s) && /もって かえ|to go/.test(JSON.stringify(x.prompt)))), []);
 ok('「ここ で 食べますか」に「持ち帰り」と こたえる 手本 は「はい」で 始めない', hereQ.length >= 1 && hereQ.every(x => x.model.every(m => !/^はい/.test(m))), hereQ.map(x => x.model));
 const rc2 = JQ.find(q => q.id === 'q:n5c-rc-2b');

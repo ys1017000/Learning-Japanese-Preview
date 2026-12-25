@@ -2,16 +2,17 @@
 
 **まだ本番には入れない。** ようちゃんが「本番へ」と決めたときに、この手順で進める。CLAUDE.md §9（取りこみの手順）を、P2〜P3 の大きな変更に合わせてくわしくしたもの。
 
-## 0. 入れるもの（プレビュー v134-p1〜p6 → 本番 v135 の予定）
+## 0. 入れるもの（プレビュー v134-p1〜p7 → 本番 v135 の予定）
 | 版 | なかみ | 本番への影響 |
 |---|---|---|
 | p1 | 新しい学習記録 cj_rec（rec.js）・バックアップ形式8・索引（lex*.js）・u9 の答えを cj_rec に | **新しいキー cj_rec** と **バックアップ8**。cj_data の形（DATA_VERSION 6）は同じ |
 | p2〜p3 | JLPT 形式（jlpt.html）・カフェの場面会話（talk.html）・共通の出題（qkit.js）・入口のリンク | 新しいページ。ユニット制・★・解放は同じ |
 | p4 | ホーム以外のヘッダー（← ページ名 🌐 🏠） | **全ページの見た目**が変わる |
 | p5 | ページの中の画面の戻る（9ページ）・マイク・二重の記録 | 端末の戻るの動きが変わる |
-| p6 | Can-do の「同じ力」の対応表・教材の直し2つ | 記録の形は同じ |
+| p6 | ことばの絵（pics/ 1181枚・pics-data.js・course.html、別の作業。docs/WORD-PICTURES.md） | コースの問題の見た目。画像が多いので読みこみ・オフラインの確認が要る |
+| p7 | Can-do の「同じ力」の対応表・教材の直し2つ | 記録の形は同じ |
 
-本番とのちがい（2026-12-25 に数えた。docs・tests・プレビュー専用を除く）：新しいファイル 11（jlpt.html・talk.html・qkit.js・rec.js・lex*.js 5つ・jlpt-data-n5.js・talk-data.js）、変わったファイル 39（大きいのは common.js 176行・i18n.js 116行・course.html 31行・practice.html 27行。多くのページは `<script src="rec.js">` の1行だけ）。
+本番とのちがい（2026-12-25、v134-p5 の時点で数えた。docs・tests・プレビュー専用を除く。p6 で pics/・pics-data.js が増え、course.html・common.css も変わった）：新しいファイル 11（jlpt.html・talk.html・qkit.js・rec.js・lex*.js 5つ・jlpt-data-n5.js・talk-data.js）、変わったファイル 39（大きいのは common.js 176行・i18n.js 116行・course.html 31行・practice.html 27行。多くのページは `<script src="rec.js">` の1行だけ）。
 
 ## 1. 持ちこまないもの
 - `AGENTS.md`・`PREVIEW-CHANGES.md`・`.github/`
@@ -44,7 +45,7 @@
 
 ## 5. 本番に入れる
 1. 本番で、§1 を除いたファイルをプレビューからコピー
-2. 版を v135 に（common.js の APP_VERSION と sw.js の CACHE）。sw.js の precache に新しいファイル（§0 の11）があるか確認
+2. 版を v135 に（common.js の APP_VERSION と sw.js の CACHE）。sw.js の precache に新しいファイル（§0 の11 ＋ pics-data.js）があるか確認。pics/ は precache に入れず、見たものだけ保存する（p6 のしくみ）
 3. news-data.js の一番上に v135 のおしらせ（英語＋ひらがな、管理向けの話は書かない）
 4. テスト（§3）→ commit（Co-Authored-By・Claude-Session）→ push
 5. 80秒ほど待って `gh run list -L 1` でデプロイ成功を確認。本番の URL で版の番号とエラーなしを確認
@@ -64,6 +65,6 @@
 - 戻したことは news-data.js で知らせる
 
 ## 7. 決めてほしいこと
-- 本番に入れる単位：p1〜p6 をまとめて v135 にするか、分けるか（例：記録の基盤 p1 → 新しいページ p2〜p3 → ヘッダーと戻る p4〜p5）。分けると切り戻しが楽、まとめると実機確認が1回
+- 本番に入れる単位：p1〜p7 をまとめて v135 にするか、分けるか（例：記録の基盤 p1 → 新しいページ p2〜p3・p7 → ヘッダーと戻る p4〜p5 → ことばの絵 p6。p6 は ほか と分けて入れられる）。分けると切り戻しが楽、まとめると実機確認が1回
 - tests/ を本番に入れるか（§1）
 - 本番に入れる時期（N5 全体の前か後か、N5-PLAN §5）

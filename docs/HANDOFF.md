@@ -83,9 +83,15 @@ v134-p4 Android実機：1,2,4,5,6,7,8,9 OK。3 NG「マイクが反応しない�
 - 戻る導線：9ページに共通の画面スタック。確認の文は機能ごとの保存の内容どおり。カード・文化は1画面なので変更なし
 - 決めてほしいこと：Can-do の「同じ力」の対応表（§4）を実装するか（保存の形は変わらない、Can-do の出し方が変わる）
 
-## Claude の結果（2026-12-25、Can-do の対応表・教材の再点検・計画 v134-p6）
-- 記録：P3F-REPORT.md（D-013）。教材：MATERIAL-REVIEW-U9.md。計画：N5-PLAN.md、RELEASE-PLAN.md
-- 対応表：複数世代・二重に数えない・評価の優先（30日の中でいちばんよいもの、版で決めない）をテストで確認（p6 29件、qdata）
+## Claude の結果と ChatGPT へのお願い（2026-12-25、ことばの絵 v134-p6）
+- 要件 WP-01（D-013）。記録：[WORD-PICTURES.md](WORD-PICTURES.md)。テスト 320 OK / 0 NG
+- 前の作業（P3d・v134-p5）の「決めてほしいこと」（Can-do の対応表、P3E-REPORT §4）は、そのまま残っている
+- **ChatGPT へ**：WORD-PICTURES.md §6 の R-1〜R-6 をレビューし、直す絵を §8 の表に書いてほしい（見るもの：docs/word-pictures/sheets/ の28枚、list.csv）。絵・コード・pics-data.js は直さない
+- **Claude の次の作業（レビューのあと）**：§8 の表の絵だけを docs/word-pictures/src/ で直し、build.py で作り直す。対象は pics/・pics-data.js・docs/word-pictures/、版・キャッシュ・PREVIEW-CHANGES。テストは `sh tests/run.sh`。完了条件：§8 の状態を「直した（版）」にし、sheets/ も作り直す
+- 承認がまだのもの：コース以外の画面に絵を出すこと、本番への反映
+## Claude の結果（2026-12-25、Can-do の対応表・教材の再点検・計画 v134-p7）
+- 記録：P3F-REPORT.md（D-014）。教材：MATERIAL-REVIEW-U9.md。計画：N5-PLAN.md、RELEASE-PLAN.md
+- 対応表：複数世代・二重に数えない・評価の優先（30日の中でいちばんよいもの、版で決めない）をテストで確認（p7 29件、qdata）
 - 教材：q:n5c-rc-2 → rc-2b（理由が合わない）、cd:cafe-here → here-2（はい／いいえ が逆、対応表でつなぐ）。ほかは提案 A-1〜A-9
 - ChatGPT にお願いしたいこと：MATERIAL-REVIEW-U9 の A-1〜A-9 の判断、N5-PLAN の順番と1テーマの量の設計
 - ようちゃんに決めてほしいこと：本番に入れる単位と時期、tests/ を本番に入れるか（RELEASE-PLAN §7）
