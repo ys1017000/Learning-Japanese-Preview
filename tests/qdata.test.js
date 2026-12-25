@@ -99,4 +99,14 @@ ok('聞き返し：声 が 小さい 場面 では「もう一度」が ◎、�
 const rude = T.NQ.reduce((a, q) => a.concat(q.notes.map(n => n[0] + n[1])), []).filter(x => /失礼|しつれい|rude/.test(x));
 ok('説明 で「失礼」と 一律 に 決めつけない', !rude.length, rude);
 ok('英訳 What are you drinking? を 使わない（選ぶ 文脈 なら What are you having?）', !/What are you drinking/.test(JSON.stringify([JQ, T.REL, T.NQ, T.SCENES])));
+console.log('\n■ v134-p5：同じ 力 の 対応 表（CJ_TALK.SAME）');
+const SAME = T.SAME || {}, WHY = JSON.parse(fs.readFileSync(path.join(ROOT, 'qkit.js'), 'utf8').match(/SAME_WHY = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+const curIds = new Set(ids), sk = id => { const sc = T.SCENES.find(x => x.id === id); return sc ? T.sceneSteps(sc, false).map(q => q.sk).sort().join(',') : null; };
+const sameBad = Object.keys(SAME).filter(k => { const e = SAME[k], r = RQ.find(x => x.id === e.of);
+  return !curIds.has(k) || curIds.has(e.of) || e.of === k || !r || r.by !== k || !WHY.includes(e.why) || k.split(':')[0] !== e.of.split(':')[0] || !e.v; });
+ok('対応 表：新しい id は いま 使って いる、古い id は 使って いない・台帳 の RETIRED_Q に あって by が 新しい id、why は 表示 だけ の 直し、種類（cd: など）が 同じ', Object.keys(SAME).length >= 1 && !sameBad.length, sameBad);
+const lin = id => { const out = [id], seen = new Set(out); let c = id; while (SAME[c] && WHY.includes(SAME[c].why) && !seen.has(SAME[c].of)) { c = SAME[c].of; seen.add(c); out.push(c); } return out; };
+ok('対応 表 は 輪 に ならない（どの id も さかのぼる と 止まる）', Object.keys(SAME).every(k => lin(k).length <= Object.keys(SAME).length + 1));
+ok('評価（◎○△✕）や 正解 を 変えた ニュアンス の id、練習 を 移した id は つながない', ['n:which-2', 'n:friend-2', 'n:bill-2', 'n:again-2', 'n:friend', 'n:water'].every(k => !SAME[k]));
+ok('つないだ 場面 は 今 も 同じ 技能（知る・思い出す・話す・使う）を 持つ', Object.keys(SAME).filter(k => k.startsWith('cd:')).every(k => sk(k) === 'c:know,c:recall,c:speak,c:use'), Object.keys(SAME).map(sk));
 done('qdata.test.js');

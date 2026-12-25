@@ -101,7 +101,7 @@
   }
   // ---- 場面 ----
   function scene(sc) {
-    const first = QK.evFor(sc.id).length === 0;
+    const first = QK.evSame(sc.id).length === 0;   // 前 の 版 の 同じ 場面 を やった なら、はじめて では ない
     box.innerHTML = '<div class="card"><p class="muted" style="text-align:right;margin:0;">' + esc(cdLabel(sc.id)) + '</p>' +
       '<h2>' + sc.icon + ' ' + QK.tx(sc.t) + '</h2><p>' + QK.tx(sc.sit) + '</p><h3>' + esc(t('tk.dialog')) + '</h3>' +
       '<div class="qk-q" data-no-kj data-no-ruby>' + sc.dlg.map(l => '<div class="qk-line"><b>' + QK.who(l.who) + '</b> ' + QK.jp(l.s) + '</div>').join('') + '</div>' +

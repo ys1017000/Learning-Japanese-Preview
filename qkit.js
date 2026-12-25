@@ -43,9 +43,23 @@
   }
   // 30日 以内 の 回答 の 履歴（自分 の 端末 と、合わせた ほか の 端末）
   function evFor(item, sk) { const r = CJ_REC.load(); return r.ev.filter(e => e[2] === item && (!sk || e[3] === sk)); }
+  /* 🔗「同じ 力」の 対応 表（v134-p5、P3E-REPORT §4）：教材 を 少し 直して id を 変えた とき、Can-do を「まだ」に 戻さない。
+     SAME[新しい id] = { of: 古い id, v: 版, why }。why が SAME_WHY の どれか の とき だけ つなぐ（表示 だけ の 直し）。
+     正解・◎○△✕・場面 や 相手・技能・問題 の 数 が 変わった ときは つながない（新しい id の まま）。
+     読む とき だけ つなぐ。古い 記録 は 書きかえない・移さない。何代 でも さかのぼる（輪 に なって も 止まる） */
+  const SAME = {}, SAME_WHY = ['en', 'note', 'typo', 'ruby', 'order', 'wording'];
+  function addSame(m) { Object.keys(m || {}).forEach(k => { SAME[k] = m[k]; }); }
+  function lineage(id) {
+    const out = [id], seen = new Set(out); let c = id;
+    while (SAME[c] && SAME[c].of && SAME_WHY.includes(SAME[c].why) && !seen.has(SAME[c].of)) { c = SAME[c].of; seen.add(c); out.push(c); }
+    return out;
+  }
+  // その 力 の 30日 以内 の 回答（いま の id と、つながる 古い id。1つ の 回答 は 1回 だけ）
+  function evSame(id, sk) { const ids = new Set(lineage(id)), r = CJ_REC.load(); return r.ev.filter(e => ids.has(e[2]) && (!sk || e[3] === sk)); }
   // 🗣️ Can-do：未練習 none／やってみた tried／ヒントあり hint／自力 self／別条件 use／判定できない old
   function cando(id) {
-    const r = CJ_REC.load(), ev = r.ev.filter(e => e[2] === id && !(e[5] & CJ_REC.F.EXAM));
+    // 何代 か の id の 回答 を まとめて、30日 の 中 で いちばん よい もの（1つ の id の とき と 同じ きまり。新しい 方 を 優先 しない）
+    const ids = lineage(id), set = new Set(ids), r = CJ_REC.load(), ev = r.ev.filter(e => set.has(e[2]) && !(e[5] & CJ_REC.F.EXAM));
     const good = (e, sk) => e[3] === sk && GOOD.has(e[4]);
     const noHint = e => !(e[5] & CJ_REC.F.HINT);
     if (ev.some(e => good(e, 'c:use') && noHint(e))) return 'use';
@@ -53,7 +67,7 @@
     if (ev.some(e => (good(e, 'c:speak') || good(e, 'c:use')) && !noHint(e))) return 'hint';
     if (ev.length) return 'tried';
     // イベント が ない のに 項目 が ある ＝ 30日 より 前 の 記録 は 集計（数 だけ）に なった。くわしい 区別 は 推定 しない
-    if (Object.keys(r.items).some(k => k.indexOf(id + '|') === 0)) return 'old';
+    if (Object.keys(r.items).some(k => ids.some(x => k.indexOf(x + '|') === 0))) return 'old';
     return 'none';
   }
   // 正答率：客観 問題（ok/ng）だけ を 分母 に。自己評価 は 別 に 数える。試験 モード は 入れない
@@ -341,5 +355,5 @@
 
   // 途中 で やめる とき の 確認 の 文（答えた 問題 が あって、まだ 終わって いない とき だけ）
   function leaveMsg() { if (!current || current.done || !current.res.length) return ''; return t('tk.leaveQ', { n: current.res.length }); }
-  window.QK = { jp, read, tx, who, rec, evFor, cando, stats, queue, run, stop, playLines, leaveMsg, SELF, GOOD, NUM, running: () => !!current, isDone: () => !!(current && current.done), isPlaying: () => playing };
+  window.QK = { jp, read, tx, who, rec, evFor, evSame, lineage, addSame, SAME, SAME_WHY, cando, stats, queue, run, stop, playLines, leaveMsg, SELF, GOOD, NUM, running: () => !!current, isDone: () => !!(current && current.done), isPlaying: () => playing };
 })();

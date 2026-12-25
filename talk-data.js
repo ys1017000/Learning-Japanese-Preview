@@ -130,5 +130,11 @@
         ['A short "Huh?" — the person may not know what you need. Saying すみません、もう一度… is clearer.', 'みじかい「え？」だけ だと、なに を して ほしい か つたわりにくい です。「すみません、もう{一度|いちど}…」の ほう が つたわります。']] }
   ];
   NQ.forEach(q => { q.type = 'choice'; q.sk = 'c:know'; q.ans = q.grades.indexOf('best'); });
-  window.CJ_TALK = { SCENES, REL, NUANCE, NQ, sceneSteps, CD: ['none', 'tried', 'hint', 'self', 'use', 'old'] };
+  // 🔗 同じ 力 の 対応 表（qkit.js の QK.lineage）：表示 だけ 直して id を 変えた 場面。Can-do を 前 の 版 から 引きつぐ
+  //   入れて よい の は why が en・note・typo・ruby・order・wording の とき だけ。台帳（lex-ids.js）の RETIRED_Q に 古い id が ある こと
+  const SAME = {
+    'cd:cafe-friend-2': { of: 'cd:cafe-friend', v: 'v134-p4', why: 'en' }   // 英訳 だけ（What are you having?）。会話・答え・技能 は 同じ
+  };
+  if (window.QK && QK.addSame) QK.addSame(SAME);
+  window.CJ_TALK = { SCENES, REL, NUANCE, NQ, SAME, sceneSteps, CD: ['none', 'tried', 'hint', 'self', 'use', 'old'] };
 })();
