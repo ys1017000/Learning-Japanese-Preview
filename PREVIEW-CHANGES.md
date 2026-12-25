@@ -1,3 +1,9 @@
+## v134-p3（2026-12-25、Claude：P3c の修正）
+- なに：新しい画面（jlpt・talk・qkit）の修正 — 選択肢を毎回まぜる、★・並べるを正しい語順で出さない、聴解の番号の読み上げ、自己評価にも ふぅの演出、🎨ニュアンスの練習（6問、◎○△✕と理由）、並べる問題の指示に答えを出さない、画面ごとの履歴（Android の戻る・画面の「← もどる」）。再発防止テスト R-1〜R-6、調査の道具 tests/survey-options.py
+- なぜ：v134-p2 の実機確認（Android）で NG 4項目（D-011）
+- ファイル：qkit.js、talk.html、jlpt.html、talk-data.js、lex-ids.js（問題の台帳）、i18n.js、common.js、sw.js、tests/（p3.test.py・qdata.test.js・survey-options.py）、docs/P3C-REPORT.md
+- 本番へ：まだ（v134-p1・p2 といっしょに。実機確認のあと）
+
 ## v134-p2（2026-12-25、Claude：P3b の試作）
 - なに：📝 JLPT 形式の練習（jlpt.html・jlpt-data-n5.js、u9 の24問、独自作問と明示、模擬試験なし）、☕ カフェの場面会話6つ・🔗 関連表現・🔁 復習（talk.html・talk-data.js）、共通の出題（qkit.js）、索引に19件、ホーム・u9 の結果・s3 の結果からの任意リンク、設定に新しい練習の記録の大きさ、おしらせ1件
 - なぜ：JLPT 対策と会話を二軸で練習する形を、u9 だけで試すため（D-010）。保存の形は変えていない
