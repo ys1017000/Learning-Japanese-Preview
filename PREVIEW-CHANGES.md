@@ -1,3 +1,9 @@
+## v134-p8（2026-12-25、Claude：v134-p7 実機の再修正）
+- なに：コースの絵と代わりの絵文字を同じ大きさの四角に（読みこみで画面が動かない）。会話の話す問題に場面・相手・伝えること・ていねいさの指示（CJ_TALK.TASK）、手本ははじめから出さず ヒントと答えたあとに。戻るの確認で履歴を足し直さない（会話・JLPT・共通の画面スタック）。結果の数の表。関連表現に「並べる」の入口、並べた片を1つずつ取り消す。🪑 の場面の題（p7 の間違い）を直した。英語の説明の漢字にふりがな。おしらせ1件。テスト tests/p8.test.py
+- なぜ：v134-p7 の実機確認（Android）の NG 3・4・6・7・10
+- ファイル：common.js、common.css、course.html、qkit.js、talk.html、talk-data.js、jlpt.html、i18n.js、news-data.js、sw.js、tests/（p8.test.py 新、p3.test.py・qdata.test.js・run.sh）、docs/P3G-REPORT.md
+- 本番へ：まだ（v134-p1〜p7 といっしょに。手順は docs/RELEASE-PLAN.md）
+
 ## 管理資料：p7実機確認（2026-12-25、版据え置き）
 - なに：実機結果と再修正指示
 - なぜ：画像の揺れ・会話・集計・戻る・並べ替え・翻訳の改善

@@ -15,7 +15,8 @@
         why: ['Say what you want ＋ (number) ＋ ください. Asking the price is fine too, but it does not answer "Have you decided?"', 'ほしい もの ＋ かず ＋ ください。ねだん を きく の も いい です が、「きまりましたか」の こたえ には なりません。'] },
       say: { prompt: ['Order one matcha latte.', '{抹茶|まっちゃ}ラテ を ひとつ ちゅうもん して ください。'], model: ['{抹茶|まっちゃ}ラテを ひとつ ください。', '{抹茶|まっちゃ}ラテを ひとつ お{願|ねが}いします。'] },
       use: { prompt: ['New situation: order two coffees.', 'こんど は：コーヒー を ふたつ。'], model: ['コーヒーを ふたつ ください。', 'コーヒー ふたつ お{願|ねが}いします。'] } },
-    { id: 'cd:cafe-here-2', icon: '🪑',   // v134-p7：「こんど は」の 手本「はい、持ち帰りで。」（はい／いいえ が 逆）を なおした。前 の id は cd:cafe-here t: ['For here or to go', '{店内|てんない}／{持|も}ち{帰|かえ}り'], s3: 'l1',
+    // v134-p7：「こんど は」の 手本「はい、持ち帰りで。」（はい／いいえ が 逆）を なおした。前 の id は cd:cafe-here
+    { id: 'cd:cafe-here-2', icon: '🪑', t: ['For here or to go', '{店内|てんない}／{持|も}ち{帰|かえ}り'], s3: 'l1',
       sit: ['The staff asks if you will drink it in the shop.', 'てんいん が、みせ の なか で のむ か ききます。'],
       dlg: [{ who: 'staff', s: '{店内|てんない}で お{召|め}し{上|あ}がりですか。' }, { who: 'me', s: 'はい、{店内|てんない}で お{願|ねが}いします。' }],
       know: { line: 'こちらで お{召|め}し{上|あ}がりですか。', opts: [['Will you have it here?', 'ここ で のみますか？'], ['What size?', 'サイズ は？'], ['Card or cash?', 'カード？ げんきん？'], ['Anything else?', 'ほか に なにか？']], ans: 0,
@@ -59,14 +60,37 @@
   ];
   const ASK = { know: ['Listen: what is being asked?', 'きいて：なに を きいて いますか。'], resp: ['What do you answer?', 'なんと こたえますか。'] };
   // 場面 を 4つ の 問題 に する（know → resp → say → use）。first ＝ はじめて（ヒント を 開いて おく）
+  /* 🎯 話す 問題 の 指示（v134-p8）：場面・相手・伝える こと・ていねいさ を はっきり 書く。手本（model）は 指示 に 入れない（ヒント と 答えたあと だけ）。
+     問題 の 指示 は、ほか の 問題 と 同じ く 内容 の 署名 に 入れない（場面 の id は 変えない。前 の say.prompt・use.prompt は 使わない） */
+  const TASK = {
+    'cd:cafe-order': { to: 'staff', tone: 'polite',
+      say: ['At the counter. To the staff, politely: order one matcha latte.', 'カウンター で。{店員|てんいん} に ていねい に：{抹茶|まっちゃ}ラテ を ひとつ ちゅうもん します。'],
+      use: ['New situation. To the staff, politely: order two coffees.', 'こんど は。{店員|てんいん} に ていねい に：コーヒー を ふたつ ちゅうもん します。'] },
+    'cd:cafe-here-2': { to: 'staff', tone: 'polite',
+      say: ['The staff asks if you will have it in the shop. Answer politely: yes, for here.', '{店員|てんいん} が「みせ の なか で のみますか」と ききます。ていねい に：はい、みせ の なか で。'],
+      use: ['New situation. Same question. Answer politely: no, you want to take it with you.', 'こんど は。おなじ しつもん です。ていねい に：いいえ、もって かえります。'] },
+    'cd:cafe-pref': { to: 'staff', tone: 'polite',
+      say: ['The staff asks "hot or iced?". Answer politely: you want it hot.', '{店員|てんいん} が「ホット か アイス か」と ききます。ていねい に：ホット が いい と つたえます。'],
+      use: ['New situation. The staff asks about milk and sugar. Answer politely: you want neither.', 'こんど は。ミルク と さとう を ききます。ていねい に：どちら も いらない と つたえます。'] },
+    'cd:cafe-pay': { to: 'staff', tone: 'polite',
+      say: ['The staff asks how you will pay. Answer politely: by card.', '{店員|てんいん} が はらいかた を ききます。ていねい に：カード で はらう と つたえます。'],
+      use: ['New situation. Same question. Answer politely: in cash.', 'こんど は。おなじ しつもん です。ていねい に：げんきん で はらう と つたえます。'] },
+    'cd:cafe-again': { to: 'staff', tone: 'polite',
+      say: ['You did not catch what the staff said. Politely ask them to say it again.', '{店員|てんいん} の ことば が わかりません でした。ていねい に：もう いちど いって もらいます。'],
+      use: ['New situation. Politely ask the staff to speak more slowly.', 'こんど は。ていねい に：もう すこし ゆっくり はなして もらいます。'] },
+    'cd:cafe-friend-2': { to: 'friend', tone: 'casual',
+      say: ['Your friend asks what you will drink. Answer casually: iced coffee. Then ask what your friend will have.', 'ともだち が「なに のむ？」と ききます。くだけた いいかた で：アイスコーヒー。そして、ともだち にも ききます。'],
+      use: ['New situation. Answer your friend casually: you want hot black tea.', 'こんど は。ともだち に くだけた いいかた で：あつい こうちゃ が いい と つたえます。'] }
+  };
   function sceneSteps(sc, first) {
     const L = window.CJ_LV;
     return [
       { id: sc.id + '/know', type: 'choice', tgt: sc.id, sk: 'c:know', prompt: ASK.know, audio: { lines: [{ who: sc.dlg[0].who, s: sc.know.line }] }, optsTx: sc.know.opts, opts: sc.know.opts.map(o => o[0]), ans: sc.know.ans, why: sc.know.why },
       { id: sc.id + '/resp', type: 'choice', tgt: sc.id, sk: 'c:recall', prompt: sc.resp.prompt || ASK.resp, stem: sc.resp.prompt ? '' : '「' + (sc.resp.cue || sc.dlg[0].s) + '」', opts: sc.resp.opts, ans: sc.resp.ans, ok: sc.resp.ok, why: sc.resp.why, wrong: sc.resp.wrong,
         card: { p: sc.resp.opts[sc.resp.ans].replace(/[。]/g, ''), en: '' } },
-      { id: sc.id + '/say', type: 'say', tgt: sc.id, sk: 'c:speak', prompt: sc.say.prompt, cue: sc.say.cue, model: sc.say.model, hintOpen: !!first, link: { href: S3 + sc.s3, t: ['☕ Speaking: Café', '☕ スピーキング：カフェ'] } },
-      { id: sc.id + '/use', type: 'say', tgt: sc.id, sk: 'c:use', prompt: sc.use.prompt, cue: sc.use.cue, model: sc.use.model }
+      // v134-p8：手本 は はじめ から 出さない（はじめて でも 💡 ヒント を 押した とき だけ。押したら HINT の 旗 ＝ Can-do の きまり は 同じ）
+      { id: sc.id + '/say', type: 'say', tgt: sc.id, sk: 'c:speak', prompt: (TASK[sc.id] || {}).say || sc.say.prompt, to: (TASK[sc.id] || {}).to, tone: (TASK[sc.id] || {}).tone, cue: sc.say.cue, model: sc.say.model, hintOpen: false, link: { href: S3 + sc.s3, t: ['☕ Speaking: Café', '☕ スピーキング：カフェ'] } },
+      { id: sc.id + '/use', type: 'say', tgt: sc.id, sk: 'c:use', prompt: (TASK[sc.id] || {}).use || sc.use.prompt, to: (TASK[sc.id] || {}).to, tone: (TASK[sc.id] || {}).tone, cue: sc.use.cue, model: sc.use.model }
     ];
   }
   // 🔗 関連 表現（コロケーション・ニュアンス・きまった 言い方）
@@ -137,5 +161,5 @@
     'cd:cafe-here-2': { of: 'cd:cafe-here', v: 'v134-p7', why: 'wording' }    // 手本 の 言い方 だけ（はい／いいえ の 逆 を なおした）。場面・相手・技能 は 同じ
   };
   if (window.QK && QK.addSame) QK.addSame(SAME);
-  window.CJ_TALK = { SCENES, REL, NUANCE, NQ, SAME, sceneSteps, CD: ['none', 'tried', 'hint', 'self', 'use', 'old'] };
+  window.CJ_TALK = { SCENES, REL, NUANCE, NQ, SAME, TASK, sceneSteps, CD: ['none', 'tried', 'hint', 'self', 'use', 'old'] };
 })();

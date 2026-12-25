@@ -114,4 +114,15 @@ const hereQ = T.SCENES.reduce((a, sc) => a.concat([sc.say, sc.use].filter(x => x
 ok('「ここ で 食べますか」に「持ち帰り」と こたえる 手本 は「はい」で 始めない', hereQ.length >= 1 && hereQ.every(x => x.model.every(m => !/^はい/.test(m))), hereQ.map(x => x.model));
 const rc2 = JQ.find(q => q.id === 'q:n5c-rc-2b');
 ok('読解（ゆいさん の 手紙）：しごと が 終わる 時間 が 会う 時間 より あと（理由 が 合う）', rc2 && /2{時\|じ}まで しごと/.test(rc2.passage) && !/1{時\|じ}まで/.test(rc2.passage));
+console.log('\n■ v134-p8：場面 の 表示 と 話す 問題 の 指示');
+const scBad = T.SCENES.filter(sc => !(sc.icon && Array.isArray(sc.t) && sc.t[0] && sc.t[1] && Array.isArray(sc.sit) && sc.sit[0] && sc.s3));
+ok('6場面 すべて に アイコン・題（英語・日本語）・状況・スピーキング へ の リンク が ある（コメント で 消えて いない）', !scBad.length, scBad.map(x => x.id));
+const TK = T.TASK || {};
+const tkBad = T.SCENES.filter(sc => { const k = TK[sc.id]; return !k || !['staff', 'friend'].includes(k.to) || !['polite', 'casual'].includes(k.tone) || ['say', 'use'].some(w => !(k[w] && k[w][0] && k[w][1])); });
+ok('6場面 すべて の 話す 問題 に 指示（相手・ていねいさ・英語・日本語）が ある', !tkBad.length, tkBad.map(x => x.id));
+ok('相手 と ていねいさ が 合う（店員 ＝ ていねい、ともだち ＝ くだけた）', T.SCENES.every(sc => (TK[sc.id].to === 'staff') === (TK[sc.id].tone === 'polite')));
+const leakT = []; T.SCENES.forEach(sc => ['say', 'use'].forEach(w => { const p = kana(TK[sc.id][w][1]); sc[w].model.forEach(m => { const mm = kana(m); if (mm.length >= 4 && p.includes(mm)) leakT.push([sc.id, w, m]); }); }));
+ok('指示 に 手本 の 文 が そのまま 入って いない（答え を 先 に 見せない）', !leakT.length, leakT);
+const st = T.SCENES.reduce((a, sc) => a.concat(T.sceneSteps(sc, true)), []).filter(q => q.type === 'say');
+ok('はじめて でも ヒント（手本）は 閉じて いる', st.length === 12 && st.every(q => !q.hintOpen));
 done('qdata.test.js');

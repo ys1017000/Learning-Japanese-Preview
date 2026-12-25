@@ -59,10 +59,13 @@
     history.pushState({ v: 'run' }, '', '#run');
     QK.run({ box, list, banner: t('jp3.bannerShort'), kind: 'jlpt', onEnd: () => { if (history.state && history.state.v === 'run') history.back(); else home(); } });
   }
+  // 練習 の 途中（答えた 問題 が ある）で 端末 の 戻る → 確認。「やめない」なら 練習 に のこる。
+  // v134-p8：履歴 を 足し直さず、history.forward() で 練習 の 履歴 に もどる（Android の Chrome が タップ なし で 足した 履歴 を とばす ため）
+  let skipPop = false;
   window.addEventListener('popstate', () => {
-    // 練習 の 途中（答えた 問題 が ある）で 端末 の 戻る → 確認。「やめない」なら 練習 に のこる
+    if (skipPop) { skipPop = false; return; }
     const msg = QK.leaveMsg();
-    if (msg) { history.pushState({ v: 'run' }, '', '#run'); if (window.confirm(msg)) { QK.stop(); history.back(); } return; }
+    if (msg) { if (!window.confirm(msg)) { skipPop = true; history.forward(); return; } }
     QK.stop(); if (location.hash === '#run') history.replaceState({ v: 'home' }, '', location.pathname); home();
   });
   // ヘッダー の ←：練習 中 は 一覧 へ、一覧 なら ページ の 外 へ

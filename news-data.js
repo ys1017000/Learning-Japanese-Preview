@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v134-p8', d: [2026, 12, 25], icon: '☕', link: 'talk.html',
+      title: 'Café conversations: clearer tasks',
+      titleJa: 'カフェ の かいわ：なにを いうか わかりやすく',
+      text: 'Each speaking task now says who you talk to, how polite to be, and what to say. The example answer shows only when you tap 💡 Hint, and after you answer. New: 🧱 Build sentences.',
+      textJa: 'はなす もんだい に、あいて・ていねいさ・つたえる こと を かきました。こたえ の れい は 💡 ヒント を おした とき と、こたえた あと に でます。あたらしく：🧱 ぶん を ならべる。' },
     { id: 'v134-p6', d: [2026, 12, 25], icon: '🖼️', link: 'course.html',
       title: 'New pictures for every course word',
       titleJa: 'コース の ことば に あたらしい {絵|え}',

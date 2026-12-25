@@ -175,7 +175,8 @@ async def main():
     n = await play_through(pg, listen='audio', self_r='think')
     rec = await pg.evaluate("()=>window.__rec")
     ok('場面 の 4問（聞く・答える・言う・別 の 条件）を マイク なし で 最後 まで', n == 4 and [r[1] for r in rec] == ['c:know', 'c:recall', 'c:speak', 'c:use'], rec)
-    ok('はじめて の 場面 は ヒント を 開いて いる → c:speak に 旗 HINT（1）、c:use は ヒント なし', rec[2][3] & 1 == 1 and rec[3][3] & 1 == 0, rec)
+    # v134-p8：はじめて でも ヒント は 閉じて いる（実機 の 指摘）。押さなければ 旗 なし（押した とき の 旗 は p8.test.py T-1）
+    ok('はじめて の 場面 でも ヒント は 閉じて いる → 押さなければ c:speak・c:use とも 旗 HINT なし', rec[2][3] & 1 == 0 and rec[3][3] & 1 == 0, rec)
     ok('音声 認識 が ない 端末 では 🎙️ を 出さない', not mic)
     await go(pg, 'talk.html'); cd = await pg.evaluate("()=>QK.cando('cd:cafe-order')")
     ok('Can-do：別 の 条件 で ヒント なし の think → 「別条件 でも できた」', cd == 'use', cd)

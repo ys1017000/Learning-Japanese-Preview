@@ -102,7 +102,24 @@ window.CJ_I18N = {
   'tk.notCounted': ['Not recorded as listening (script or no audio).', '{聴解|ちょうかい} の きろく には いれません（{台本|だいほん}・おんせい なし）。'],
   'tk.clear': ['Clear', 'けす'],
   'tk.check': ['Check', 'こたえあわせ'],
-  'tk.hint': ['Hint', 'ヒント'],
+  'tk.hint': ['Hint (example answer)', 'ヒント（こたえ の れい）'],
+  'tk.unbuild': ['Tap to take this piece back', 'おすと この かけら が もどります'],
+  'tk.to.staff': ['To: café staff', 'あいて：{店員|てんいん}'],
+  'tk.to.friend': ['To: a friend', 'あいて：ともだち'],
+  'tk.tone.polite': ['Polite', 'ていねい'],
+  'tk.tone.casual': ['Casual', 'くだけた いいかた'],
+  'tk.models': ['Natural ways to say it', 'しぜん な いいかた'],
+  'tk.modelsNote': ['Other ways can be natural too. Compare with what you said.', 'ほか の いいかた でも しぜん な ことが あります。じぶん の いいかた と くらべて ください。'],
+  'tk.sumQ': ['Questions answered', 'こたえた もんだい'],
+  'tk.sumQv': ['{a} / {n}', '{a} ／ {n}もん'],
+  'tk.sumObjH': ['Choose the answer (one right answer)', 'えらぶ もんだい（こたえ が ある）'],
+  'tk.sumObjV': ['{ok} correct / {n}', 'せいかい {ok} ／ {n}もん'],
+  'tk.sumSelfH': ['Speaking (your own check)', 'はなす もんだい（じぶん で えらぶ）'],
+  'tk.sumSelfV': ['{n}: could say {g}, not yet {b}', '{n}もん：いえた {g}・まだ {b}'],
+  'tk.sumScriptH': ['Listening with the script', 'だいほん を みた {聴解|ちょうかい}'],
+  'tk.sumScriptV': ['{n} (counted above, not saved as listening)', '{n}もん（うえ に ふくむ。{聴解|ちょうかい} の きろく には いれない）'],
+  'tk.relTiles': ['🧱 Build sentences', '🧱 ぶん を ならべる'],
+  'tk.relTilesDesc': ['Put the pieces in order to make a sentence. Tap a piece you placed to take it back.', 'かけら を ならべて ぶん を つくります。ならべた かけら を おすと もどせます。'],
   'tk.mic': ['Try with the mic (optional)', 'マイク で ためす（なくても いい）'],
   'tk.heard': ['Heard:', '{聞|き}こえた ことば：'],
   'tk.selfQ': ['Could you say it? (your own check)', 'いえましたか？（じぶん で えらぶ）'],
@@ -2482,3 +2499,5 @@ Object.assign(window.CJ_I18N, {
 });
 // v134-p5：もどる の 確認・マイク の 案内
 (function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ たんまつ: '端末(たんまつ)', えらんでも: '選(えら)んでも', やめますか: '止(や)めますか' });
+(function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ だいほん: '台本(だいほん)' });
+(function (A) { Object.keys(A).forEach(k => { if (!window.CJ_JK[k]) window.CJ_JK[k] = A[k]; }); })({ ならべる: '並(なら)べる', ならべて: '並(なら)べて', ならべた: '並(なら)べた', つくります: '作(つく)ります', もどせます: '戻(もど)せます', のみますか: '飲(の)みますか', ききます: '聞(き)きます', さとう: '砂糖(さとう)', はらいかた: '払(はら)い方(かた)', げんきん: '現金(げんきん)', わかりません: '分(わ)かりません', こうちゃ: '紅茶(こうちゃ)', ふくむ: '含(ふく)む', こたえました: '答(こた)えました' });

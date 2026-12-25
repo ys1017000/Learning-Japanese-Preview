@@ -298,8 +298,10 @@
 
   // 🖼️ ことば の 絵（v124。course-data3.js の PIC。キー は 英語）
   // v134-p6：絵 は pics/ の 画像（pics-data.js）。ない・読めない とき は 絵文字
+  // v134-p8：絵 と 代わり の 絵文字 は 同じ 大きさ の 四角（co-imgbox）の 中。読みこみ 中・読めない・キャッシュ なし でも 画面 が 動かない
   const picOf = (en, ja) => { const f = (window.CJ_PICS_JA || {})[ja + '|' + en] || (window.CJ_PICS || {})[en], e = (C.PIC && C.PIC[en]) || '';
-    return f ? '<img class="co-img" src="pics/' + f + '.webp" alt="" data-e="' + esc(e) + '" onerror="this.outerHTML=this.dataset.e">' : e; };
+    if (f) return '<span class="co-imgbox"><img class="co-img" src="pics/' + f + '.webp" alt="" width="192" height="192" decoding="async" data-e="' + esc(e) + '" onerror="this.parentNode.classList.add(\'err\');this.outerHTML=\'<span class=co-emo>\'+(this.dataset.e||\'\')+\'</span>\'"></span>';
+    return e ? '<span class="co-imgbox err"><span class="co-emo">' + e + '</span></span>' : ''; };
   const picH = (en, big, ja) => { const p = picOf(en, ja); return p ? '<span class="co-pic' + (big ? ' big' : '') + '" aria-hidden="true">' + p + '</span>' : ''; };
   function qHtml() {
     const q = L.qs[L.i], answered = L.picked !== null;

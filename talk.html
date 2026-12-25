@@ -57,10 +57,18 @@
     render(st);
   }
   function back(fallback) { if (cur && cur.d > 0) history.back(); else go(fallback || { v: 'home', tab: 'cafe' }, 'replace'); }
+  /* 練習 の 途中（答えた 問題 が ある）で 端末 の 戻る → 確認。v134-p8：
+     前 は 履歴 を 足し直して から 確認 して いた。Android の Chrome は、押した こと（タップ）なし に 足した 履歴 を
+     戻る で とばす ことが あり、2回目 の 戻る で ページ の 外（ホーム）まで 出る おそれ が あった。
+     いま は 足し直さない：「やめない」なら history.forward() で 練習 の 履歴（タップ で 足した もの）に もどる */
+  let skipPop = false;
   window.addEventListener('popstate', e => {
-    // 練習 の 途中（答えた 問題 が ある）で 端末 の 戻る → 練習 を もどして 確認。「やめる」なら 1つ 前 へ
+    if (skipPop) { skipPop = false; return; }
     const msg = QK.leaveMsg();
-    if (msg && cur && cur.v === 'run') { history.pushState(cur, '', '#run'); if (window.confirm(msg)) { QK.stop(); history.back(); } return; }
+    if (msg && cur && cur.v === 'run') {
+      if (!window.confirm(msg)) { skipPop = true; history.forward(); return; }
+      QK.stop();
+    }
     let st = e.state || fromHash();
     if (st.v === 'run') st = st.from || { v: 'home', tab: 'cafe', d: 0 };   // 終わった 練習 には もどらない（もう一度 は 一覧 から）
     if (st !== e.state) history.replaceState(st, '', hashOf(st));
@@ -83,7 +91,10 @@
         '<div class="qk-list">' + T.SCENES.map(sc => '<button type="button" class="option-btn qk-row" data-sc="' + sc.id + '"><span style="font-size:1.4rem;">' + sc.icon + '</span><b>' + QK.tx(sc.t) + '</b><span class="qk-st" data-cd="' + sc.id + '">' + esc(cdLabel(sc.id)) + '</span></button>').join('') + '</div>' +
         '<p class="muted qk-note" style="margin-top:.8rem;">' + esc(t('tk.cdNote')) + '</p>';
     } else if (tab === 'rel') {
+      const nTiles = T.REL.filter(q => q.type === 'tiles').length;
       h += '<p class="muted">' + esc(t('tk.relDesc')) + '</p><button class="btn" data-relgo>▶ ' + esc(t('tk.relGo')) + ' · ' + esc(t('jp3.qn', { n: Math.min(8, T.REL.length) })) + '</button>' +
+        // v134-p8：並べる 問題 だけ の 入口（関連 表現 の 中 にも 入って いる）
+        '<p class="muted" style="margin-top:1rem;">' + esc(t('tk.relTilesDesc')) + '</p><button class="btn btn-secondary" data-tilego>▶ ' + esc(t('tk.relTiles')) + ' · ' + esc(t('jp3.qn', { n: nTiles })) + '</button>' +
         '<p class="muted" style="margin-top:1rem;">' + esc(t('tk.nuDesc')) + '</p><button class="btn" data-nugo>▶ ' + esc(t('tk.nuGo')) + ' · ' + esc(t('jp3.qn', { n: T.NQ.length })) + '</button>' +
         '<details class="qk-sum" style="margin-top:1rem;"><summary>' + esc(t('tk.nuSum')) + '</summary><div data-no-kj data-no-ruby>' + T.NUANCE.map(r => '<div class="qk-nu-row"><div><b>' + QK.jp(r[0]) + '</b><br><small>' + esc(CJ.lang() === 'en' ? r[1] : r[2]) + '</small></div></div>').join('') + '</div></details></div>';
     } else {
@@ -96,6 +107,7 @@
     box.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => go({ v: 'home', tab: b.dataset.tab }, 'replace'); });   // タブ の 切りかえ は 履歴 を 増やさない
     box.querySelectorAll('[data-sc]').forEach(b => { b.onclick = () => go({ v: 'scene', id: b.dataset.sc }, 'push'); });
     const rg = box.querySelector('[data-relgo]'); if (rg) rg.onclick = () => run(QK.queue(T.REL, keyOf).order.slice(0, 8));
+    const tg = box.querySelector('[data-tilego]'); if (tg) tg.onclick = () => run(QK.queue(T.REL.filter(q => q.type === 'tiles'), keyOf).order);
     const ng = box.querySelector('[data-nugo]'); if (ng) ng.onclick = () => run(QK.queue(T.NQ, keyOf).order);
     const rv = box.querySelector('[data-revgo]'); if (rv) rv.onclick = () => run(QK.queue(reviewPool(), keyOf).order.slice(0, 8));
   }
@@ -134,6 +146,8 @@
   // 読みこみ：履歴 に 状態 が あれば それ（練習 だった なら その 前 の 画面）、なければ #… から
   const st0 = history.state && history.state.v ? history.state : fromHash();
   go(st0.v === 'run' ? (st0.from || { v: 'home', tab: 'cafe' }) : st0, 'replace');
+  // v134-p8：練習 の 途中 で 読みこみ 直した とき、同じ 場面 が 履歴 に 2つ ならばない よう、1つ 前（元 の 場面）に もどる
+  if (st0.v === 'run' && (st0.d || 0) > 0) history.back();
 })();
 </script>
 </body>

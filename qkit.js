@@ -27,9 +27,28 @@
   function read(s) { return String(s || '').replace(/\[\[|\]\]/g, '').replace(/\{([^|}]+)\|([^}]+)\}/g, '$2'); }
   // [英, ひらがな] → いま の 言語。日本語 は CJ.jaText（{漢字|よみ} は そのまま 使える）
   // «…» の 中 は 漢字 に しない（答え の 読み を 見せる とき。「«みず» と よみます」が「水」に ならない ように）
+  /* v134-p8：英語 の 説明 の 中 の 漢字 に ふりがな。読み は 教材 の {漢字|よみ} から 集める（読み が 1つ の もの だけ。2つ 以上 なら つけない） */
+  let RD = null;
+  function readings() {
+    if (RD) return RD; RD = {}; const seen = {};
+    const src = JSON.stringify([window.CJ_TALK && [CJ_TALK.SCENES, CJ_TALK.REL, CJ_TALK.NQ], window.CJ_JLPT && CJ_JLPT.Q]);
+    src.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => { (seen[k] = seen[k] || new Set()).add(y); return m; });
+    Object.keys(seen).forEach(k => { if (seen[k].size === 1 && /[\u4e00-\u9fff々]/.test(k)) RD[k] = [...seen[k]][0]; });
+    return RD;
+  }
+  function enRuby(s) {
+    s = String(s); if (!/[\u4e00-\u9fff々]/.test(s)) return esc(s);
+    const R = readings(), keys = Object.keys(R).sort((a, b) => b.length - a.length);
+    let out = '', i = 0;
+    while (i < s.length) {
+      const k = /[\u4e00-\u9fff々]/.test(s[i]) ? keys.find(x => s.startsWith(x, i)) : null;
+      if (k) { out += '<ruby>' + esc(k) + '<rt>' + esc(R[k]) + '</rt></ruby>'; i += k.length; } else { out += esc(s[i]); i++; }
+    }
+    return out;
+  }
   function tx(p) {
     if (!p) return ''; if (typeof p === 'string') return esc(p);
-    if (!ja()) return esc(p[0]);
+    if (!ja()) return enRuby(p[0]);
     const keep = []; const s = String(p[1]).replace(/«([^»]*)»/g, (m, k) => '\u0001' + (keep.push(k) - 1) + '\u0001');
     return esc(CJ.jaText(s)).replace(/\u0001(\d+)\u0001/g, (m, i) => '<span class="no-kj" data-no-kj>' + esc(keep[+i]) + '</span>');
   }
@@ -182,7 +201,8 @@
         '<div class="btn-row"><button type="button" class="btn btn-secondary" data-qk-clear>↺ ' + esc(t('tk.clear')) + '</button><button type="button" class="btn" data-qk-check disabled>' + esc(t('tk.check')) + '</button></div>';
     }
     function sayHtml(q) {
-      return '<div class="qk-q" data-no-kj data-no-ruby>' + (q.cue ? '<div class="qk-line"><b>' + who(q.cue.who) + '</b> ' + jp(q.cue.s) + '</div>' : '') + '</div>' +
+      const chips = (q.to || q.tone) ? '<div class="qk-chips">' + (q.to ? '<span class="qk-chip">👤 ' + esc(t('tk.to.' + q.to)) + '</span>' : '') + (q.tone ? '<span class="qk-chip">' + (q.tone === 'polite' ? '🙇 ' : '😊 ') + esc(t('tk.tone.' + q.tone)) + '</span>' : '') + '</div>' : '';
+      return chips + '<div class="qk-q" data-no-kj data-no-ruby>' + (q.cue ? '<div class="qk-line"><b>' + who(q.cue.who) + '</b> ' + jp(q.cue.s) + '</div>' : '') + '</div>' +
         (q.cue ? '<button type="button" class="tiny-btn" data-say="' + esc(read(q.cue.s)) + '">🔊 ' + esc(t('tk.listen')) + '</button>' : '') +
         '<div class="qk-hint" data-no-kj data-no-ruby' + (q.hintOpen ? '' : ' hidden') + '>💡 ' + q.model.map(m => jp(m)).join(' ／ ') + '</div>' +
         '<div class="btn-row">' + (q.hintOpen ? '' : '<button type="button" class="btn btn-secondary" data-qk-hint>💡 ' + esc(t('tk.hint')) + '</button>') +
@@ -252,13 +272,19 @@
       const n = box.querySelector('[data-qk-anote]'); if (n) n.textContent = t(auto ? 'tk.noAudio' : 'tk.scriptNote');
     }
     function drawBuilt(q) {
-      const el = box.querySelector('[data-qk-built]'); el.innerHTML = S.st.built.map(k => '<span class="qk-piece">' + jp(q.pieces[k]) + '</span>').join(' ');
-      box.querySelector('[data-qk-check]').disabled = S.st.built.length !== q.pieces.length;
+      // v134-p8：作った 片 を 押す と その 片 だけ もどる（同じ 字 の 片 が あっても 番号 で 区別）。答えたあと は 押せない
+      const el = box.querySelector('[data-qk-built]'), lock = S.picked !== null;
+      el.innerHTML = S.st.built.map((k, j) => '<button type="button" class="qk-piece" data-qk-unb="' + j + '"' + (lock ? ' disabled' : '') + ' aria-label="' + esc(t('tk.unbuild')) + '">' + jp(q.pieces[k]) + '</button>').join(' ');
+      el.querySelectorAll('[data-qk-unb]').forEach(b => { b.onclick = () => {
+        if (S.picked !== null) return; const k = S.st.built.splice(+b.dataset.qkUnb, 1)[0];
+        const tb = box.querySelector('[data-qk-tile="' + k + '"]'); if (tb) tb.disabled = false; drawBuilt(q); }; });
+      box.querySelector('[data-qk-check]').disabled = lock || S.st.built.length !== q.pieces.length;
     }
     function checkTiles(q) {
       const got = S.st.built.join(','), ok = q.orders.some(o => o.join(',') === got);
+      if (S.picked !== null) return; S.picked = 'tiles';
       finishQ(q, ok, ok ? 'ok' : 'ng', 0, '<div class="qk-ans" data-no-kj data-no-ruby>✔ ' + q.orders.map(o => jp(o.map(k => q.pieces[k]).join(' '))).join(' ／ ') + '</div>');
-      box.querySelectorAll('[data-qk-tile],[data-qk-check],[data-qk-clear]').forEach(b => { b.disabled = true; });
+      box.querySelectorAll('[data-qk-tile],[data-qk-check],[data-qk-clear],[data-qk-unb]').forEach(b => { b.disabled = true; });
     }
     function pick(q, k) {
       if (S.picked !== null) return;
@@ -285,8 +311,10 @@
     function self(q, r) {
       if (S.picked !== null) return; S.picked = r;
       box.querySelectorAll('[data-qk-self]').forEach(b => { b.disabled = true; if (b.dataset.qkSelf === r) b.classList.add('correct'); });
-      box.querySelector('.qk-hint').hidden = false;
-      finishQ(q, null, r, S.st.hint ? CJ_REC.F.HINT : 0, '');
+      // 答えたあと：しぜん な 言い方（手本 と ほか の 言い方）を 出して、自分 の 言い方 と くらべられる ように
+      const hb = box.querySelector('[data-qk-hint]'); if (hb) hb.remove();
+      const models = '<div class="qk-models" data-no-kj data-no-ruby><b>✅ ' + esc(t('tk.models')) + '</b>' + q.model.map(m => '<div class="qk-model">' + jp(m) + '</div>').join('') + '<p class="muted qk-note">' + esc(t('tk.modelsNote')) + '</p></div>';
+      finishQ(q, null, r, S.st.hint ? CJ_REC.F.HINT : 0, models);
     }
     function finishQ(q, ok, result, flags, extra, noRec) {
       if (S.dead || S.finI === S.i) return;   // 同じ 問題 を 2回 記録 しない（2回 押した とき）
@@ -321,10 +349,12 @@
       const s = summary(), wrong = s.n - s.ok, f = S.retried ? S.first : null;
       return '<div class="card co-end" data-qk-sum="' + esc(JSON.stringify({ all: s.all, n: s.n, ok: s.ok, self: s.self, selfGood: s.selfGood, notRec: s.notRec, retry: !!f })) + '">' + CJ.fuu(wrong ? 'happy' : 'cheer', 96) +
         (f ? '<p class="muted" style="text-align:center;">' + esc(t('tk.sumFirst', { all: f.all, ok: f.ok, n: f.n })) + '</p><p style="text-align:center;font-weight:700;">🔁 ' + esc(t('tk.sumRetry')) + '</p>' : '') +
-        '<p class="muted" style="text-align:center;">' + esc(t('tk.sumAll', { n: s.all })) + '</p>' +
-        (s.n ? '<div class="score-big">' + s.ok + ' / ' + s.n + '</div><p class="muted" style="text-align:center;margin-top:-.4rem;">' + esc(t('tk.sumObj')) + '</p>' : '') +
-        (s.self ? '<p style="text-align:center;">🗣️ ' + esc(t('tk.sumSelf', { n: s.self, g: s.selfGood, b: s.self - s.selfGood })) + '</p>' : '') +
-        (s.notRec ? '<p class="muted" style="text-align:center;">📄 ' + esc(t('tk.notRecN', { n: s.notRec })) + '</p>' : '') +
+        (s.n ? '<div class="score-big">' + s.ok + ' / ' + s.n + '</div>' : '') +
+        // v134-p8：数 の 意味 を 1行 ずつ（こたえた 数 ＝ 選ぶ 問題 ＋ 話す 問題。答えて いない 問題 は 数えない）
+        '<table class="qk-sumt"><tr><th>' + esc(t('tk.sumQ')) + '</th><td>' + esc(t('tk.sumQv', { a: s.all, n: s.total })) + '</td></tr>' +
+        (s.n ? '<tr><th>🎯 ' + esc(t('tk.sumObjH')) + '</th><td>' + esc(t('tk.sumObjV', { ok: s.ok, n: s.n })) + '</td></tr>' : '') +
+        (s.self ? '<tr><th>🗣️ ' + esc(t('tk.sumSelfH')) + '</th><td>' + esc(t('tk.sumSelfV', { n: s.self, g: s.selfGood, b: s.self - s.selfGood })) + '</td></tr>' : '') +
+        (s.notRec ? '<tr><th>📄 ' + esc(t('tk.sumScriptH')) + '</th><td>' + esc(t('tk.sumScriptV', { n: s.notRec })) + '</td></tr>' : '') + '</table>' +
         (wrong && !S.retried ? '<button class="btn" data-qk-retry>🔁 ' + esc(t('tk.retry', { n: wrong })) + '</button>' : '') +
         '<button class="btn btn-secondary" data-qk-again style="margin-top:0.6rem;">' + esc(t('q.again')) + '</button>' +
         '<button class="btn btn-secondary" data-qk-back style="margin-top:0.6rem;">' + esc(t('tk.back')) + '</button></div>';
@@ -336,6 +366,11 @@
   // ---- 見た目（この 2ページ だけ）----
   const css = '.qk-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}.qk-banner{font-size:.78rem;margin:.3rem 0}' +
     '.qk-fmt{display:inline-block;font-size:.78rem;font-weight:700;padding:.15rem .6rem;border-radius:999px;border:1px solid var(--border);color:var(--text-muted);margin:.3rem 0}' +
+    '.qk-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 .5rem}.qk-chip{font-size:.8rem;font-weight:700;padding:.15rem .6rem;border-radius:999px;border:1px solid var(--border);color:var(--text-muted)}' +
+    '.qk-models{border:1px solid var(--border);border-radius:12px;padding:.6rem .8rem;margin:.6rem 0;font-size:1.05rem;line-height:2}.qk-model{margin:.1rem 0}' +
+    '.qk-sumt{width:100%;border-collapse:collapse;margin:.4rem 0 .8rem;font-size:.92rem;table-layout:fixed}.qk-sumt th{width:55%;text-align:left;font-weight:600;padding:.4rem .3rem;border-bottom:1px solid var(--border);vertical-align:top}.qk-sumt td{text-align:right;padding:.4rem .3rem;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}' +
+    '.qk-tile:disabled{opacity:.3}' +
+    'button.qk-piece{font:inherit;color:inherit;background:var(--dk-panel, transparent);border:1px solid var(--border);border-radius:10px;padding:.15rem .5rem;margin:.1rem;cursor:pointer}button.qk-piece:disabled{cursor:default;opacity:.9}' +
     '.qk-prompt{font-weight:700;margin:.5rem 0}.qk-q{font-size:1.15rem;line-height:2.1;margin:.4rem 0 .8rem}.qk-q ruby rt{font-size:.55em}' +
     '.qk-tgt{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}' +
     '.qk-blank{display:inline-block;min-width:3.2em;border-bottom:2px solid var(--text-muted);text-align:center;margin:0 .1em;line-height:1.4}' +
