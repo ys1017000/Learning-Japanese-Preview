@@ -1,81 +1,88 @@
+## 本番 v135 への取りこみ（2026-12-26、Claude）
+- v134-p1〜p10 を全部まとめて本番 v135 に入れた（ようちゃんの承認：まとめて v135、tests/ は入れない）。本番のコミット 4a7e51e、デプロイ成功、本番の sw.js が maru-pace-v135
+- 入れなかったもの：AGENTS.md・PREVIEW-CHANGES.md・.github/・docs/・tests/・index.html の【Preview】の題と PREVIEW の印・manifest の name/short_name
+- 確かめたこと：プレビューのテストを本番のフォルダで実行 → ホームの PREVIEW の印を見る12件（本番では印がないのが正しい）以外は全部 OK。v134 のデータの端末で v135 を開く → ★・解放・練習・設定がそのまま、10ページでエラーなし、キャッシュは v135 だけに。v134 のバックアップ（形式7）を置きかえ・合わせるの両方で読める。v135 は形式8で保存
+- 切り戻しの印：tag `before-v135`（= 9c87edc）は**押せなかった**（この環境のネットワークの決まりで tag の push が 403）。戻すときは本番で `git revert 4a7e51e` → 版 v136 で push（RELEASE-PLAN §6）
+- 次：ようちゃんに プレビューの Actions → Refresh preview from production → Run workflow を押してもらう
+
 ## v134-p10（2026-12-25、Claude：聞こえた言葉の表示を大きく・v134-p9 の音量の変更をもどす）
 - なに：マイクに聞こえた言葉を、ラベルつきの枠に大きい字で（会話・スピーキング）。v134-p9 の録音の声の音量の変更（voices/・record.html・CJ.playUrl）は元にもどした（指摘は表示の字の大きさのことだった）
 - なぜ：ようちゃんの補足
 - ファイル：qkit.js、speak.html、common.css、common.js、i18n.js、news-data.js、sw.js、voices/（v134-p8 と同じに）、record.html（同じ）、tests/p9.test.py、docs/P3H-REPORT.md
-- 本番へ：まだ（voices/ は本番と同じのまま）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## v134-p9（2026-12-25、Claude：ようちゃんの指摘の修正）
 - なに：録音の声 voices/*.wav の音量を上げた（1260個、docs/voice-tools/loudness.py）。record.html の保存・自分の録音の再生（CJ.playUrl）も音量をそろえる。結果の大きい数を「できた／答えた」に。話す問題に手順と ⏱ の目安、関連表現の話す3問に指示と印、ヒント・マイクを小さいボタンに。並べた片をドラッグで並びかえ。おしらせ1件。テスト tests/p9.test.py
 - なぜ：v134-p8 を見たようちゃんの指摘（スクリーンショット4枚）
 - ファイル：voices/*.wav（1260）、record.html、common.js、qkit.js、talk-data.js、i18n.js、news-data.js、sw.js、tests/（p9.test.py 新、p8.test.py・run.sh）、docs/（P3H-REPORT・voice-tools/）
-- 本番へ：まだ（音量の変更は v134-p10 で元にもどした）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## v134-p8（2026-12-25、Claude：v134-p7 実機の再修正）
 - なに：コースの絵と代わりの絵文字を同じ大きさの四角に（読みこみで画面が動かない）。会話の話す問題に場面・相手・伝えること・ていねいさの指示（CJ_TALK.TASK）、手本ははじめから出さず ヒントと答えたあとに。戻るの確認で履歴を足し直さない（会話・JLPT・共通の画面スタック）。結果の数の表。関連表現に「並べる」の入口、並べた片を1つずつ取り消す。🪑 の場面の題（p7 の間違い）を直した。英語の説明の漢字にふりがな。おしらせ1件。テスト tests/p8.test.py
 - なぜ：v134-p7 の実機確認（Android）の NG 3・4・6・7・10
 - ファイル：common.js、common.css、course.html、qkit.js、talk.html、talk-data.js、jlpt.html、i18n.js、news-data.js、sw.js、tests/（p8.test.py 新、p3.test.py・qdata.test.js・run.sh）、docs/P3G-REPORT.md
-- 本番へ：まだ（v134-p1〜p7 といっしょに。手順は docs/RELEASE-PLAN.md）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## 管理資料：p7実機確認（2026-12-25、版据え置き）
 - なに：実機結果と再修正指示
 - なぜ：画像の揺れ・会話・集計・戻る・並べ替え・翻訳の改善
 - ファイル：docs/HANDOFF.md、docs/STATUS.md、PREVIEW-CHANGES.md
-- 本番へ：まだ（管理資料は対象外）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## v134-p7（2026-12-25、Claude：Can-do の対応表・教材の直し）
 - なに：Can-do の「同じ力」の対応表（QK.addSame・lineage・evSame、CJ_TALK.SAME）。表示だけ直して id を変えた場面は前の版の回答もまとめる（古い記録は書きかえない）。教材の直し2つ（q:n5c-rc-2 → rc-2b、cd:cafe-here → here-2）。テスト tests/p7.test.py・qdata
 - なぜ：D-014（ようちゃん承認）、教材の再点検（docs/MATERIAL-REVIEW-U9.md）
 - ファイル：qkit.js、talk.html、talk-data.js、jlpt-data-n5.js、lex-ids.js、common.js、sw.js、tests/（p7.test.py 新、qdata.test.js・p3.test.py・p5.test.py・run.sh）、docs/（P3F-REPORT・MATERIAL-REVIEW-U9・N5-PLAN・RELEASE-PLAN・DECISIONS）
-- 本番へ：まだ（v134-p1〜p6 といっしょに。手順は docs/RELEASE-PLAN.md）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## v134-p6（2026-12-25、Claude：ことばの絵）
 - なに：コースの単語 1039件ぜんぶに、立体アイコンに合わせた絵（pics/ 1181枚、pics-data.js）。コースの問題の絵文字を画像に（読めないときは絵文字）。ChatGPT への共有資料（docs/WORD-PICTURES.md、docs/word-pictures/ の一覧画像・一覧表・元のコード）
 - なぜ：絵がない言葉（あいさつ・曜日・数・指示語など）と、同じ絵文字を使う言葉が多かったため（ようちゃんの指示、D-013）
 - ついでに直したこと：おしらせページの題と ☰メニューに「menu.news」と英字のまま出ていた（i18n.js に 'menu.news' がなかった。本番 v134 にも同じ不具合がある）
 - ファイル：i18n.js（1行）、pics/（新）、pics-data.js（新）、course.html、common.css、common.js（版だけ）、sw.js、news-data.js、tests/（pics.test.js・p6.test.py 新、run.sh・README.md）、docs/（WORD-PICTURES.md・word-pictures/ 新、STATUS・HANDOFF・DECISIONS・REQUIREMENTS）
-- 本番へ：まだ（実機確認と絵のレビューのあと。docs/ は対象外。v134-p1〜p5 と分けて入れられる）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## v134-p5（2026-12-25、Claude：P3d 実機再修正・戻る導線）
 - なに：会話の 🎙️ を speak と同じ動きに（⏹・途中の文・停止・8秒で自動停止・理由と案内・解放）、並べる問題の2回押しで二重に数えない、再挑戦のあとの1回目の数、ページの中の画面の戻る（共通の CJ.pushView：コース・スピーキング・今日の練習・言いかえ・クイズ・マイことば・はじめの一歩・地図・聞きとり）と保存の内容どおりの確認、おしらせ1件。テスト tests/p5.test.py
 - なぜ：v134-p4 の実機確認（Android）の 3 NG と、承認された戻る導線の残り（HANDOFF）
 - ファイル：common.js、qkit.js、course.html、speak.html、practice.html、switch.html、quiz.html、mywords.html、start.html、map.html、listen.html、i18n.js、news-data.js、sw.js、tests/（p5.test.py 新、run.sh）、docs/P3E-REPORT.md
-- 本番へ：まだ（v134-p1〜p4 といっしょに。実機確認のあと。戻る導線は多くのページに効くので、本番に入れる前に実機で確認）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## 管理資料 v134-p4実機確認（2026-12-25、版据え置き）
 - なに：実機結果と次の作業指示を記録
 - なぜ：マイク・集計の残課題と戻る操作の統一のため
 - ファイル：docs/HANDOFF.md、docs/STATUS.md、PREVIEW-CHANGES.md
-- 本番へ：まだ（管理資料は対象外）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## v134-p4（2026-12-25、Claude：P3c 再修正・ヘッダー段階1〜2）
 - なに：会話の終わったあとの戻る（終わった練習を出さない）、結果の数の出し方、ニュアンスの評価の見直し（新しい id 5つ、RETIRED_Q）、英訳 What are you having?、ホーム以外のヘッダー（← ページ名 🌐 🏠・上の余白を小さく）、talk・jlpt の進みをヘッダーに・途中でやめる確認。テスト H-1〜H-3・C-1・S-1・P-1
 - なぜ：v134-p3 の実機再確認（会話・ニュアンス NG）とヘッダー方針の承認（D-012）
 - ファイル：common.js・common.css（ヘッダー）、qkit.js、talk.html、jlpt.html、talk-data.js、jlpt-data-n5.js、lex-ids.js、i18n.js、sw.js、tests/（p3.test.py・qdata.test.js）、docs/P3D-REPORT.md
-- 本番へ：まだ（v134-p1〜p3 といっしょに。実機確認のあと。ヘッダーは全ページに効く大きな変更なので、本番に入れる前に実機で確認）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## 管理資料 P3c再確認（2026-12-25、v134-p3据え置き）
 - なに：実機再確認結果と次の修正指示、ヘッダー方針を記録
 - なぜ：会話終了時の戻る・集計・選択肢、教材の別解、上部余白を改善するため
 - ファイル：docs/HANDOFF.md、docs/STATUS.md、PREVIEW-CHANGES.md
-- 本番へ：まだ（管理資料は本番取り込み対象外）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## v134-p3（2026-12-25、Claude：P3c の修正）
 - なに：新しい画面（jlpt・talk・qkit）の修正 — 選択肢を毎回まぜる、★・並べるを正しい語順で出さない、聴解の番号の読み上げ、自己評価にも ふぅの演出、🎨ニュアンスの練習（6問、◎○△✕と理由）、並べる問題の指示に答えを出さない、画面ごとの履歴（Android の戻る・画面の「← もどる」）。再発防止テスト R-1〜R-6、調査の道具 tests/survey-options.py
 - なぜ：v134-p2 の実機確認（Android）で NG 4項目（D-011）
 - ファイル：qkit.js、talk.html、jlpt.html、talk-data.js、lex-ids.js（問題の台帳）、i18n.js、common.js、sw.js、tests/（p3.test.py・qdata.test.js・survey-options.py）、docs/P3C-REPORT.md
-- 本番へ：まだ（v134-p1・p2 といっしょに。実機確認のあと）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## v134-p2（2026-12-25、Claude：P3b の試作）
 - なに：📝 JLPT 形式の練習（jlpt.html・jlpt-data-n5.js、u9 の24問、独自作問と明示、模擬試験なし）、☕ カフェの場面会話6つ・🔗 関連表現・🔁 復習（talk.html・talk-data.js）、共通の出題（qkit.js）、索引に19件、ホーム・u9 の結果・s3 の結果からの任意リンク、設定に新しい練習の記録の大きさ、おしらせ1件
 - なぜ：JLPT 対策と会話を二軸で練習する形を、u9 だけで試すため（D-010）。保存の形は変えていない
 - ファイル：qkit.js・jlpt.html・jlpt-data-n5.js・talk.html・talk-data.js（新）、lex-n5.js、lex-ids.js、index.html、course.html、speak.html、settings.html、i18n.js、common.js、sw.js、news-data.js、tests/（qdata.test.js・p3.test.py 新、pages.test.py・run.sh）
-- 本番へ：まだ（実機チェックと教材レビュー P3c のあと。v134-p1 の P2 の基盤といっしょに入れる必要がある）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## 管理資料 P3設計v2（2026-12-25、v134-p1据え置き）
 - なに：技術レビューA-1〜A-4と教材例の指摘を設計に反映
 - なぜ：既存スピーキングとの重複、答え漏れ、音声制約、別解を防ぐため
 - ファイル：docs/P3-DESIGN.md、docs/STATUS.md、docs/HANDOFF.md、PREVIEW-CHANGES.md
-- 本番へ：まだ（管理資料は本番取り込み対象外）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## 管理資料（2026-12-25、Claude、アプリ版 v134-p1 据え置き）
 - なに：docs/P3-TECH-REVIEW.md（P3a 技術レビュー）を追加、STATUS・HANDOFF を更新
@@ -87,13 +94,13 @@
 - なに：P3の詳細設計案と技術レビュー引き継ぎ、実機確認結果を記録
 - なぜ：既存ユニットを維持してJLPT・会話・関連練習を試作するため
 - ファイル：docs/P3-DESIGN.md、docs/STATUS.md、docs/HANDOFF.md、docs/REQUIREMENTS.md、PREVIEW-CHANGES.md
-- 本番へ：まだ（管理資料は本番取り込み対象外）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## v134-p1（2026-12-24、Claude：P2 の基盤）
 - なに：新しい学習記録（cj_rec、rec.js）と新しい間隔反復、バックアップ形式8（読みこみの途中で失敗したら元に戻す・戻せないときは学習を止める画面）、教材の索引（lex.js・lex-n5.js・lex-kanji.js・lex-grammar.js・lex-ids.js、N5 u9 の1テーマ）、u9 の答えを cj_rec にも記録、tests/（実際のコードのテスト）
 - なぜ：JLPT 対策と会話を二軸で記録するための土台（D-009）。画面はほぼ変えていない
 - ファイル：rec.js・lex*.js・tests/（新）、common.js、course.html、i18n.js、sw.js、全29ページ（rec.js の script を追加）
-- 本番へ：まだ（基盤のレビューのあと。本番に入れるときは BACKUP_VERSION 8 になるので、本番の古い版では形式8のファイルを読めない点に注意）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 ## 管理資料（2026-12-24、Claude、アプリ版 v134 据え置き）
 - なに：docs/LEVEL-AUDIT.md v2（複数資料・確信度）、docs/P2-DETAIL.md v2（id・記録・バックアップ8の詳細の修正）、STATUS・REQUIREMENTS を更新
@@ -111,7 +118,7 @@
 - なに：技術レビュー反映、既存ユニット維持、会話/JLPT二軸、バックアップ8と同期保護の承認記録
 - なぜ：段階実装の前提と安全条件を共有
 - ファイル：docs/DESIGN.md、DECISIONS.md、STATUS.md、REQUIREMENTS.md、HANDOFF.md
-- 本番へ：まだ（管理資料は本番取り込み対象外）
+- 本番へ：**v135 で取りこみ済み**（2026-12-26、本番 4a7e51e）
 
 # プレビューでの変更メモ
 
