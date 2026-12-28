@@ -146,10 +146,10 @@ async def main():
       if entry == 'home':
         await pg.goto(BASE + 'index.html'); await pg.wait_for_timeout(500)
         await pg.evaluate("()=>{ location.href='talk.html'; }"); await pg.wait_for_timeout(900)
-        await pg.click('[data-sc="cd:cafe-friend-2"]'); await pg.wait_for_timeout(300)
+        await pg.click('[data-sc="cd:cafe-friend-3"]'); await pg.wait_for_timeout(300)
       else:
         await pg.goto(BASE + 'index.html'); await pg.wait_for_timeout(300)
-        await pg.goto(BASE + 'talk.html#scene=cd%3Acafe-friend-2'); await pg.wait_for_timeout(800)
+        await pg.goto(BASE + 'talk.html#scene=cd%3Acafe-friend-3'); await pg.wait_for_timeout(800)
       await pg.evaluate(FAKE_SPEAK); await pg.click('[data-go]'); await pg.wait_for_timeout(250)
       await play(pg, stop_at=2)
       if entry == 'reload':

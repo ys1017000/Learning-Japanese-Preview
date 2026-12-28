@@ -375,10 +375,12 @@
   }
 
   // 📝☕ v134-p2：u9 の あと に「もっと つかう」（任意。★・解放・テスト には かかわらない）
+  // v135-p1：🍽️ u8（食べもの）の あと にも。テーマ は ?t=food（☕ u9 の リンク は 前 と 同じ）
+  const P3 = { u9: { q: '', icon: '☕' }, u8: { q: '?t=food', icon: '🍽️' } };
   function p3Links() {
-    if (!L || !L.u || L.u.id !== 'u9') return '';
+    const p = L && L.u && P3[L.u.id]; if (!p) return '';
     return '<div class="co-p3" style="margin-top:1rem;"><p class="muted" style="text-align:center;">' + esc(t('co.p3')) + '</p><div class="btn-row">' +
-      '<a class="btn btn-secondary" href="talk.html#rel">🔗 ' + esc(t('co.p3rel')) + '</a><a class="btn btn-secondary" href="talk.html#cafe">☕ ' + esc(t('co.p3talk')) + '</a><a class="btn btn-secondary" href="jlpt.html">📝 ' + esc(t('co.p3jlpt')) + '</a></div></div>';
+      '<a class="btn btn-secondary" href="talk.html' + p.q + '#rel">🔗 ' + esc(t('co.p3rel')) + '</a><a class="btn btn-secondary" href="talk.html' + p.q + '#cafe">' + p.icon + ' ' + esc(t('co.p3talk')) + '</a><a class="btn btn-secondary" href="jlpt.html' + p.q + '">📝 ' + esc(t('co.p3jlpt')) + '</a></div></div>';
   }
   function endHtml() {
     const n = L.first, total = L.base, wrong = L.miss, pct = (total - wrong) / total;

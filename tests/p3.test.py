@@ -528,7 +528,7 @@ async def main():
     print('\n■ C-1 会話 を 最後 まで → 端末 の 戻る・進む／画面 の もどる（6場面 すべて）。終わった 練習 を 出さない、記録 は 増えない')
     ctx, pg, errs = await fresh(b)
     bad = []
-    for sc in ['order', 'here-2', 'pref', 'pay', 'again', 'friend-2']:
+    for sc in ['order', 'here-2', 'pref-2', 'pay', 'again', 'friend-3']:
       for way in ['device', 'button']:
         await go(pg, 'talk.html'); await pg.click('[data-sc="cd:cafe-' + sc + '"]'); await pg.wait_for_timeout(250)
         await pg.click('[data-go]'); await pg.wait_for_timeout(250); await pg.evaluate(FAKE_SPEAK)

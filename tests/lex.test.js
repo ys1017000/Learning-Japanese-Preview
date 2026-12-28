@@ -17,6 +17,7 @@ const errs = L.check();
 ok('索引 の 検査 で 問題 0件', errs.length === 0, errs.slice(0, 5));
 const items = L.all();
 ok('N5 の 1テーマ（u9 飲み物・カフェ）の 単語 が すべて 索引 に ある', L.unmapped(['u9']).length === 0, L.unmapped(['u9']));
+ok('v135-p1：N5 の 2テーマ め（u8 食べもの）の 40語 も すべて 索引 に ある', L.unmapped(['u8']).length === 0, L.unmapped(['u8']));
 ok('項目 数：語・表現 ' + W.CJ_LEX.n5.length + '／漢字 ' + W.CJ_LEX.kanji.length + '／文法 ' + W.CJ_LEX.grammar.length, W.CJ_LEX.n5.length >= 30 && W.CJ_LEX.kanji.length >= 10 && W.CJ_LEX.grammar.length >= 2);
 ok('JLPT の レベル と 会話 の 重要度・時期 は 別 の 欄（lv と talkImp・talkWhen）', W.CJ_LEX.n5.every(x => 'lv' in x && 'talkImp' in x && 'talkWhen' in x && x.talkSrc === 'draft'));
 ok('保留 の レベル（null）は 根拠 が unchecked か low', items.filter(x => x.lv === null).every(x => x.lvConf === 'unchecked' || x.lvConf === 'low'));

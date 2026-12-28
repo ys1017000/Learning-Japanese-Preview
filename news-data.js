@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v135-p1', d: [2026, 12, 28], icon: '🍽️', link: 'talk.html?t=food',
+      title: 'New: food & restaurant conversations',
+      titleJa: 'あたらしく：たべもの と レストラン の かいわ',
+      text: 'For the "Food" unit: 6 conversation scenes (number of people, recommendations, ordering, what you can\'t eat, deciding with a friend, after eating), related phrases and original JLPT-style questions (not official questions). Choose ☕ Café or 🍽️ Food at the top. Some café questions were also improved.',
+      textJa: '「たべもの」の ユニット に：6つ の かいわ（なんにん・おすすめ・ちゅうもん・たべられない もの・ともだち と きめる・たべた あと）と、かんれん ひょうげん、JLPT の かたち の オリジナル もんだい（こうしき の もんだい では ありません）。上 で ☕ カフェ か 🍽️ たべもの を えらべます。カフェ の もんだい も すこし なおしました。' },
     { id: 'v135', d: [2026, 12, 26], icon: '☕', link: 'talk.html',
       title: 'Café conversations, JLPT-style practice, pictures and more',
       titleJa: 'カフェ の かいわ・JLPT の かたち の れんしゅう・{絵|え} など',

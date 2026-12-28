@@ -1,3 +1,9 @@
+## v135-p1（2026-12-28、Claude：N5 段階1 🍽️ 食べもの・外食 ＋ ☕ カフェ の 小修正）
+- なに：会話・JLPT に「テーマ」を足し、🍽️ 食べもの（u8・s4）を追加（会話6場面・関連10問・ニュアンス5問・JLPT形式22問）。URL は ?t=food、前の URL はカフェのまま。u8・s4 の結果画面に入口。☕ カフェの小修正 A-1〜A-9・追加3件（中身を変えたものは新しい id、前の id は台帳 RETIRED_Q、同じ力は cd:cafe-friend-3／cd:cafe-pref-2）。⏱ の説明を「5秒は目安、こえても間違いではない」に。索引に u8 の40語ほか（w000034〜w000080、c000017〜c000024）。おしらせ1件。テスト tests/p10.test.py（新）・qdata.test.js（テーマ全部）・lex.test.js
+- なぜ：2026-12-28 本人承認（HANDOFF の段階1実装承認）
+- ファイル：talk-data-food.js（新）、jlpt-data-n5-food.js（新）、talk-data.js、jlpt-data-n5.js、talk.html、jlpt.html、qkit.js、course.html、speak.html、lex-n5.js、lex-ids.js、i18n.js、news-data.js、common.js、sw.js、tests/（p10.test.py 新、qdata.test.js・lex.test.js・run.sh）、docs/（N5-STAGE1-REPORT.md 新、STATUS・HANDOFF・DECISIONS）
+- 本番へ：まだ（ChatGPT レビューと本人の実機確認のあと、別の承認で）
+
 ## 管理資料のみ：段階1実装承認（2026-12-28）
 - なに：2026-12-28 本人承認：N5-PLAN v2 の展開順、N5-NEXT.md の段階1（u8/s4 食べもの・外食、会話6場面・JLPT22問目安・関連10問・ニュアンス5問）および MATERIAL-REVIEW-U9 §5 / P3-DESIGN §9 のカフェ小修正を限定実装してよい。N5-NEXT §5–6 の対象・禁止・試験・完了条件に従い、最新mainからプレビュー v135-p1 のみ実装。5秒は目安のみ。既存記録・ID・星・解放・保存形式を保護し、本番・英語版・.github・Refreshは禁止。大きな変更は別承認。実装後は全テスト、報告書、STATUS/HANDOFF/PREVIEW-CHANGES、入口・操作順・期待結果・OK/NG付き実機チェックを更新し、ChatGPTレビューと本人実機確認を待つ。段階2以降は未承認。
 - なぜ：本人の承認をClaudeと共有するため。

@@ -31,7 +31,8 @@
   let RD = null;
   function readings() {
     if (RD) return RD; RD = {}; const seen = {};
-    const src = JSON.stringify([window.CJ_TALK && [CJ_TALK.SCENES, CJ_TALK.REL, CJ_TALK.NQ], window.CJ_JLPT && CJ_JLPT.Q]);
+    const src = JSON.stringify([window.CJ_TALK && [CJ_TALK.SCENES, CJ_TALK.REL, CJ_TALK.NQ], window.CJ_JLPT && CJ_JLPT.Q,
+      window.CJ_TALK && (CJ_TALK.THEMES || []).map(x => [x.SCENES, x.REL, x.NQ]), window.CJ_JLPT && (CJ_JLPT.THEMES || []).map(x => x.Q)]);   // v135-p1：ほか の テーマ も
     src.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => { (seen[k] = seen[k] || new Set()).add(y); return m; });
     Object.keys(seen).forEach(k => { if (seen[k].size === 1 && /[\u4e00-\u9fff々]/.test(k)) RD[k] = [...seen[k]][0]; });
     return RD;
@@ -90,9 +91,11 @@
     return 'none';
   }
   // 正答率：客観 問題（ok/ng）だけ を 分母 に。自己評価 は 別 に 数える。試験 モード は 入れない
-  function stats(skills) {
-    const r = CJ_REC.load(), set = new Set(skills); let n = 0, ok = 0, self = 0;
-    r.ev.forEach(e => { if (!set.has(e[3]) || (e[5] & CJ_REC.F.EXAM)) return; if (e[4] === 'ok' || e[4] === 'ng') { n++; if (e[4] === 'ok') ok++; } else self++; });
+  /* v135-p1：テーマ ごと に 分ける。tgts（教材 の id）を わたす と その 教材 だけ、notTgts を わたす と それ を のぞく。
+     ☕ カフェ は「ほか の テーマ の 教材 を のぞく」で 数える（前 の 版 の 問題 の 記録 も 今 まで どおり 数える）。どちら も なし なら 前 と 同じ */
+  function stats(skills, tgts, notTgts) {
+    const r = CJ_REC.load(), set = new Set(skills), ts = tgts ? new Set(tgts) : null, nt = notTgts ? new Set(notTgts) : null; let n = 0, ok = 0, self = 0;
+    r.ev.forEach(e => { if (!set.has(e[3]) || (ts && !ts.has(e[2])) || (nt && nt.has(e[2])) || (e[5] & CJ_REC.F.EXAM)) return; if (e[4] === 'ok' || e[4] === 'ng') { n++; if (e[4] === 'ok') ok++; } else self++; });
     return { n, ok, self };
   }
   // 🔁 復習 の 順番：期限 が 来た もの（古い 順）→ 苦手（さいご の 答え が ng/not）→ まだ の もの → のこり

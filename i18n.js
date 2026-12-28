@@ -103,7 +103,7 @@ window.CJ_I18N = {
   'tk.clear': ['Clear', 'けす'],
   'tk.check': ['Check', 'こたえあわせ'],
   'tk.hint': ['Hint', 'ヒント'],
-  'tk.sayHow': ['① Say it out loud in Japanese.  ② Choose below how it went. The ⏱ bar is only a guide.', '① にほんご で こえ に だして いう　② {下|した} で えらぶ。⏱ は めやす です。'],
+  'tk.sayHow': ['① Say it out loud in Japanese.  ② Choose below how it went. ⏱ Just a guide: once you know what to say, try within about 5 s. Taking longer is OK — it is not a mistake, and the time is not saved.', '① にほんご で こえ に だして いう　② {下|した} で えらぶ。⏱ は めやす だけ：いう こと が わかったら 5びょう くらい で。もっと かかっても まちがい では ありません（じかん は きろく しません）。'],   // v135-p1：5秒 は 目安
   'tk.secs': ['{n} s', '{n}びょう'],
   'tk.tilesNote': ['Tap a placed piece to send it back. Drag it to change the order.', 'ならべた かけら：おすと もどります。ゆび で うごかすと ならびかえ できます。'],
   'tk.sumDone': ['Done well', 'できた'],
@@ -142,6 +142,7 @@ window.CJ_I18N = {
   'tk.next': ['Next', 'つぎ へ'],
   'tk.title': ['Café conversations', 'カフェ の {会話|かいわ}'],
   'tk.tab.cafe': ['☕ Scenes', '☕ {場面|ばめん}'],
+  'tk.tab.sc': ['Scenes', '{場面|ばめん}'],   // v135-p1：テーマ の 絵 ＋ 場面
   'tk.tab.rel': ['🔗 Phrases', '🔗 {関連|かんれん} {表現|ひょうげん}'],
   'tk.tab.review': ['🔁 Review', '🔁 ふくしゅう'],
   'tk.desc': ['Answer the staff and try other situations. First, practice saying the phrases in Speaking ☕ Café.', '{店員|てんいん} に こたえたり、{場面|ばめん} を かえて いったり します。さき に スピーキング の ☕ カフェ で いってみよう。'],
@@ -207,6 +208,7 @@ window.CJ_I18N = {
   'co.p3rel': ['Related phrases', '{関連|かんれん} {表現|ひょうげん}'],
   'co.p3talk': ['Use it in conversation', '{会話|かいわ} で つかう'],
   'co.p3jlpt': ['JLPT-style practice', 'JLPT の かたち で れんしゅう'],
+  'sp.toTalkF': ['Next (optional): answer the restaurant staff — food scenes', 'つぎ（{自由|じゆう}）：レストラン の {店員|てんいん} に こたえる — たべもの の {場面|ばめん}'],
   'sp.toTalk': ['Next (optional): answer the staff — café scenes', 'つぎ（{自由|じゆう}）：{店員|てんいん} に こたえる — カフェ の {場面|ばめん}'],
   'set.recT': ['New practice record', 'あたらしい れんしゅう の きろく'],
   'set.recUse': ['{kb} KB used (guide: {lim} KB) · items {i} / {imax} · history {e}', '{kb} KB（{目安|めやす} {lim} KB）・{項目|こうもく} {i} / {imax}・{履歴|りれき} {e}'],

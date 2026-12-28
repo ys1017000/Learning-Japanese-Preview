@@ -29,20 +29,29 @@
 <script src="lex-n5.js"></script>
 <script src="qkit.js"></script>
 <script src="jlpt-data-n5.js"></script>
+<script src="jlpt-data-n5-food.js"></script>
 <script>
 /* 📝 JLPT 形式 の 練習（v134-p2、P3b の 試作。N5 の u9 だけ）。独自 作問。模擬 試験 は まだ 作らない */
 (function () {
   const J = window.CJ_JLPT, t = CJ.t, esc = CJ.esc, box = document.getElementById('jlBox');
   const keyOf = q => q.tgt + '|' + q.sk;
+  /* v135-p1：テーマ（☕ カフェ／🍽️ 食べもの …）。?t=food で えらぶ。なし・知らない テーマ は カフェ（前 の URL は そのまま） */
+  const THS = J.THEMES || [{ id: 'cafe', Q: J.Q }];
+  let TH = J.theme ? J.theme(new URLSearchParams(location.search).get('t')) : THS[0];
+  const qOf = () => TH.Q;
+  const urlOf = () => location.pathname + (TH.id === THS[0].id ? '' : '?t=' + encodeURIComponent(TH.id));
+  // テーマ ごと の 正答率：その テーマ の 教材 だけ。カフェ（さいしょ）は ほか の テーマ の 教材 を のぞく（前 の 版 の 記録 も 数える）
+  const statsOf = (sks, qs) => TH === THS[0] ? QK.stats(sks, null, THS.slice(1).reduce((a, x) => a.concat(x.Q.map(q => q.tgt)), [])) : QK.stats(sks, qs.map(q => q.tgt));
   function home() {
-    const rq = QK.queue(J.Q, keyOf);
+    const Q = qOf(), rq = QK.queue(Q, keyOf);
     let h = '<div class="card"><h1>📝 ' + esc(t('jp3.title')) + '</h1><p class="muted">⚠️ ' + esc(t('jp3.banner')) + '</p>' +
       '<div class="qk-tabs">' + J.LEVELS.map(L => '<button type="button" class="tiny-btn' + (L.ready ? ' on' : '') + '"' + (L.ready ? '' : ' disabled') + '>' + L.id.toUpperCase() + (L.ready ? '' : ' · ' + esc(t('jp3.soon'))) + '</button>').join('') + '</div>' +
-      '<p><b>' + esc(t('jp3.n5u9')) + '</b></p><p class="muted" style="font-size:.82rem;">' + esc(t('jp3.u9note')) + '</p></div>';
+      (THS.length > 1 ? '<div class="qk-tabs qk-themes">' + THS.map(x => '<button type="button" class="tiny-btn' + (x === TH ? ' on' : '') + '" data-th="' + esc(x.id) + '">' + x.icon + ' ' + QK.tx(x.tn || x.t) + '</button>').join('') + '</div>' : '') +
+      '<p><b>' + TH.icon + ' ' + QK.tx(TH.t) + '</b></p><p class="muted" style="font-size:.82rem;">' + QK.tx(TH.note) + '</p></div>';
     h += '<div class="card"><h2>🔁 ' + esc(t('jp3.review')) + '</h2><p class="muted">' + esc(t('jp3.revN', { d: rq.due.length, w: rq.weak.length, f: rq.fresh.length })) + '</p>' +
-      '<button class="btn" data-rev>▶ ' + esc(t('jp3.start')) + ' · ' + esc(t('jp3.qn', { n: Math.min(8, J.Q.length) })) + '</button></div>';
+      '<button class="btn" data-rev>▶ ' + esc(t('jp3.start')) + ' · ' + esc(t('jp3.qn', { n: Math.min(8, Q.length) })) + '</button></div>';
     J.SEC.forEach(sec => {
-      const qs = J.Q.filter(q => sec.fmts.includes(q.fmt)), st = QK.stats(Array.from(new Set(qs.map(q => q.sk))));
+      const qs = Q.filter(q => sec.fmts.includes(q.fmt)), st = statsOf(Array.from(new Set(qs.map(q => q.sk))), qs);
       h += '<div class="card" data-secbox="' + sec.id + '"><h2>' + sec.icon + ' ' + QK.tx(sec.t) + '</h2><p class="muted" style="font-size:.85rem;">' + sec.fmts.map(f => QK.tx(J.FMT[f])).join(' · ') + '</p>' +
         '<p>📊 ' + esc(st.n ? t('jp3.rate', { a: st.ok, b: st.n }) : t('jp3.none')) + ' · ' + esc(t('jp3.qn', { n: qs.length })) + '</p>' +
         (sec.id === 'chokai' ? '<p class="muted qk-note">🔊 ' + esc(t('jp3.lcNote')) + '</p>' : '') +
@@ -50,8 +59,10 @@
     });
     h += '<p class="muted" style="font-size:.78rem;">' + esc(t('jp3.src')) + ' <a href="https://www.jlpt.jp/samples/forlearners.html" target="_blank" rel="noopener">jlpt.jp</a></p>';
     box.innerHTML = h;
-    box.querySelectorAll('[data-sec]').forEach(b => { b.onclick = () => start(J.Q.filter(q => J.SEC.find(s => s.id === b.dataset.sec).fmts.includes(q.fmt))); });
-    box.querySelector('[data-rev]').onclick = () => start(QK.queue(J.Q, keyOf).order.slice(0, 8));
+    box.querySelectorAll('[data-sec]').forEach(b => { b.onclick = () => start(Q.filter(q => J.SEC.find(s => s.id === b.dataset.sec).fmts.includes(q.fmt))); });
+    box.querySelector('[data-rev]').onclick = () => start(QK.queue(Q, keyOf).order.slice(0, 8));
+    // テーマ の 切りかえ：履歴 は 増やさない（URL の ?t= だけ かえる）
+    box.querySelectorAll('[data-th]').forEach(b => { b.onclick = () => { TH = J.theme(b.dataset.th); history.replaceState({ v: 'home' }, '', urlOf()); home(); }; });
   }
   // 画面：一覧 → 練習。練習 を 始める とき に 履歴 を 1つ 足す（Android の 戻る・画面 の「← もどる」で 一覧 へ）
   function start(list) {
@@ -66,19 +77,19 @@
     if (skipPop) { skipPop = false; return; }
     const msg = QK.leaveMsg();
     if (msg) { if (!window.confirm(msg)) { skipPop = true; history.forward(); return; } }
-    QK.stop(); if (location.hash === '#run') history.replaceState({ v: 'home' }, '', location.pathname); home();
+    QK.stop(); if (location.hash === '#run') history.replaceState({ v: 'home' }, '', urlOf()); home();
   });
   // ヘッダー の ←：練習 中 は 一覧 へ、一覧 なら ページ の 外 へ
   CJ.onBack(() => { if (QK.running() || (history.state && history.state.v === 'run')) { const msg = QK.leaveMsg(); if (msg && !window.confirm(msg)) return true; QK.stop(); if (history.state && history.state.v === 'run') history.back(); else home(); return true; } return false; });
   CJ.setLeaveGuard(() => QK.leaveMsg());
-  window.addEventListener('pageshow', e => { if (e.persisted && (!QK.running() || QK.isDone()) && history.state && history.state.v === 'run') { QK.stop(); history.replaceState({ v: 'home' }, '', location.pathname); home(); } });
+  window.addEventListener('pageshow', e => { if (e.persisted && (!QK.running() || QK.isDone()) && history.state && history.state.v === 'run') { QK.stop(); history.replaceState({ v: 'home' }, '', urlOf()); home(); } });
   document.addEventListener('cj:lang', () => { if (!QK.running()) home(); });
   document.addEventListener('cj:level', () => { if (!QK.running()) home(); });
   // #sec=moji などから 来た とき：一覧 を 下 に しいて から 練習 を 始める（戻る で 一覧 に）
   const m = /^#sec=(\w+)/.exec(location.hash), sec0 = m && J.SEC.find(s => s.id === m[1]);
-  history.replaceState({ v: 'home' }, '', location.pathname);
+  history.replaceState({ v: 'home' }, '', urlOf());   // 知らない テーマ（?t=xxx）は カフェ の URL に なおす
   home();
-  if (sec0) start(J.Q.filter(q => sec0.fmts.includes(q.fmt)));
+  if (sec0) start(qOf().filter(q => sec0.fmts.includes(q.fmt)));
 })();
 </script>
 </body>

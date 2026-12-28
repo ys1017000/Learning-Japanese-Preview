@@ -40,19 +40,22 @@
       why: ['お茶 is おちゃ, with a small ゃ.', 'お{茶|ちゃ}は「«おちゃ»」。ちいさい「«ゃ»」です。'], wrong: { 1: ['ちや (big や) is a different sound from ちゃ.', '「«ちや»」（おおきい «や»）は「«ちゃ»」と ちがう おと です。'] }, en: 'I ordered tea at the café.' },
     { id: 'q:n5c-yomi-3', fmt: 'yomi', tgt: 'w000001', stem: '[[飲み物]]は {何|なに}に しますか。', opts: ['のみもの', 'のみもつ', 'いんもの', 'のみぶつ'], ans: 0,
       why: ['飲み物 is のみもの (飲む＋物).', '{飲|の}み{物|もの}は「«のみもの»」（{飲|の}む ＋ {物|もの}）。'], en: 'What will you have to drink?' },
-    { id: 'q:n5c-hyoki-1', fmt: 'hyoki', tgt: 'w000003', stem: 'カフェで [[おちゃ]]を のみます。', opts: ['お茶', 'お花', 'お金', 'お酒'], ans: 0,
-      why: ['おちゃ is written お茶. (Beginner practice: the other choices are different words.)', '「«おちゃ»」は お{茶|ちゃ}と かきます。（はじめ の れんしゅう です。ほか の こたえ は ちがう ことば です）'],
-      wrong: { 3: ['お酒 is おさけ (alcohol).', 'お{酒|さけ}は「«おさけ»」です。'] }, en: 'I drink tea at a café.' },
-    { id: 'q:n5c-hyoki-2', fmt: 'hyoki', tgt: 'w000002', stem: 'つめたい [[みず]]を ください。', opts: ['水', '氷', '木', '火'], ans: 0,
-      why: ['みず is 水.', '「«みず»」は {水|みず}です。'], wrong: { 1: ['氷 (こおり) means ice. It looks like 水 but has an extra dot.', '{氷|こおり}は「«こおり»」。{水|みず}に にて います が、てん が あります。'] }, en: 'Cold water, please.' },
+    // v135-p1（A-4）：意味 の ちがう 語 では なく、字 の 形・読み の まちがい を 選ぶ 形 に。前 の id は q:n5c-hyoki-1
+    { id: 'q:n5c-hyoki-1b', fmt: 'hyoki', tgt: 'w000023', stem: 'カフェで おちゃを [[のみます]]。', opts: ['飲みます', '飯みます', '飲べます', '食みます'], ans: 0,
+      why: ['のみます is 飲みます. 飯 looks similar, and 食 is for 食べます (eat).', '「«のみます»」は {飲|の}みます。{飯|めし}は かたち が にて います。{食|た}は「{食|た}べます」の 字 です。'],
+      wrong: { 2: ['飲べます mixes 飲みます and 食べます.', '「{飲|の}べます」は「{飲|の}みます」と「{食|た}べます」が まざって います。'] }, en: 'I drink tea at a café.' },
+    // v135-p1（A-4）：形 の にた 字 を ふやした（{水|みず}・{氷|こおり}・{小|ちい}さい の 字・{木|き}）。前 の id は q:n5c-hyoki-2
+    { id: 'q:n5c-hyoki-2b', fmt: 'hyoki', tgt: 'w000002', stem: 'つめたい [[みず]]を ください。', opts: ['水', '氷', '小', '木'], ans: 0,
+      why: ['みず is 水. 氷 and 小 look a little like it.', '「«みず»」は {水|みず}です。{氷|こおり}・「{小|ちい}さい」の 字 は かたち が すこし にて います。'], wrong: { 1: ['氷 (こおり) means ice. It looks like 水 but has an extra dot.', '{氷|こおり}は「«こおり»」。{水|みず}に にて います が、てん が あります。'] }, en: 'Cold water, please.' },
     { id: 'q:n5c-ctx-1', fmt: 'ctx', tgt: 'w000023', stem: 'のどが かわきました。コーヒーを（　）。', opts: ['{飲|の}みます', '{読|よ}みます', '{見|み}ます', '{聞|き}きます'], ans: 0,
       why: ['You are thirsty, so you drink coffee.', 'のど が かわいた ので、コーヒー を {飲|の}みます。'], en: 'I am thirsty. I (drink) coffee.' },
     { id: 'q:n5c-ctx-2', fmt: 'ctx', tgt: 'w000014', stem: 'つめたい コーヒーが {飲|の}みたいです。（　）コーヒーを ください。', opts: ['アイス', 'ホット', 'メニュー', 'コップ'], ans: 0,
       why: ['Cold coffee is アイスコーヒー.', 'つめたい コーヒー は アイスコーヒー です。'], wrong: { 1: ['ホット is a hot drink.', 'ホット は あつい のみもの です。'] }, en: 'I want cold coffee. (Iced) coffee, please.' },
-    { id: 'q:n5c-para-1', fmt: 'para', tgt: 'w000025', tgtRuby: true, stem: '[[{店内|てんない}で {飲|の}みます]]。', opts: ['{店|みせ}の {中|なか}で {飲|の}みます。', '{店|みせ}の {外|そと}で {飲|の}みます。', '{家|いえ}で {飲|の}みます。', '{明日|あした} {飲|の}みます。'], ans: 0,
-      why: ['店内 means 店の中 (inside the shop).', '{店内|てんない}は「{店|みせ}の {中|なか}」という いみ です。'], en: 'I will drink it in the shop.' },
+    // v135-p1（A-1）：「{店内|てんない}」の 言い換え は 会話 の 練習 へ。ここ は はじめ の 語「しずか」＝「うるさくない」に。前 の id は q:n5c-para-1
+    { id: 'q:n5c-para-1b', fmt: 'para', tgt: 'w000080', stem: 'この カフェは [[しずか]]です。', opts: ['この カフェは うるさくないです。', 'この カフェは おおきくないです。', 'この カフェは たかくないです。', 'この カフェは あたらしくないです。'], ans: 0,
+      why: ['しずか (quiet) means almost the same as うるさくない (not noisy).', '「しずか」は「うるさく ない」と だいたい おなじ いみ です。'], en: 'This café is quiet.' },
     { id: 'q:n5c-para-2', fmt: 'para', tgt: 'w000006', tgtRuby: true, stem: 'これは [[{牛乳|ぎゅうにゅう}]]です。', opts: ['これは ミルクです。', 'これは お{茶|ちゃ}です。', 'これは お{酒|さけ}です。', 'これは {水|みず}です。'], ans: 0,
-      why: ['牛乳 and ミルク both mean milk. In cafés you usually hear ミルク.', '{牛乳|ぎゅうにゅう}も ミルク も おなじ です。カフェ では ミルク という こと が おおい です。'], en: 'This is milk.' },
+      why: ['牛乳 is also called ミルク. When ordering drinks, the word ミルク is sometimes used.', '{牛乳|ぎゅうにゅう}は ミルク とも いいます。のみもの を ちゅうもん する ばめん では ミルク の ことば が つかわれる こと も あります。'], en: 'This is milk.' },
     // ---- 文法 ----
     { id: 'q:n5c-gram-1', fmt: 'gram', tgt: 'g:o', stem: 'すみません、コーヒー（　）ください。', opts: ['を', 'に', 'で', 'が'], ans: 0,
       why: ['Use を ＋ ください to ask for a thing. で goes with お願いします when you say your choice (ホットで お願いします).', 'もの を たのむ とき は「を ＋ ください」。えらんだ もの を いう とき は「で ＋ お{願|ねが}いします」（ホット で お{願|ねが}いします）。'],
@@ -60,7 +63,7 @@
     { id: 'q:n5c-gram-2', fmt: 'gram', tgt: 'c000016', stem: 'わたしは コーヒー（　）します。', opts: ['に', 'を', 'で', 'が'], ans: 0,
       why: ['〜に します = "I\'ll have ~ / I choose ~".', '「〜に します」は えらぶ とき に いいます。'], en: 'I\'ll have coffee.', card: { p: 'わたし は コーヒー に します', c: 'わたし は コーヒー に する', en: 'I\'ll have coffee.' } },
     { id: 'q:n5c-star-1', fmt: 'star', type: 'star', tgt: 'w000011', pre: 'すみません、', pieces: ['メニュー', 'を', '{見|み}せて', 'ください'], order: [0, 1, 2, 3], alts: [], star: 2, post: '。',
-      why: ['メニューを 見せて ください = "Please show me the menu." Only this order is natural.', '「メニュー を {見|み}せて ください」。この ならび だけ が しぜん です。'], en: 'Excuse me, please show me the menu.' },
+      why: ['メニューを 見せて ください = "Please show me the menu." This is the usual word order.', '「メニュー を {見|み}せて ください」。ふつう の 語順 は これ です。'], en: 'Excuse me, please show me the menu.' },
     { id: 'q:n5c-star-2', fmt: 'star', type: 'star', tgt: 'c000002', pre: 'この', pieces: ['ケーキ', 'は', 'いくら', 'です'], order: [0, 1, 2, 3], alts: [], star: 2, post: 'か。',
       why: ['この ケーキは いくらですか = "How much is this cake?"', '「この ケーキ は いくら です か」。'], en: 'How much is this cake?' },
     { id: 'q:n5c-text-1', fmt: 'text', tgt: 'q:n5c-text-1', passage: 'きょうは {友達|ともだち}と カフェに {行|い}きました。わたしは お{茶|ちゃ}を {飲|の}みました。{友達|ともだち}（　）お{茶|ちゃ}を {飲|の}みました。', opts: ['も', 'を', 'で', 'に'], ans: 0,
@@ -92,15 +95,20 @@
       audio: { lines: [], optAudio: true },
       stem: '（カフェで）{店|みせ}の {中|なか}で コーヒーを {飲|の}みたいです。{店員|てんいん}に {何|なん}と {言|い}いますか。', opts: ['{店内|てんない}で お{願|ねが}いします。', '{持|も}ち{帰|かえ}りで お{願|ねが}いします。', 'いらっしゃいませ。'], ans: 0,
       why: ['店内 = inside the shop. 持ち帰り is "to go". いらっしゃいませ is what staff say.', '{店内|てんない}＝{店|みせ}の {中|なか}。{持|も}ち{帰|かえ}り は {持|も}って {帰|かえ}る こと。「いらっしゃいませ」は {店員|てんいん}の ことば です。'], en: 'You want to drink coffee in the shop. What do you say?' },
-    { id: 'q:n5c-lc-resp-1', fmt: 'lc-resp', tgt: 'q:n5c-lc-resp-1',
-      audio: { lines: [{ who: 'staff', s: '{店内|てんない}で お{召|め}し{上|あ}がりですか。' }], optAudio: true },
-      opts: ['はい、{店内|てんない}で。', 'はい、どうぞ。', 'いいえ、どういたしまして。'], ans: 0,
-      why: ['The staff asks "For here?" — はい、店内で = "Yes, for here."', '「{店内|てんない}で お{召|め}し{上|あ}がり です か」＝ {店|みせ}の {中|なか}で {食|た}べる・{飲|の}む か。'], en: 'Staff: "Will you have it here?"' },
+    // v135-p1（A-2）：採点 する 音声 は はじめ の やさしい 問い に。「お{召|め}し{上|あ}がり」は 会話 の 練習（☕ 場面）で 聞く。前 の id は q:n5c-lc-resp-1
+    { id: 'q:n5c-lc-resp-1b', fmt: 'lc-resp', tgt: 'q:n5c-lc-resp-1b',
+      audio: { lines: [{ who: 'staff', s: 'ここで {飲|の}みますか。' }], optAudio: true },
+      opts: ['はい、ここで {飲|の}みます。', 'はい、どうぞ。', 'いいえ、どういたしまして。'], ans: 0,
+      why: ['The staff asks if you will drink it here. はい、ここで 飲みます = "Yes, I\'ll drink it here."', '「ここ で {飲|の}みます か」＝ {店|みせ}の {中|なか}で {飲|の}む か。「はい、ここ で {飲|の}みます」と こたえます。'], en: 'Staff: "Will you drink it here?"' },
     { id: 'q:n5c-lc-resp-2', fmt: 'lc-resp', tgt: 'q:n5c-lc-resp-2',
       audio: { lines: [{ who: 'friend', s: '{何|なに} {飲|の}む？' }], optAudio: true },
       opts: ['アイスコーヒーに する。', 'コーヒーは おいしいよ。', 'うん、{飲|の}もう。'], ans: 0,
       why: ['The friend asks which drink you\'ll have. 〜に する = "I\'ll have ~" (casual).', '「{何|なに} {飲|の}む？」＝ なに を {飲|の}む か。「〜に する」で こたえます。'], en: 'Friend: "What are you having?"' }
   ];
   Q.forEach(q => { q.sk = SK[q.fmt]; q.prompt = P[q.fmt]; if (q.type === 'star') q.ans = q.order[q.star]; if (!q.type) q.type = 'choice'; q.lv = 'n5'; q.scene = 'cafe'; q.unit = 'u9'; });
-  window.CJ_JLPT = { FMT, SEC, SK, Q, LEVELS: [{ id: 'n5', ready: true, units: ['u9'] }, { id: 'n4', ready: false }, { id: 'n3', ready: false }] };
+  window.CJ_JLPT = { FMT, SEC, SK, P, Q, LEVELS: [{ id: 'n5', ready: true, units: ['u9'] }, { id: 'n4', ready: false }, { id: 'n3', ready: false }] };
+  /* v135-p1：テーマ。☕ カフェ（u9）が さいしょ。ほか の テーマ は jlpt-data-n5-*.js が THEMES に 足す（jlpt.html?t=food など。知らない テーマ は カフェ）。CJ_JLPT.Q は 前 と 同じ（カフェ） */
+  window.CJ_JLPT.THEMES = [{ id: 'cafe', icon: '☕', unit: 'u9', tn: ['Café', 'カフェ'], t: ['N5 · Café & drinks (trial)', 'N5・カフェ と {飲|の}み{物|もの}（ためし）'],
+    note: ['Uses the words of Course unit "Drinks & café". Some basic N5 words outside the theme also appear.', 'コース の「{飲|の}み{物|もの} と カフェ」の ことば を つかいます。テーマ の そと の N5 の きほん の ことば も でます。'], Q }];
+  window.CJ_JLPT.theme = id => window.CJ_JLPT.THEMES.find(x => x.id === id) || window.CJ_JLPT.THEMES[0];
 })();
