@@ -240,7 +240,18 @@
   "cd:food-order": "71bbe454",
   "cd:food-cant": "648b8321",
   "cd:food-friend": "db544860",
-  "cd:food-after": "b40e5398"
+  "cd:food-after": "b40e5398",
+  "q:n5c-hyoki-1c": "9b651fbc",
+  "q:n5f-hyoki-2b": "72c04336",
+  "q:n5f-ctx-1b": "d6dfaf46",
+  "q:n5f-ctx-2b": "388127b1",
+  "q:n5f-para-2b": "1d0b52de",
+  "q:n5f-text-2b": "6fb4547e",
+  "r:mizu-ippai-2": "4f66dc3b",
+  "n:food-oishikatta-2": "36337297",
+  "n:food-dou-2": "4c8bc7d1",
+  "cd:food-cant-2": "59350a37",
+  "cd:food-after-2": "0c028935"
  },
  "RETIRED_Q": [
   {
@@ -338,6 +349,72 @@
    "by": "q:n5c-lc-resp-1b",
    "v": "v135-p1",
    "why": "A-2：採点 用 音声 を やさしい 問い（ここで飲みますか）に"
+  },
+  {
+   "id": "q:n5f-hyoki-2",
+   "by": "q:n5f-hyoki-2b",
+   "v": "v135-p2",
+   "why": "S1-R3：肉 に 集中 → 食べる、実在 の 語 の 送りがな を 比べる"
+  },
+  {
+   "id": "q:n5f-ctx-1",
+   "by": "q:n5f-ctx-1b",
+   "v": "v135-p2",
+   "why": "S1-R2：からい も 入りえた → 砂糖 の 文脈 で あまい"
+  },
+  {
+   "id": "q:n5f-ctx-2",
+   "by": "q:n5f-ctx-2b",
+   "v": "v135-p2",
+   "why": "S1-R2：水 を 飲む 理由 が 辛さ だけ でない → とうがらし の 文脈"
+  },
+  {
+   "id": "q:n5f-para-2",
+   "by": "q:n5f-para-2b",
+   "v": "v135-p2",
+   "why": "S1-R3：例示 と 言い換え が まざって いた → おいしくない＝まずい"
+  },
+  {
+   "id": "q:n5f-text-2",
+   "by": "q:n5f-text-2b",
+   "v": "v135-p2",
+   "why": "S1-R2：だから・それから も 入りえた → はっきり 反対 の 2文"
+  },
+  {
+   "id": "q:n5c-hyoki-1b",
+   "by": "q:n5c-hyoki-1c",
+   "v": "v135-p2",
+   "why": "S1-R3：ない 語（飯みます など）→ 実在 の 基本語 の 送りがな を 比べる"
+  },
+  {
+   "id": "cd:food-cant",
+   "by": "cd:food-cant-2",
+   "v": "v135-p2",
+   "why": "S1-R2：答え を 選ぶ 問題 に 条件 を 書いた（SAME wording）"
+  },
+  {
+   "id": "cd:food-after",
+   "by": "cd:food-after-2",
+   "v": "v135-p2",
+   "why": "S1-R6：手本 に お会計 ください を 足した（SAME wording）"
+  },
+  {
+   "id": "n:food-oishikatta",
+   "by": "n:food-oishikatta-2",
+   "v": "v135-p2",
+   "why": "S1-R6：△ の 理由 を 場面 に 限る 説明"
+  },
+  {
+   "id": "n:food-dou",
+   "by": "n:food-dou-2",
+   "v": "v135-p2",
+   "why": "S1-R6：いかがですか の 説明 を 年齢 だけ で 決めない"
+  },
+  {
+   "id": "r:mizu-ippai",
+   "by": "r:mizu-ippai-2",
+   "v": "v135-p2",
+   "why": "S1-R6：お水 お願いします を 手本 に 足した"
   }
  ]
 };

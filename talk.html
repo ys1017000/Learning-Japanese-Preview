@@ -2,9 +2,10 @@
 <html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="UTF-8">
+<script>/* v135-p2：読みこみ の 一瞬 も テーマ の 色（common.css の html[data-th]） */try{var cjp=JSON.parse(localStorage.getItem("cj_prefs")||"{}");document.documentElement.setAttribute("data-th",["night","pink","matcha","sky"].indexOf(cjp.theme)>=0&&cjp.themePicked?cjp.theme:"matcha")}catch(e){}</script>
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Café conversations – マルちゃんのペースでいいよ</title>
+<title>Scene conversations – マルちゃんのペースでいいよ</title>
 <meta name="theme-color" content="#142f20">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -43,7 +44,9 @@
      #scene=ID は 場面 の id から テーマ を さがす（?t が なくても 開ける）。画面 の 状態 に th を もつ（戻る で テーマ も もどる） */
   const THS = T.THEMES || [Object.assign({ id: 'cafe', icon: '☕', sp: 's3' }, T)];
   let TH = T.theme ? T.theme(new URLSearchParams(location.search).get('t')) : THS[0];
-  const thOfScene = id => THS.find(x => x.SCENES.some(s => s.id === id));
+  // v135-p2：前 の 版 の 場面 の id（同じ 力 の 表 CJ_TALK.SAME）でも、今 の 場面 を 開く（ブックマーク・前 の リンク 用）
+  const nowId = id => { if (THS.some(x => x.SCENES.some(s => s.id === id))) return id; const k = Object.keys(T.SAME || {}).find(k => QK.lineage(k).includes(id) && THS.some(x => x.SCENES.some(s => s.id === k))); return k || id; };
+  const thOfScene = id => THS.find(x => x.SCENES.some(s => s.id === nowId(id)));
   const cdLabel = id => { const c = QK.cando(id); return { none: '○', tried: '◔', hint: '◑', self: '◕', use: '●', old: '？' }[c] + ' ' + t('tk.cd.' + c); };
   const allSteps = () => TH.SCENES.reduce((a, sc) => a.concat(TH.sceneSteps(sc, false)), []);
   const reviewPool = () => TH.REL.concat(TH.NQ, allSteps());
@@ -54,7 +57,7 @@
     const h = location.hash.slice(1);
     if (TABS.includes(h)) return { v: 'home', tab: h, d: 0, th: TH.id };
     const m = /^scene=(.+)$/.exec(h), sid = m && decodeURIComponent(m[1]), th = sid && thOfScene(sid);
-    if (th) return { v: 'scene', id: sid, d: 0, th: th.id };
+    if (th) return { v: 'scene', id: nowId(sid), d: 0, th: th.id };
     return { v: 'home', tab: 'cafe', d: 0, th: TH.id };
   }
   let cur = null;
@@ -82,8 +85,14 @@
     if (st !== e.state) history.replaceState(st, '', urlOf(st));
     render(st);
   });
+  // v135-p2（S1-R1）：ヘッダー と ブラウザ の タイトル を テーマ の 名前 に（☕ カフェ の 会話／🍽️ たべもの と 外食）
+  function titles() {
+    try { CJ.setHeaderTitle(TH.icon + ' ' + QK.tx(TH.title)); } catch (e) {}
+    document.title = (CJ.lang() === 'en' ? TH.title[0] : QK.read(TH.title[1])) + ' – マルちゃんのペースでいいよ';
+  }
   function render(st) {
     if (st.th) TH = T.theme ? T.theme(st.th) : TH;
+    titles();
     if (st.v !== 'run') QK.stop();
     if (st.v === 'run' && !QK.running()) st = st.from || { v: 'home', tab: 'cafe', d: 0 };   // 読みこみ・キャッシュ から の 復元 で 終わった 練習 を 出さない
     cur = st;
@@ -102,11 +111,11 @@
         '<p class="muted qk-note" style="margin-top:.8rem;">' + esc(t('tk.cdNote')) + '</p>';
     } else if (tab === 'rel') {
       const nTiles = TH.REL.filter(q => q.type === 'tiles').length;
-      h += '<p class="muted">' + esc(t('tk.relDesc')) + '</p><button class="btn" data-relgo>▶ ' + esc(t('tk.relGo')) + ' · ' + esc(t('jp3.qn', { n: Math.min(8, TH.REL.length) })) + '</button>' +
+      h += '<p class="muted">' + (TH.relDesc ? QK.tx(TH.relDesc) : esc(t('tk.relDesc'))) + '</p><button class="btn" data-relgo>▶ ' + esc(t('tk.relGo')) + ' · ' + esc(t('jp3.qn', { n: Math.min(8, TH.REL.length) })) + '</button>' +
         // v134-p8：並べる 問題 だけ の 入口（関連 表現 の 中 にも 入って いる）
         '<p class="muted" style="margin-top:1rem;">' + esc(t('tk.relTilesDesc')) + '</p><button class="btn btn-secondary" data-tilego>▶ ' + esc(t('tk.relTiles')) + ' · ' + esc(t('jp3.qn', { n: nTiles })) + '</button>' +
         '<p class="muted" style="margin-top:1rem;">' + esc(t('tk.nuDesc')) + '</p><button class="btn" data-nugo>▶ ' + esc(t('tk.nuGo')) + ' · ' + esc(t('jp3.qn', { n: TH.NQ.length })) + '</button>' +
-        '<details class="qk-sum" style="margin-top:1rem;"><summary>' + esc(t('tk.nuSum')) + '</summary><div data-no-kj data-no-ruby>' + TH.NUANCE.map(r => '<div class="qk-nu-row"><div><b>' + QK.jp(r[0]) + '</b><br><small>' + esc(CJ.lang() === 'en' ? r[1] : r[2]) + '</small></div></div>').join('') + '</div></details></div>';
+        '<details class="qk-sum" style="margin-top:1rem;"><summary>' + (TH.nuSum ? QK.tx(TH.nuSum) : esc(t('tk.nuSum'))) + '</summary><div data-no-kj data-no-ruby>' + TH.NUANCE.map(r => '<div class="qk-nu-row"><div><b>' + QK.jp(r[0]) + '</b><br><small>' + esc(CJ.lang() === 'en' ? r[1] : r[2]) + '</small></div></div>').join('') + '</div></details></div>';
     } else {
       const rq = QK.queue(reviewPool(), keyOf);
       const any = rq.due.length + rq.weak.length;
@@ -132,13 +141,13 @@
       '<p><a class="tiny-btn" href="speak.html#go=' + TH.sp + '|' + sc[TH.sp] + '">🗣️ ' + QK.tx(TH.spT) + '</a></p>' +
       '<button type="button" class="btn" data-go>▶ ' + esc(t('tk.go')) + '</button></div>';
     box.querySelector('[data-playall]').onclick = () => QK.playLines(sc.dlg.map(l => l.s), ok => { if (!ok) CJ.toast(t('tk.noAudio')); });
-    box.querySelector('[data-go]').onclick = () => run(TH.sceneSteps(sc, first));
+    box.querySelector('[data-go]').onclick = () => run(TH.sceneSteps(sc, first), sc.icon + ' ' + QK.tx(sc.t));
   }
   // ---- 練習 ----
-  function run(list) {
+  function run(list, title) {
     const from = Object.assign({}, cur);
     history.pushState({ v: 'run', from, d: (cur.d || 0) + 1 }, '', '#run'); cur = history.state;
-    QK.run({ box, list, kind: 'talk', onEnd: () => back(from) });
+    QK.run({ box, list, kind: 'talk', title, onEnd: () => back(from) });
   }
   // ヘッダー の ←：ページ の 中 の 1つ 前 の 画面 へ（練習 → 場面 → 一覧）。一覧 なら ページ の 外 へ
   CJ.onBack(() => {

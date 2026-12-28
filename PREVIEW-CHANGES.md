@@ -10,6 +10,13 @@
 - ファイル：docs/HANDOFF.md、docs/STATUS.md、PREVIEW-CHANGES.md
 - 本番へ：まだ（管理資料のみ・本番対象外）。アプリ版・コード・教材データ変更なし。独自のテスト再実行なし。
 
+## v135-p2（2026-12-29、Claude：段階1 レビュー修正・実機修正・場面会話の新しい発話画面）
+- なに：場面会話・関連表現の話す問題に新しい発話画面（自動マイクの説明と同意、相手の声のあとで認識、話しはじめるまでの秒数、認識文・手本・別解・照合（参考）、自分で選んで記録、もう一度／次へ。断る・非対応・無音・手動停止・聞き直し・画面がかくれる・戻るに対応。秒数は保存しない）。聴解の自動再生と遷移で止める。読み上げは漢字の文で、まちがえやすい読みはかな（卵が入って など）。全ページで初期化前のちらつき防止。S1-R1（テーマごとのヘッダー・タイトル・説明、入口は「場面の会話」、To: staff）、S1-R2〜R6 の教材修正（新 id、台帳 RETIRED_Q、同じ力 cd:food-cant-2・cd:food-after-2）、読解の短文／中文・発話表現の文だけの印。食べもののコースは id u8（画面のユニット 11）のままで正しいことを確認。テスト tests/p11.test.py（新）・qdata・p10
+- なぜ：2026-12-29 本人承認（HANDOFF）
+- ファイル：qkit.js、common.js、common.css、i18n.js、talk.html、jlpt.html、index.html、31ページの head（テーマの背景色の小さいスクリプト）、talk-data.js、talk-data-food.js、jlpt-data-n5.js、jlpt-data-n5-food.js、lex-ids.js、news-data.js、sw.js、tests/、docs/（N5-STAGE1-FIX-REPORT.md 新、STATUS・HANDOFF・PREVIEW-CHANGES）
+- 設定：cj_prefs に autoMic（自動マイクの同意。端末の設定で、学習記録・バックアップ形式は変えていない）
+- 本番へ：まだ（ChatGPT レビューと本人の実機確認のあと、別の承認で）
+
 ## v135-p1（2026-12-28、Claude：N5 段階1 🍽️ 食べもの・外食 ＋ ☕ カフェ の 小修正）
 - なに：会話・JLPT に「テーマ」を足し、🍽️ 食べもの（u8・s4）を追加（会話6場面・関連10問・ニュアンス5問・JLPT形式22問）。URL は ?t=food、前の URL はカフェのまま。u8・s4 の結果画面に入口。☕ カフェの小修正 A-1〜A-9・追加3件（中身を変えたものは新しい id、前の id は台帳 RETIRED_Q、同じ力は cd:cafe-friend-3／cd:cafe-pref-2）。⏱ の説明を「5秒は目安、こえても間違いではない」に。索引に u8 の40語ほか（w000034〜w000080、c000017〜c000024）。おしらせ1件。テスト tests/p10.test.py（新）・qdata.test.js（テーマ全部）・lex.test.js
 - なぜ：2026-12-28 本人承認（HANDOFF の段階1実装承認）

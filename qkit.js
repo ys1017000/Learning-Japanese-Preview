@@ -109,6 +109,9 @@
     return { due: due.map(x => x[1]), weak, fresh, rest, order: due.map(x => x[1]).concat(weak, fresh, rest) };
   }
 
+  /* v135-p2：読み上げ 用 の かな。表示 の 文 に {漢字|よみ} が あれば、読み上げ は その 漢字 の 書き方 で（ひらがな だけ だと 切れ目 が わからず 読みまちがえる）。
+     まちがえやすい 読み（入って＝いって、辛い＝つらい など）は common.js の FORCE_KANA で かな に する。録音 の 声 は かな で さがす（前 と 同じ） */
+  function sayKana(s) { const k = read(s); if (/\{/.test(String(s || ''))) { try { CJ.speakKj(k, String(s).replace(/\[\[|\]\]/g, '')); } catch (e) {} } return k; }
   // ---- 音声：台本 の 行 を 順 に 流す。最後 まで 流れたら done(true)。出せない → done(false) ----
   let playTok = 0;
   // lines の 1つ は 文字列 か { s, gap }（gap ＝ その あと の 間、ミリ秒）
@@ -118,7 +121,7 @@
     const next = () => {
       if (tok !== playTok) return;
       if (i >= lines.length) { playing = false; done && done(true); return; }
-      const L = lines[i++], s = read(typeof L === 'string' ? L : L.s), gap = typeof L === 'string' ? 350 : (L.gap || 350);
+      const L = lines[i++], s = sayKana(typeof L === 'string' ? L : (L.say || L.s)), gap = typeof L === 'string' ? 350 : (L.gap || 350);
       const ok = CJ.speak(s, false, () => setTimeout(next, gap));
       if (!ok) { playTok++; playing = false; done && done(false); }
     };
@@ -127,7 +130,8 @@
   const NUM = ['いち', 'に', 'さん', 'よん'];   // 聴解 の 選択肢 の 番号 の 読み
   let current = null;   // いま の 練習（戻る 操作 で 止める ため）
   function stop() { if (current) { current.dead = true; clearInterval(current.timer); if (current.mic) { current.mic = false; try { CJ.abortListen(); } catch (e) {} } current = null; } playTok++; playing = false; try { CJ.headerProgress(0, 0); } catch (e) {} try { CJ.stopSpeak(); CJ.closeSheet(false); } catch (e) {} }
-  const canSpeak = () => !!window.speechSynthesis;   // 機械 の 声 が ない（録音 も ない）→ はじめ から 台本 の 練習
+  const canSpeak = () => !!window.speechSynthesis;
+  document.addEventListener('visibilitychange', () => { if (document.hidden && current && current.onHide) current.onHide(); });   // 機械 の 声 が ない（録音 も ない）→ はじめ から 台本 の 練習
 
   // ---- 1回 の 練習 ----
   // opts: { box, list, title, kind: 'jlpt'|'talk', onEnd(sum), banner }
@@ -137,7 +141,9 @@
     current = S;
     const box = opts.box;
     const draw = () => {
-      if (S.dead) return; clearInterval(S.timer); CJ.stopSpeak(); if (S.mic) { S.micTok++; S.mic = false; try { CJ.abortListen(); } catch (e) {} }
+      if (S.dead) return; clearInterval(S.timer); playTok++; playing = false; CJ.stopSpeak();   // v135-p2：前 の 問題 の 音声 の 続き を 流さない
+      S.spTok = (S.spTok || 0) + 1; clearInterval(S.spTick); clearTimeout(S.spNo); clearTimeout(S.spCap); clearTimeout(S.spWait);
+      if (S.mic) { S.micTok++; S.mic = false; try { CJ.abortListen(); } catch (e) {} }
       S.done = S.i >= S.list.length;
       if (S.done && !S.first) S.first = summary();   // 1回目 の 結果（再挑戦 と 分ける）
       box.innerHTML = S.done ? endHtml() : qHtml(S.list[S.i]); bind(); window.scrollTo(0, 0);
@@ -147,7 +153,9 @@
     function head(q) {
       // 進み（3 / 8）は ヘッダー の まん中 に 出す（v134-p4）。もどる は ヘッダー の ←
       return (opts.banner ? '<p class="qk-banner muted">' + esc(opts.banner) + '</p>' : '') +
-        (q.fmtName ? '<div class="qk-fmt">' + q.fmtName + '</div>' : '') +
+        (opts.title ? '<div class="qk-sct">' + opts.title + '</div>' : '') +   // v135-p2：場面 の 名前（進み は ヘッダー）
+        (q.fmtName ? '<div class="qk-fmt">' + q.fmtName + (q.len ? ' · ' + esc(t('jp3.len.' + q.len)) : '') + '</div>' : '') +
+        (q.textOnly ? '<p class="muted qk-note">📝 ' + esc(t('jp3.textOnly')) + '</p>' : '') +
         (q.prompt ? '<p class="qk-prompt">' + tx(q.prompt) + '</p>' : '');
     }
     function qHtml(q) {
@@ -203,22 +211,144 @@
         '<div class="qk-tiles" data-no-kj data-no-ruby>' + S.ord.map(k => '<button type="button" class="ll-chip qk-tile" data-qk-tile="' + k + '">' + jp(q.pieces[k]) + '</button>').join('') + '</div>' +
         '<div class="btn-row"><button type="button" class="btn btn-secondary" data-qk-clear>↺ ' + esc(t('tk.clear')) + '</button><button type="button" class="btn" data-qk-check disabled>' + esc(t('tk.check')) + '</button></div>';
     }
+    /* ---- 🗣️ 話す 問題（v135-p2：新しい 発話 画面）----
+       ・相手 の せりふ の カード（🔊 で 聞き直し）→ 指示 → 大きい 秒数・マイク の 状態・波（実 の 音量 では なく 状態 の 表示）
+       ・自動 マイク（cj_prefs.autoMic：はじめ に 説明 と 同意）：相手 の 声 が 終わって から 認識 を 始め、準備 が できた とき から
+         ブラウザ が「話し はじめた」と 知らせる まで を はかる。知らせ が ない ブラウザ は「はかれません」（結果 が 来た 時刻 で 代わり に しない）
+       ・答え の あと：認識 した 文・手本・ほか の 言い方・秒数・照合（参考）→ 自分 で 選ぶ（これ を 記録）→ もう一度／次へ
+       ・照合 は 参考。合わなくて も まちがい と 決めない。秒数 は 保存 しない（5秒 は 目安）
+       ・音声 は 保存 しない。ブラウザ の 音声 認識 だけ（新しい 外部 の 送り先・API なし）
+       ・自動 に しない・使えない 端末・マイク を 断った とき は 前 の 形（自分 で 選ぶ、🎙️ は 任意） */
+    const autoOn = () => !!(CJ.recognitionSupported && CJ.getPrefs().autoMic === true && !S.micDenied);
+    function cueHtml(q) {
+      return q.cue ? '<div class="qk-pc" data-no-kj data-no-ruby><div class="qk-pcw">👤 ' + who(q.cue.who) + '</div><div class="qk-pcs">' + jp(q.cue.s) + '</div>' +
+        '<button type="button" class="qk-pcp" data-qk-replay aria-label="' + esc(t('tk.listen')) + '">🔊</button></div>' : '';
+    }
     function sayHtml(q) {
       const chips = (q.to || q.tone) ? '<div class="qk-chips">' + (q.to ? '<span class="qk-chip">👤 ' + esc(t('tk.to.' + q.to)) + '</span>' : '') + (q.tone ? '<span class="qk-chip">' + (q.tone === 'polite' ? '🙇 ' : '😊 ') + esc(t('tk.tone.' + q.tone)) + '</span>' : '') + '</div>' : '';
-      return chips + '<div class="qk-q" data-no-kj data-no-ruby>' + (q.cue ? '<div class="qk-line"><b>' + who(q.cue.who) + '</b> ' + jp(q.cue.s) + '</div>' : '') + '</div>' +
-        (q.cue ? '<button type="button" class="tiny-btn" data-say="' + esc(read(q.cue.s)) + '">🔊 ' + esc(t('tk.listen')) + '</button>' : '') +
-        '<div class="qk-hint" data-no-kj data-no-ruby' + (q.hintOpen ? '' : ' hidden') + '>💡 ' + q.model.map(m => jp(m)).join(' ／ ') + '</div>' +
+      const hint = '<div class="qk-hint" data-no-kj data-no-ruby' + (q.hintOpen ? '' : ' hidden') + '>💡 ' + q.model.map(m => jp(m)).join(' ／ ') + '</div>';
+      const hintBtn = q.hintOpen ? '' : '<button type="button" class="tiny-btn" data-qk-hint>💡 ' + esc(t('tk.hint')) + '</button>';
+      if (autoOn()) {
+        S.st.auto = true;
+        return chips + cueHtml(q) +
+          '<div class="qk-sp" data-qk-sp><div class="qk-big" data-qk-sec>0.0<small> ' + esc(t('sp2.sec')) + '</small></div><div class="qk-biglab">' + esc(t('sp2.secLab')) + '</div>' +
+          '<div class="qk-wave" data-qk-wave aria-hidden="true">' + '<i></i>'.repeat(17) + '</div>' +
+          '<button type="button" class="qk-micbig" data-qk-mic aria-label="' + esc(t('tk.mic')) + '">🎙️</button><div class="qk-mstate" data-qk-mstate>…</div>' +
+          '<p class="muted qk-note">⏱ ' + esc(t('sp2.guide')) + '</p></div>' +
+          '<div class="qk-heard" data-qk-heard></div>' +
+          '<div class="qk-tools">' + hintBtn + '<button type="button" class="tiny-btn" data-qk-autooff>🎙️ ' + esc(t('sp2.autoOff')) + '</button></div>' + hint +
+          '<div class="qk-res" data-qk-res hidden></div>';
+      }
+      const consent = CJ.recognitionSupported && CJ.getPrefs().autoMic == null && !S.micDenied
+        ? '<div class="qk-consent" data-qk-consent><b>🎙️ ' + esc(t('sp2.consentT')) + '</b><p>' + esc(t('sp2.consent')) + '</p>' +
+          '<div class="btn-row"><button type="button" class="btn" data-qk-auto="1">' + esc(t('sp2.use')) + '</button><button type="button" class="btn btn-secondary" data-qk-auto="0">' + esc(t('sp2.noUse')) + '</button></div></div>' : '';
+      return chips + cueHtml(q) + consent + hint +
         // v134-p9：ヒント・マイク は 小さい ボタン（改行 しない）。やること の 手順 と ⏱（目安 だけ。記録 しない）
         '<p class="muted qk-how">' + esc(t('tk.sayHow')) + '</p>' +
         '<div class="qk-timer" data-qk-timer aria-hidden="true"><div class="qk-tbar"><i></i><b></b></div><span class="qk-tsec">⏱ ' + esc(t('tk.secs', { n: 0 })) + '</span></div>' +
-        '<div class="qk-tools">' + (q.hintOpen ? '' : '<button type="button" class="tiny-btn" data-qk-hint>💡 ' + esc(t('tk.hint')) + '</button>') +
-        (CJ.recognitionSupported ? '<button type="button" class="tiny-btn" data-qk-mic>🎙️ ' + esc(t('tk.mic')) + '</button>' : '') + '</div>' +
+        '<div class="qk-tools">' + hintBtn +
+        (CJ.recognitionSupported && !S.micDenied ? '<button type="button" class="tiny-btn" data-qk-mic>🎙️ ' + esc(t('tk.mic')) + '</button>' : '') +
+        (CJ.recognitionSupported && !S.micDenied && CJ.getPrefs().autoMic === false ? '<button type="button" class="tiny-btn" data-qk-autoon>🎙️ ' + esc(t('sp2.autoOn')) + '</button>' : '') + '</div>' +
         // 🎙️ は 任意。対応 して いない 端末 では はじめ から 案内 を 出す（ボタン が ない だけ に しない）
-        '<div class="qk-heard" data-qk-heard>' + (CJ.recognitionSupported ? '' : '<p class="muted">🎙️ ' + esc(t('tk.micNo')) + '</p>') + '</div>' +
+        '<div class="qk-heard" data-qk-heard>' + (S.micDenied ? '<p class="muted">🎙️ ' + esc(t('sp2.denied')) + '</p>' : CJ.recognitionSupported ? '' : '<p class="muted">🎙️ ' + esc(t('tk.micNo')) + '</p>') + '</div>' +
         '<p class="qk-prompt">' + esc(t('tk.selfQ')) + '</p><div class="options qk-self">' + SELF.map(r => '<button type="button" class="option-btn" data-qk-self="' + r + '">' + esc(t('tk.s.' + r)) + '</button>').join('') + '</div>' +
         '<p class="muted qk-note">' + esc(t('tk.selfNote')) + '</p>';
     }
-
+    // 自動 マイク の 1回（相手 の 声 → 認識 → 結果）。tok が かわったら（もう一度・次 の 問題・戻る・非表示）前 の 呼び出し は 何も しない
+    function spState(k) {
+      const el = box.querySelector('[data-qk-mstate]'), w = box.querySelector('[data-qk-wave]'), m = box.querySelector('[data-qk-mic]'), sp = box.querySelector('[data-qk-sp]');
+      if (!el) return; S.st.spState = k; el.textContent = t('sp2.st.' + k);
+      if (sp) sp.dataset.state = k;
+      if (w) w.classList.toggle('on', k === 'ready' || k === 'hearing');
+      if (m) { m.classList.toggle('on', k === 'ready' || k === 'hearing'); m.textContent = (k === 'ready' || k === 'hearing') ? '⏹' : '🎙️'; }
+    }
+    function spSec(v, late) {
+      const el = box.querySelector('[data-qk-sec]'); if (!el) return;
+      el.innerHTML = (v == null ? '—' : v.toFixed(1)) + '<small> ' + esc(t('sp2.sec')) + '</small>'; el.classList.toggle('late', !!late);
+    }
+    function spClear() { clearInterval(S.spTick); clearTimeout(S.spNo); clearTimeout(S.spCap); clearTimeout(S.spWait); }
+    function spStart(q) {
+      spClear();
+      const tok = S.spTok = (S.spTok || 0) + 1, qi = S.i;
+      const alive = () => !S.dead && S.i === qi && tok === S.spTok && S.picked === null;
+      const P = S.sp = { t0: null, ts: null, heard: '', done: false };
+      const res = box.querySelector('[data-qk-res]'); if (res) { res.hidden = true; res.innerHTML = ''; }
+      const hd = box.querySelector('[data-qk-heard]'); if (hd) hd.innerHTML = '';
+      spSec(0, false);
+      const finish = (kind, alts, msg) => {
+        if (!alive() || P.done) return; P.done = true; spClear();
+        if (S.mic) { S.mic = false; try { CJ.abortListen(); } catch (e) {} }
+        if (kind === 'denied') { S.micDenied = true; CJ.toast(t('sp2.denied')); S.spTok++; draw(); return; }   // この 練習 の あいだ は 前 の 形（自分 で 選ぶ）
+        spState('done'); spResult(q, kind, alts, msg);
+      };
+      const listenNow = () => {
+        if (!alive()) return;
+        spState('wait');
+        S.mic = true;
+        const r = CJ.listen({
+          onState: on => {
+            if (!alive()) return;
+            if (on) {   // 準備 が できた：ここ から はかる
+              P.t0 = performance.now(); spState('ready');
+              S.spTick = setInterval(() => { if (!alive() || P.ts != null) { clearInterval(S.spTick); return; } const v = (performance.now() - P.t0) / 1000; spSec(v, v > 5); }, 100);
+              S.spNo = setTimeout(() => { if (alive() && P.ts == null && !P.heard) CJ.stopListen(); }, 10000);   // 10秒 話さない → 止める
+              S.spCap = setTimeout(() => { if (alive()) CJ.stopListen(); }, 20000);   // 長く ても 20秒 で 止める
+            } else { S.mic = false; if (!P.done) finish('nospeech'); }
+          },
+          onSpeech: () => { if (!alive() || P.ts != null || P.t0 == null) return; P.ts = (performance.now() - P.t0) / 1000; clearInterval(S.spTick); spSec(P.ts, P.ts > 5); spState('hearing'); },
+          onInterim: s => { if (!alive()) return; P.heard = s;
+            // 話し はじめ の 知らせ が 来ない まま 文字 が 来た：秒数 は 止めて「—」（文字 が 来た 時刻 は 秒数 に 使わない）
+            if (P.ts == null && S.st.spState === 'ready') { clearInterval(S.spTick); spSec(null, false); spState('hearing'); }
+            if (hd) hd.innerHTML = '<div class="qk-said-l">🎙️ ' + esc(t('tk.hearing')) + '</div><div class="qk-said" data-no-kj>' + esc(s || '…') + '</div>'; },
+          onFinal: alts => finish('final', alts),
+          onError: (m, code) => finish(code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture' ? 'denied' : code === 'no-speech' ? 'nospeech' : 'error', null, m)
+        });
+        if (!r) finish('error', null, t('err.recog'));
+      };
+      spState('partner');
+      if (q.cue && canSpeak()) playLines([{ s: q.cue.s }], () => { if (alive()) S.spWait = setTimeout(listenNow, 250); });   // 相手 の 声 が 終わって から
+      else S.spWait = setTimeout(listenNow, 300);
+    }
+    // 画面 が かくれた（ほか の アプリ・タブ）→ マイク と 音声 を 止めて「とまりました」。もう一度 で 続け られる
+    S.onHide = () => {
+      const q = S.list[S.i];
+      if (!q || q.type !== 'say' || !S.st.auto || S.picked !== null || !S.sp || S.sp.done) return;
+      S.spTok++; spClear(); playTok++; playing = false; try { CJ.stopSpeak(); } catch (e) {}
+      if (S.mic) { S.mic = false; try { CJ.abortListen(); } catch (e) {} }
+      S.sp.done = true; spState('done'); spResult(q, 'error', null, t('sp2.paused'));
+    };
+    function spResult(q, kind, alts, msg) {
+      const P = S.sp, res = box.querySelector('[data-qk-res]'), hd = box.querySelector('[data-qk-heard]'); if (!res) return;
+      if (hd) hd.innerHTML = '';
+      let h = '', sugg = null;
+      if (P.ts == null) spSec(null, false);
+      if (kind === 'final' && alts && alts.length) {
+        const sc = CJ.scoreJa(q.model, alts).score, m = sc >= 90 ? 'match' : sc >= CJ.PASS_SCORE ? 'near' : 'diff';
+        if (m !== 'diff') sugg = P.ts != null && P.ts <= 5 ? 'quick' : 'think';
+        S.st.match = m;
+        h += '<div class="qk-rl">' + esc(t('sp2.heard')) + '</div><div class="qk-said" data-no-kj>' + esc(alts[0]) + '</div>';
+        h += '<div class="qk-rl">' + esc(t('sp2.model')) + '</div><div class="qk-rm" data-no-kj data-no-ruby>' + jp(q.model[0]) + '</div>';
+        if (q.model.length > 1) h += '<div class="qk-rl">' + esc(t('sp2.alt')) + '</div><div class="qk-ra" data-no-kj data-no-ruby>' + q.model.slice(1).map(x => jp(x)).join('<br>') + '</div>';
+        h += '<div class="qk-rgrid"><div class="qk-rbox"><b class="' + (P.ts != null && P.ts <= 5 ? 'ok' : '') + '">' + (P.ts == null ? '—' : P.ts.toFixed(1) + ' ' + esc(t('sp2.sec'))) + '</b><small>' + esc(t(P.ts == null ? 'sp2.tmNo' : 'sp2.tm')) + '</small></div>' +
+          '<div class="qk-rbox" data-qk-match="' + m + '"><b>' + esc(t('sp2.m.' + m)) + '</b><small>' + esc(t('sp2.mLab')) + '</small></div></div>' +
+          (P.ts == null ? '<p class="muted qk-note">' + esc(t('sp2.tmNoNote')) + '</p>' : '') + '<p class="muted qk-note">' + esc(t('sp2.mNote')) + '</p>';
+      } else {
+        S.st.match = null;
+        h += '<p class="qk-rmsg">🎙️ ' + esc(kind === 'nospeech' ? t('sp2.noSpeech') : (msg || t('sp2.err'))) + '</p>' +
+          '<div class="qk-rl">' + esc(t('sp2.model')) + '</div><div class="qk-rm" data-no-kj data-no-ruby>' + jp(q.model[0]) + '</div>' +
+          (q.model.length > 1 ? '<div class="qk-rl">' + esc(t('sp2.alt')) + '</div><div class="qk-ra" data-no-kj data-no-ruby>' + q.model.slice(1).map(x => jp(x)).join('<br>') + '</div>' : '');
+      }
+      if (q.why) h += '<p class="qk-why">💡 ' + tx(q.why) + '</p>';
+      if (q.link) h += '<p><a class="tiny-btn" href="' + esc(q.link.href) + '">' + tx(q.link.t) + '</a></p>';
+      h += '<p class="qk-prompt">' + esc(t('sp2.selfQ')) + '</p><div class="options qk-self qk-pick">' + SELF.map(r => '<button type="button" class="option-btn' + (r === sugg ? ' on' : '') + '" data-qk-pick="' + r + '">' + esc(t('tk.s.' + r)) + (r === sugg ? ' <small>· ' + esc(t('sp2.sugg')) + '</small>' : '') + '</button>').join('') + '</div>' +
+        '<div class="btn-row qk-rbtn"><button type="button" class="btn btn-secondary" data-qk-again1>↺ ' + esc(t('sp2.again')) + '</button><button type="button" class="btn" data-qk-next' + (sugg ? '' : ' disabled') + '>' + esc(t('sp2.next')) + '</button></div>';
+      res.innerHTML = h; res.hidden = false;
+      S.st.pick = sugg;
+      const nx = res.querySelector('[data-qk-next]');
+      res.querySelectorAll('[data-qk-pick]').forEach(b => { b.onclick = () => { S.st.pick = b.dataset.qkPick; res.querySelectorAll('[data-qk-pick]').forEach(x => x.classList.toggle('on', x === b)); nx.disabled = false; }; });
+      res.querySelector('[data-qk-again1]').onclick = () => { if (S.picked === null) spStart(q); };
+      nx.onclick = () => { if (!S.st.pick || S.picked !== null) return; nx.disabled = true; self(q, S.st.pick, true); };
+    }
     function bind() {
       const $q = sel => box.querySelector(sel), q = S.list[S.i];
       if (!q) {
@@ -243,7 +373,23 @@
       const hb = $q('[data-qk-hint]'); if (hb) hb.onclick = () => { S.st.hint = true; $q('.qk-hint').hidden = false; hb.remove(); };
       if (q.hintOpen) S.st.hint = true;
       const mic = $q('[data-qk-mic]');
-      if (mic) mic.onclick = () => micToggle(mic, $q('[data-qk-heard]'));
+      if (mic && S.st.auto) mic.onclick = () => { if (S.picked !== null) return; if (S.mic) CJ.stopListen(); else spStart(q); };   // 聞いて いる とき は 止める、止まって いる とき は もう一度
+      else if (mic) mic.onclick = () => micToggle(mic, $q('[data-qk-heard]'));
+      const rp = $q('[data-qk-replay]');
+      if (rp) rp.onclick = () => {
+        // 聞き直し：認識 と 重ならない よう に、聞いて いる 途中 なら 止めて から 流し、もう一度 はじめ から
+        if (S.st.auto && S.picked === null && !(S.sp && S.sp.done)) { S.spTok++; if (S.mic) { S.mic = false; try { CJ.abortListen(); } catch (e) {} } spStart(q); return; }
+        if (S.mic) return;
+        playLines([{ s: q.cue.s }], ok => { if (!ok) CJ.toast(t('tk.noAudio')); });
+      };
+      box.querySelectorAll('[data-qk-auto]').forEach(b => { b.onclick = () => { CJ.setPref('autoMic', b.dataset.qkAuto === '1'); draw(); }; });
+      const ao = $q('[data-qk-autooff]'); if (ao) ao.onclick = () => { CJ.setPref('autoMic', false); draw(); };
+      const an = $q('[data-qk-autoon]'); if (an) an.onclick = () => { CJ.setPref('autoMic', true); draw(); };
+      if (q.type === 'say' && S.st.auto) setTimeout(() => { if (!S.dead && S.list[S.i] === q && S.picked === null && !(S.sp && S.sp.q === q)) { spStart(q); S.sp.q = q; } }, 50);
+      // v135-p2：聴解 は 問題 を 出したら 自動 で 流す（🔊 で 聞き直し）。自動 で 流せない 端末 は 🔊 を 押して もらう
+      if (pl && canSpeak() && CJ.getPrefs().autoSpeak !== false && !S.st.autoPlayed) { S.st.autoPlayed = true; const qi = S.i;
+        setTimeout(() => { if (S.dead || S.i !== qi || S.picked !== null || S.st.plays) return; S.st.plays++;
+          playAll(q, ok => { if (S.i !== qi) return; if (ok) S.st.played = true; else { const n = box.querySelector('[data-qk-anote]'); if (n) n.textContent = t('jp3.tapPlay'); } }); }, 400); }
       const tm = $q('[data-qk-timer]');
       if (tm) { const t0 = Date.now(), bar = tm.querySelector('i'), sec = tm.querySelector('.qk-tsec');
         const tick = () => { const s = (Date.now() - t0) / 1000; bar.style.width = Math.min(100, s * 10) + '%'; tm.classList.toggle('late', s > 5); sec.textContent = '⏱ ' + t('tk.secs', { n: Math.floor(s) }); };
@@ -336,15 +482,16 @@
       return '<div class="qk-nu">' + S.ord.map(o => '<div class="qk-nu-row' + (o === k ? ' me' : '') + '"><span class="qk-gr qk-gr-' + q.grades[o] + '">' + GR[q.grades[o]] + '</span>' +
         '<div><b data-no-kj data-no-ruby>' + jp(q.opts[o]) + '</b><br><small>' + esc(t('tk.gr.' + q.grades[o])) + ' — ' + tx(q.notes[o]) + '</small></div></div>').join('') + '</div>';
     }
-    function self(q, r) {
+    function self(q, r, auto) {
       if (S.picked !== null) return; S.picked = r;
+      if (auto) { finishQ(q, null, r, S.st.hint ? CJ_REC.F.HINT : 0, '', false, true); return; }   // 新しい 発話 画面：結果 は もう 出て いる → 記録 して 次 へ
       box.querySelectorAll('[data-qk-self]').forEach(b => { b.disabled = true; if (b.dataset.qkSelf === r) b.classList.add('correct'); });
       // 答えたあと：しぜん な 言い方（手本 と ほか の 言い方）を 出して、自分 の 言い方 と くらべられる ように
       const hb = box.querySelector('[data-qk-hint]'); if (hb) hb.remove();
       const models = '<div class="qk-models" data-no-kj data-no-ruby><b>✅ ' + esc(t('tk.models')) + '</b>' + q.model.map(m => '<div class="qk-model">' + jp(m) + '</div>').join('') + '<p class="muted qk-note">' + esc(t('tk.modelsNote')) + '</p></div>';
       finishQ(q, null, r, S.st.hint ? CJ_REC.F.HINT : 0, models);
     }
-    function finishQ(q, ok, result, flags, extra, noRec) {
+    function finishQ(q, ok, result, flags, extra, noRec, direct) {
       if (S.dead || S.finI === S.i) return;   // 同じ 問題 を 2回 記録 しない（2回 押した とき）
       S.finI = S.i;
       if (S.mic) { S.micTok++; S.mic = false; try { CJ.abortListen(); } catch (e) {} }   // 答えたら マイク を 止める
@@ -352,6 +499,7 @@
       if (!noRec) saved = rec(q.tgt, q.sk, result, flags);
       S.res.push({ q, ok, result, rec: !noRec && saved && saved.saved !== false, hint: !!(flags & CJ_REC.F.HINT) });
       if (ok === true) S.combo++; else if (ok === false) S.combo = 0;
+      if (direct) { S.i++; draw(); return; }
       const after = box.querySelector('#qkAfter');
       let h = extra || '';
       if (q.why) h += '<p class="qk-why">💡 ' + tx(q.why) + '</p>';
@@ -424,6 +572,21 @@
     '.qk-list{display:flex;flex-direction:column;gap:.5rem}.qk-row{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left}.qk-row .qk-st{margin-left:auto;font-size:.78rem;color:var(--text-muted);text-align:right}' +
     '.qk-nu{margin:.6rem 0}.qk-nu-row{display:flex;gap:.6rem;align-items:flex-start;padding:.45rem .2rem;border-bottom:1px solid var(--border)}.qk-nu-row.me{background:var(--dk-panel, var(--card-bg));border-radius:10px}' +
     '.qk-gr{font-weight:800;font-size:1.2rem;min-width:1.4em;text-align:center}.qk-gr-best,.qk-gr-ok{color:var(--good, #2E9E5B)}.qk-gr-no{color:var(--bad, #e0517a)}' +
+    /* v135-p2：新しい 発話 画面 */
+    '.qk-sct{font-weight:800;font-size:1.05rem;margin:.1rem 0 .4rem}' +
+    '.qk-pc{position:relative;border:1px solid var(--border);border-radius:14px;padding:.6rem 3rem .6rem .8rem;margin:.4rem 0 .6rem;background:var(--dk-panel, var(--card-bg))}.qk-pcw{font-size:.8rem;color:var(--text-muted)}.qk-pcs{font-size:1.2rem;font-weight:700;line-height:2}' +
+    '.qk-pcp{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--border);background:transparent;color:inherit;font-size:1.1rem;cursor:pointer}' +
+    '.qk-sp{text-align:center;margin:.4rem 0;padding:.4rem 0}.qk-big{font-size:2.4rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.qk-big small{font-size:1rem;font-weight:700}.qk-big.late{color:var(--warn, #d9a23b)}.qk-biglab{font-size:.85rem;color:var(--text-muted);margin-bottom:.4rem}' +
+    '.qk-wave{display:flex;justify-content:center;align-items:center;gap:4px;height:46px;margin:.3rem 0}.qk-wave i{display:block;width:4px;height:8px;border-radius:4px;background:var(--primary);opacity:.45}' +
+    '.qk-wave.on i{opacity:1;animation:qkw 1s ease-in-out infinite}' + Array.from({ length: 17 }, (_, i) => '.qk-wave.on i:nth-child(' + (i + 1) + '){animation-delay:' + ((i * 137) % 900) + 'ms}').join('') +
+    '@keyframes qkw{0%,100%{height:8px}50%{height:40px}}' +
+    '.qk-micbig{width:3.6rem;height:3.6rem;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:1.5rem;cursor:pointer;margin:.2rem auto;display:block}.qk-micbig.on{box-shadow:0 0 0 6px color-mix(in srgb, var(--primary) 30%, transparent)}' +
+    '.qk-mstate{font-size:.9rem;font-weight:700;margin:.2rem 0}' +
+    '.qk-consent{border:1px solid var(--primary);border-radius:12px;padding:.6rem .8rem;margin:.5rem 0}.qk-consent p{font-size:.88rem;margin:.3rem 0}' +
+    '.qk-res{border-top:1px solid var(--border);margin-top:.6rem;padding-top:.6rem}.qk-rl{font-size:.8rem;color:var(--text-muted);margin:.4rem 0 .1rem}.qk-rm,.qk-ra{font-size:1.1rem;line-height:2}.qk-rmsg{font-weight:700}' +
+    '.qk-rgrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.6rem 0}.qk-rbox{border:1px solid var(--border);border-radius:12px;padding:.5rem;text-align:center}.qk-rbox b{display:block;font-size:1.2rem}.qk-rbox b.ok{color:var(--good, #2E9E5B)}.qk-rbox small{font-size:.75rem;color:var(--text-muted)}' +
+    '.qk-pick .option-btn.on{border-color:var(--primary);font-weight:700}.qk-rbtn .btn{flex:1}' +
+    '@media (prefers-reduced-motion: reduce){.qk-wave.on i{animation:none;height:22px}}' +
     '.qk-row[disabled]{opacity:.55}.qk-tabs{display:flex;gap:.4rem;margin-bottom:.8rem}.qk-tabs button{flex:1}.qk-tabs button.on{border-color:var(--primary);color:var(--primary);font-weight:700}';
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 

@@ -112,7 +112,8 @@
     { id: 'r:tennai', type: 'say', tgt: 'c000012', sk: 'c:speak', prompt: ['The staff asks if you will have it in the shop. Answer politely: yes, for here.', '{店員|てんいん} が「みせ の なか で のみますか」と ききます。ていねい に：はい、みせ の なか で。'], to: 'staff', tone: 'polite', cue: { who: 'staff', s: '{店内|てんない}で お{召|め}し{上|あ}がりですか。' }, model: ['{店内|てんない}で お{願|ねが}いします。', 'はい、{店内|てんない}で {飲|の}みます。'] },
     { id: 'r:kaikei', type: 'say', tgt: 'c000008', sk: 'c:speak', prompt: ['At a restaurant, after eating. Call the staff and politely ask for the bill.', 'レストラン で たべた あと。{店員|てんいん} を {呼|よ}んで、ていねい に かいけい を たのみます。'], to: 'staff', tone: 'polite', model: ['すみません、お{会計|かいけい}を お{願|ねが}いします。'],
       why: ['In many cafés you pay first. Asking for the bill after eating is said to be more common in restaurants.', 'カフェ は さき に はらう みせ も おおい です。たべた あと に かいけい を たのむ の は レストラン で よく つかう と いわれます。'] },
-    { id: 'r:mizu-ippai', type: 'say', tgt: 'c000009', sk: 'c:speak', prompt: ['At a café. Politely ask the staff for some water. (Some shops have self-service water.)', 'カフェ で。{店員|てんいん} に ていねい に、みず を たのみます。（みず が セルフサービス の みせ も あります）'], to: 'staff', tone: 'polite', model: ['すみません、お{水|みず}を {一杯|いっぱい} ください。', 'お{水|みず} ください。'] }
+    // v135-p2（S1-R6）：「お水 お願いします」も 自然 な 別解 として 手本 に。前 の id は r:mizu-ippai
+    { id: 'r:mizu-ippai-2', type: 'say', tgt: 'c000009', sk: 'c:speak', prompt: ['At a café. Politely ask the staff for some water. (Some shops have self-service water.)', 'カフェ で。{店員|てんいん} に ていねい に、みず を たのみます。（みず が セルフサービス の みせ も あります）'], to: 'staff', tone: 'polite', model: ['すみません、お{水|みず}を {一杯|いっぱい} ください。', 'お{水|みず} ください。', 'すみません、お{水|みず} お{願|ねが}いします。'] }
   ];
   const NUANCE = [
     ['コーヒーを ください', 'Asking for a thing (an item).', 'もの を たのむ。'],
@@ -166,7 +167,9 @@
     'cd:cafe-friend-2': { of: 'cd:cafe-friend', v: 'v134-p4', why: 'en' },   // 英訳 だけ（What are you having?）。会話・答え・技能 は 同じ
     'cd:cafe-here-2': { of: 'cd:cafe-here', v: 'v134-p7', why: 'wording' },   // 手本 の 言い方 だけ（はい／いいえ の 逆 を なおした）。場面・相手・技能 は 同じ
     'cd:cafe-friend-3': { of: 'cd:cafe-friend-2', v: 'v135-p1', why: 'wording' },   // 手本 を ふやした・ホット の 条件 に 合わせた（指示 どおり の 手本 に。答え の 条件 は 同じ）
-    'cd:cafe-pref-2': { of: 'cd:cafe-pref', v: 'v135-p1', why: 'note' }   // 応答 の 説明 だけ
+    'cd:cafe-pref-2': { of: 'cd:cafe-pref', v: 'v135-p1', why: 'note' },   // 応答 の 説明 だけ
+    'cd:food-cant-2': { of: 'cd:food-cant', v: 'v135-p2', why: 'wording' },   // 答え を 選ぶ 問題 の 条件 を 書いた・誤答 の 選択肢 を 1つ かえた（場面・相手・技能 は 同じ）
+    'cd:food-after-2': { of: 'cd:food-after', v: 'v135-p2', why: 'wording' }   // 手本 に 別解 を 足した だけ
   };
   if (window.QK && QK.addSame) QK.addSame(SAME);
   window.CJ_TALK = { SCENES, REL, NUANCE, NQ, SAME, TASK, sceneSteps, CD: ['none', 'tried', 'hint', 'self', 'use', 'old'] };

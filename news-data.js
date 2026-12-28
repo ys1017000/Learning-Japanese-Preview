@@ -4,6 +4,11 @@
    アプリ を つかう ひと が 読む もの なので、かんり 向け の こと（録音 など）は 書かない */
 (function () {
   window.CJ_NEWS = [
+    { id: 'v135-p2', d: [2026, 12, 29], icon: '🎙️', link: 'talk.html?t=food',
+      title: 'New speaking screen in scene conversations',
+      titleJa: 'ばめん の かいわ に あたらしい はなす がめん',
+      text: 'After the other person speaks, the mic can start by itself. You see how long it took to start speaking (a guide only, not saved), what was recognized, and the model answer. You still choose how it went yourself. Listening questions now play automatically.',
+      textJa: 'あいて が はなした あと、マイク が じどう で はじまります（えらべます）。はなしはじめる まで の じかん（めやす。きろく しません）、にんしき した ぶん、おてほん が でます。どう だったか は じぶん で えらびます。ききとり の もんだい は じどう で ながれます。' },
     { id: 'v135-p1', d: [2026, 12, 28], icon: '🍽️', link: 'talk.html?t=food',
       title: 'New: food & restaurant conversations',
       titleJa: 'あたらしく：たべもの と レストラン の かいわ',

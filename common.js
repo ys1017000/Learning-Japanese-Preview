@@ -4,7 +4,7 @@
 
   const KEY_DATA = 'cj_data';         // 学習データ（バックアップ対象）
   const KEY_PREFS = 'cj_prefs';       // 設定（端末ごと・バックアップ対象外）
-  const APP_VERSION = 'v135-p1';
+  const APP_VERSION = 'v135-p2';
   const DATA_VERSION = 6;             // v6（アプリ v117）: 📚 コース の 進み(course)。v5 まで の データ も その まま 読める
   // まえ：DATA_VERSION 5;             // v5（アプリ v84）: お気に入り(fav)・お休み(rest)・間隔反復(srs)・メモ(notes)・追加カード(custom)・日ごと の 結果(daily.*.x)
   const DATA_VERSION_OLD = 4;             // v2: 漢字(kanji)・音読(read) / v3: 練習カード(prac)・日替わり(daily) / v4: 質問(asks)・都道府県(pref)。古い形もそのまま読める
@@ -207,7 +207,7 @@
   });
   onBack(() => { if (!VIEWS.length) return false; history.back(); return true; });
   function allNav() {
-    return [['practice.html', '🔥', 'home.m.today'], ['course.html', '📚', 'co.title'], ['speak.html', '🗣️', 'sp.title'], ['jlpt.html', '📝', 'jp3.title'], ['talk.html', '☕', 'tk.title']]
+    return [['practice.html', '🔥', 'home.m.today'], ['course.html', '📚', 'co.title'], ['speak.html', '🗣️', 'sp.title'], ['jlpt.html', '📝', 'jp3.title'], ['talk.html', '💬', 'tk.title']]
       .concat(NAV_CATS.reduce((a, c) => a.concat(c.items), []), NAV_BOTTOM);
   }
   function pageTitleKey() {
@@ -231,6 +231,8 @@
     document.getElementById('langBtn').addEventListener('click', () => setLang(lang() === 'en' ? 'ja' : jaStyle() === 'kana' ? 'jk' : 'en'));
     document.querySelectorAll('body > nav').forEach(n => n.remove());
   }
+  // v135-p2：ページ の 中 で ヘッダー の ページ名 を かえる（会話 の テーマ ごと など）。html は 呼ぶ 側 で エスケープ 済み
+  function setHeaderTitle(html) { const ti = document.getElementById('hdTitle'); if (ti && ti.dataset.t !== html) { ti.dataset.t = html; ti.innerHTML = html; } }
   // 学習中：ヘッダー の まん中 を 進み に（i ＝ いま の 問題 の 番号 0〜、n ＝ 問題 の 数。n が 0 なら ページ名 に もどす）
   function headerProgress(i, n) {
     const pr = document.getElementById('hdProg'), ti = document.getElementById('hdTitle'); if (!pr || !ti) return;
@@ -867,7 +869,9 @@
   /* ---- 読み上げる文：ひらがなだけだと単語の切れ目が分からず、イントネーションがおかしくなりやすい。
      アプリ内の文は「漢字の書き方」を持っているので、それを読ませる（しぜん モード）。
      ただし、機械がまちがえやすい読み（紅葉＝もみじ、十分＝じゅうぶん など）は、ひらがなで読ませる */
-  const FORCE_KANA = new Set(['紅葉|こうよう', '明日|あした', '本当|ほんと', '空|あ', '空|す', '方|かた', '生|なま', '間|ま', '入|はい',
+  // v135-p2：会話・JLPT の 音声 で まちがえやすい 読み（辛い＝つらい、人気＝ひとけ、何名様＝なにめいさま など）も ひらがな で
+  const FORCE_KANA = new Set(['辛|から', '人気|にんき', '何名様|なんめいさま', '一|ひと', '二|ふた', '召|め', '店内|てんない', '生|なま', '味|あじ',
+    '紅葉|こうよう', '明日|あした', '本当|ほんと', '空|あ', '空|す', '方|かた', '生|なま', '間|ま', '入|はい',
     '何|なに', '何|なん', '七|しち', '十分|じゅっぷん', '竹林|たけばやし', '一番|いちばん', '今日|きょう', '一人|ひとり', '二人|ふたり', '上手|じょうず']);
   let kjMap = null;   // ひらがな（スペースなし）→ 漢字の書き方
   function addKj(kana, kj) { if (kana && kj && /\{/.test(kj)) kjMap[speechText(kana)] = kj; }
@@ -1024,6 +1028,8 @@
     rec.lang = 'ja-JP'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 5;
     let alts = [], err = null;
     rec.onstart = () => opts.onState && opts.onState(true);
+    // v135-p2：話し はじめた しるし（ブラウザ が 出す とき だけ。出さない ブラウザ も ある）
+    rec.onspeechstart = () => opts.onSpeech && opts.onSpeech();
     rec.onresult = e => {
       const res = e.results[e.results.length - 1];
       alts = []; for (let k = 0; k < res.length; k++) alts.push(res[k].transcript);
@@ -1035,8 +1041,9 @@
     rec.onend = () => {
       activeRec = null;
       // 結果を先に渡してから「終わった」を知らせる（ページは onState(false) で描き直す）
-      if (err && err !== 'aborted') opts.onError && opts.onError(t(RECOG_ERR[err] || 'err.recog'));
-      else if (!err) { if (alts.length) opts.onFinal && opts.onFinal(alts); else opts.onError && opts.onError(t('err.noSpeech')); }
+      // v135-p2：2つめ の 引数 に 理由 の コード（'not-allowed'・'no-speech' など）。前 の 使い方 は そのまま
+      if (err && err !== 'aborted') opts.onError && opts.onError(t(RECOG_ERR[err] || 'err.recog'), err);
+      else if (!err) { if (alts.length) opts.onFinal && opts.onFinal(alts); else opts.onError && opts.onError(t('err.noSpeech'), 'no-speech'); }
       opts.onState && opts.onState(false);
     };
     try { rec.start(); activeRec = rec; } catch (e) { opts.onError && opts.onError(t('err.recog')); return null; }
@@ -2166,7 +2173,7 @@
     isDev, setDev, applyDev, ttsSpeak,
     esc, dateKey, shuffle, getData, saveData, isLearned, toggleLearned, isKanjiLearned, toggleKanji, recordQuiz, recordRead, markStudied,
     calcStreak, streakInfo, restUsedThisWeek, weekKey, updateStreakBadge, getPrefs, setPref, applyPrefs, drillSecs, lang, t, tx, applyI18n, setLang, recordPrac, saveDailySlot,
-    nuanceOf, nuanceHtml, slangHtml, politeHtml, dueKeys, isFav, isResting, toggleFav, toggleRest, noteOfKey, setNote, addCustomCards, SRS_DAYS, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, stopListen, sentRuby, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
+    setHeaderTitle, nuanceOf, nuanceHtml, slangHtml, politeHtml, dueKeys, isFav, isResting, toggleFav, toggleRest, noteOfKey, setNote, addCustomCards, SRS_DAYS, navCatsHtml, navOneOpen, speak, stopSpeak, autoSpeak, voiceId, voiceUrl, hasVoice, saveLocalVoice, deleteLocalVoice, localVoiceRecords, siteVoiceIds, voicesReady, markVoiceButtons, VOICE_DIR, hasJaVoice, jaVoices, jaVoice, utterText, speechText, recognitionSupported, listen, abortListen, stopListen, sentRuby, normJa, scoreJa, PASS_SCORE, recSupported, startRec, stopRec, isRecording, playUrl,
     jaTapHtml, jaTapMarkup, wordTap, wtLookup, deinflect, toRomaji, wtClose,
     courseRec, courseSave, explain, sayBtns, answerCard, levelProgress, levelUpHtml, startDone, startActive, regTop, regState, regForm, nextReg, nextFlip, regCls, toast, downloadBackup, importBackup, pushView, popView, inView, onBack, setLeaveGuard, goBack, goHome, headerProgress, isHome: () => IS_HOME, buildBackup, recoverImport, isRecovering: () => RECOVERY_PENDING, ruby, reading, plain, showKanji, jaHtml, syncKanjiToggles, extLinks, askLink, flipHtml,
     addAsk, updateAsk, ASK_TYPES, togglePref, toggleWord, APP_VERSION

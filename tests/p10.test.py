@@ -159,7 +159,7 @@ async def main():
     await pg.click('#hdBack'); await pg.wait_for_timeout(500)
     r = await pg.evaluate("()=>({list:document.querySelectorAll('[data-sc]').length, url:location.search+location.hash, path:location.pathname})")
     ok('ヘッダー の ← → 食べもの の 一覧', r['list'] == 6 and r['url'] == '?t=food#cafe', r)
-    await pg.click('[data-sc="cd:food-after"]'); await pg.wait_for_timeout(300); await pg.click('[data-go]'); await pg.wait_for_timeout(250); await play(pg, stop_at=1)
+    await pg.click('[data-sc="cd:food-after-2"]'); await pg.wait_for_timeout(300); await pg.click('[data-go]'); await pg.wait_for_timeout(250); await play(pg, stop_at=1)
     dlg.clear(); mode[0] = 'dismiss'
     home = await pg.evaluate("()=>{ const a=document.getElementById('hdHome'); if(a){ a.click(); return true;} return false; }"); await pg.wait_for_timeout(600)
     r = await pg.evaluate("()=>({run:!!document.querySelector('.qk-card'), path:location.pathname})")
@@ -273,7 +273,7 @@ async def main():
     r = await pg.evaluate("t=>{CJ.importBackup(t,'replace'); return {c:CJ_REC.canon(CJ_REC.load()), cd:QK.cando('cd:food-seat')}}", bk)
     ok('別 の 端末 に 置きかえ → cj_rec も Can-do も 同じ', r == can, {'a': can['cd'], 'b': r['cd']})
     await go(pg, 'talk.html?t=food'); await pg.evaluate("()=>{localStorage.removeItem('cj_rec_notice'); const S=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){ if(k==='cj_rec'){const e=new Error('q');e.name='QuotaExceededError';throw e;} return S.call(this,k,v); }; }")
-    await pg.evaluate(FAKE_SPEAK); await pg.click('[data-sc="cd:food-after"]'); await pg.wait_for_timeout(300); await pg.click('[data-go]'); await pg.wait_for_timeout(250)
+    await pg.evaluate(FAKE_SPEAK); await pg.click('[data-sc="cd:food-after-2"]'); await pg.wait_for_timeout(300); await pg.click('[data-go]'); await pg.wait_for_timeout(250)
     n = await play(pg)
     ok('記録 が 保存 できない（容量 いっぱい）→ 4問 とも 進めて、エラー なし', n == 4 and not errs, {'n': n, 'errs': errs[:2]})
     await ctx.close()

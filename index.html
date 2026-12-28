@@ -2,6 +2,7 @@
 <html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="UTF-8">
+<script>/* v135-p2：読みこみ の 一瞬 も テーマ の 色（common.css の html[data-th]） */try{var cjp=JSON.parse(localStorage.getItem("cj_prefs")||"{}");document.documentElement.setAttribute("data-th",["night","pink","matcha","sky"].indexOf(cjp.theme)>=0&&cjp.themePicked?cjp.theme:"matcha")}catch(e){}</script>
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>【Preview】マルちゃんのペースでいいよ</title>
@@ -112,7 +113,7 @@
       btn: '<a class="btn hub-btn" href="speak.html' + (nx ? '#go=' + nx[0].id + '|' + nx[1].id : '') + '">▶ ' + esc(dn ? t('co.contShort') : t('hub.spStart')) + '</a>' +
         '<a class="btn btn-secondary hub-btn2" href="speak.html">🗺️ ' + esc(t('sp.units')) + '</a>' +
         '<a class="btn btn-secondary hub-btn2" href="practice.html' + (nextSl ? '#sl-' + nextSl : '') + '">🔥 ' + esc(t('sp.review')) + (nextSl ? ' · ' + esc(String(t('slot.' + nextSl)).replace(/^[^\p{L}]+\s/u, '')) : ' ✅') + '</a>',
-      extra: tilesHtml([['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read'], ['talk.html', '☕', 'hub.talk']]) });   // ☕ v134-p2：場面 会話（任意）
+      extra: tilesHtml([['cards.html', '🃏', 'home.m.cards'], ['switch.html', '🔄', 'home.m.switch'], ['pattern.html', '🔁', 'home.m.patterns'], ['read.html', '📜', 'home.m.read'], ['talk.html', '💬', 'hub.talk']]) });   // ☕ v134-p2：場面 会話（任意）
   }
   // 🎧 きく ／ 🧩 ぶんぽう ／ 🎯 れんしゅう：リング は いま の レベル の すすみぐあい
   function renderSimple(id, o) {

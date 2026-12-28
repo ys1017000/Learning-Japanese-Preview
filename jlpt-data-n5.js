@@ -40,10 +40,9 @@
       why: ['お茶 is おちゃ, with a small ゃ.', 'お{茶|ちゃ}は「«おちゃ»」。ちいさい「«ゃ»」です。'], wrong: { 1: ['ちや (big や) is a different sound from ちゃ.', '「«ちや»」（おおきい «や»）は「«ちゃ»」と ちがう おと です。'] }, en: 'I ordered tea at the café.' },
     { id: 'q:n5c-yomi-3', fmt: 'yomi', tgt: 'w000001', stem: '[[飲み物]]は {何|なに}に しますか。', opts: ['のみもの', 'のみもつ', 'いんもの', 'のみぶつ'], ans: 0,
       why: ['飲み物 is のみもの (飲む＋物).', '{飲|の}み{物|もの}は「«のみもの»」（{飲|の}む ＋ {物|もの}）。'], en: 'What will you have to drink?' },
-    // v135-p1（A-4）：意味 の ちがう 語 では なく、字 の 形・読み の まちがい を 選ぶ 形 に。前 の id は q:n5c-hyoki-1
-    { id: 'q:n5c-hyoki-1b', fmt: 'hyoki', tgt: 'w000023', stem: 'カフェで おちゃを [[のみます]]。', opts: ['飲みます', '飯みます', '飲べます', '食みます'], ans: 0,
-      why: ['のみます is 飲みます. 飯 looks similar, and 食 is for 食べます (eat).', '「«のみます»」は {飲|の}みます。{飯|めし}は かたち が にて います。{食|た}は「{食|た}べます」の 字 です。'],
-      wrong: { 2: ['飲べます mixes 飲みます and 食べます.', '「{飲|の}べます」は「{飲|の}みます」と「{食|た}べます」が まざって います。'] }, en: 'I drink tea at a café.' },
+    // v135-p2（S1-R3）：「飯みます・飲べます・食みます」は ない 語 → 送りがな「〜みます」の 実在 の 基本語 を 比べる 形 に。前 の id は q:n5c-hyoki-1b（その 前 は q:n5c-hyoki-1）
+    { id: 'q:n5c-hyoki-1c', fmt: 'hyoki', tgt: 'w000023', stem: 'カフェで おちゃを [[のみます]]。', opts: ['飲みます', '読みます', '休みます', '住みます'], ans: 0,
+      why: ['のみます is 飲みます (drink). The others are real words with the same ending: 読みます (read), 休みます (rest), 住みます (live).', '「«のみます»」は {飲|の}みます。ほか は おなじ「〜みます」の ことば：{読|よ}みます・{休|やす}みます・{住|す}みます。'], en: 'I drink tea at a café.' },
     // v135-p1（A-4）：形 の にた 字 を ふやした（{水|みず}・{氷|こおり}・{小|ちい}さい の 字・{木|き}）。前 の id は q:n5c-hyoki-2
     { id: 'q:n5c-hyoki-2b', fmt: 'hyoki', tgt: 'w000002', stem: 'つめたい [[みず]]を ください。', opts: ['水', '氷', '小', '木'], ans: 0,
       why: ['みず is 水. 氷 and 小 look a little like it.', '「«みず»」は {水|みず}です。{氷|こおり}・「{小|ちい}さい」の 字 は かたち が すこし にて います。'], wrong: { 1: ['氷 (こおり) means ice. It looks like 水 but has an extra dot.', '{氷|こおり}は「«こおり»」。{水|みず}に にて います が、てん が あります。'] }, en: 'Cold water, please.' },
@@ -71,10 +70,10 @@
     { id: 'q:n5c-text-2', fmt: 'text', tgt: 'q:n5c-text-2', passage: 'カフェの ケーキは とても おいしかったです。（　）、また {行|い}きたいです。', opts: ['だから', 'でも', 'それから', 'じゃあ'], ans: 0,
       why: ['だから = "so": it was good, so I want to go again.', '「だから」＝ りゆう → けっか。おいしかった ので、また {行|い}きたい です。'], wrong: { 1: ['でも shows the opposite idea ("but").', '「でも」は はんたい の こと を いう とき です。'] }, en: 'The café\'s cake was very good. (So) I want to go again.' },
     // ---- 読解 ----
-    { id: 'q:n5c-rc-1', fmt: 'rc', tgt: 'q:n5c-rc-1', passage: 'コーヒーは 300{円|えん}です。お{茶|ちゃ}は 200{円|えん}です。わたしは お{茶|ちゃ}を {買|か}いました。', stem: 'わたしは いくら はらいましたか。', opts: ['200{円|えん}', '300{円|えん}', '500{円|えん}', '100{円|えん}'], ans: 0,
+    { id: 'q:n5c-rc-1', fmt: 'rc', len: 'short', tgt: 'q:n5c-rc-1', passage: 'コーヒーは 300{円|えん}です。お{茶|ちゃ}は 200{円|えん}です。わたしは お{茶|ちゃ}を {買|か}いました。', stem: 'わたしは いくら はらいましたか。', opts: ['200{円|えん}', '300{円|えん}', '500{円|えん}', '100{円|えん}'], ans: 0,
       why: ['I bought tea, and tea is 200 yen.', 'お{茶|ちゃ}を {買|か}いました。お{茶|ちゃ}は 200{円|えん}です。'], en: 'Coffee is 300 yen. Tea is 200 yen. I bought tea. — How much did I pay?' },
     // v134-p7：q:n5c-rc-2 の 理由 が 合わなかった（1時 に しごと が おわる なら 2時 に 会える）→ 2時 まで しごと に。新しい id
-    { id: 'q:n5c-rc-2b', fmt: 'rc', tgt: 'q:n5c-rc-2b', passage: 'アンナさんへ\nあした、{駅|えき}の {前|まえ}の カフェで {会|あ}いませんか。わたしは ごご 2{時|じ}まで しごとが あります。2{時|じ}{半|はん}は どうですか。いっしょに {抹茶|まっちゃ}ラテを {飲|の}みましょう。\nゆい',
+    { id: 'q:n5c-rc-2b', fmt: 'rc', len: 'middle', tgt: 'q:n5c-rc-2b', passage: 'アンナさんへ\nあした、{駅|えき}の {前|まえ}の カフェで {会|あ}いませんか。わたしは ごご 2{時|じ}まで しごとが あります。2{時|じ}{半|はん}は どうですか。いっしょに {抹茶|まっちゃ}ラテを {飲|の}みましょう。\nゆい',
       stem: 'ゆいさんは {何時|なんじ}に {会|あ}いたいですか。', opts: ['2{時|じ}{半|はん}', '2{時|じ}', '1{時|じ}', '1{時|じ}{半|はん}'], ans: 0,
       why: ['Yui works until 2:00, so she suggests 2:30.', 'ゆいさん は 2{時|じ}まで しごと です。だから 2{時|じ}{半|はん}が いい です。'], en: 'A message from Yui: she works until 2:00. How about 2:30?' },
     { id: 'q:n5c-info-1', fmt: 'info', tgt: 'q:n5c-info-1', table: TABLE, stem: 'アンナさんは {土曜日|どようび}か {日曜日|にちようび}に {行|い}きたいです。いつ {行|い}けますか。',
@@ -91,7 +90,7 @@
       audio: { lines: [{ who: 'staff', s: 'コーヒーは 300{円|えん}です。ミルクを {入|い}れると、350{円|えん}に なります。' }, { who: 'man', s: 'じゃあ、ミルクを {入|い}れて ください。' }], ask: '{男|おとこ}の {人|ひと}は いくら はらいますか。' },
       stem: '{男|おとこ}の {人|ひと}は いくら はらいますか。', opts: ['350{円|えん}', '300{円|えん}', '50{円|えん}', '650{円|えん}'], ans: 0,
       why: ['With milk it becomes 350 yen, and he asks for milk.', 'ミルク を {入|い}れる と 350{円|えん}。{男|おとこ}の {人|ひと}は ミルク を たのみました。'], en: 'How much will the man pay?' },
-    { id: 'q:n5c-lc-say', fmt: 'lc-say', tgt: 'q:n5c-lc-say',
+    { id: 'q:n5c-lc-say', fmt: 'lc-say', textOnly: true, tgt: 'q:n5c-lc-say',
       audio: { lines: [], optAudio: true },
       stem: '（カフェで）{店|みせ}の {中|なか}で コーヒーを {飲|の}みたいです。{店員|てんいん}に {何|なん}と {言|い}いますか。', opts: ['{店内|てんない}で お{願|ねが}いします。', '{持|も}ち{帰|かえ}りで お{願|ねが}いします。', 'いらっしゃいませ。'], ans: 0,
       why: ['店内 = inside the shop. 持ち帰り is "to go". いらっしゃいませ is what staff say.', '{店内|てんない}＝{店|みせ}の {中|なか}。{持|も}ち{帰|かえ}り は {持|も}って {帰|かえ}る こと。「いらっしゃいませ」は {店員|てんいん}の ことば です。'], en: 'You want to drink coffee in the shop. What do you say?' },
