@@ -1,3 +1,9 @@
+## 管理資料のみ：N5展開・教材設計レビュー（2026-12-28、ChatGPT）
+- なに：本番実機確認完了の報告とプレビュー v135 の現状を記録。N5全体の順序・量・公式出題分類の見直し、段階1食べもの・外食の具体設計、u9教材A-1〜A-9、発話指示・ヒント・5秒の方針を提案。実装承認待ち。
+- なぜ：u9の試作をそのまま横展開するのではなく、教材・評価・旧記録・全ユニットの対応漏れを先に解消するため。
+- ファイル：docs/N5-PLAN.md、docs/N5-NEXT.md（新規）、docs/MATERIAL-REVIEW-U9.md、docs/P3-DESIGN.md、docs/STATUS.md、docs/HANDOFF.md、PREVIEW-CHANGES.md
+- 本番へ：まだ（管理資料のみ・本番への取りこみ対象外）。アプリ版・キャッシュ・コード・教材データは変更なし。今回は実行テストなし。
+
 ## 本番 v135 への取りこみ（2026-12-26、Claude）
 - v134-p1〜p10 を全部まとめて本番 v135 に入れた（ようちゃんの承認：まとめて v135、tests/ は入れない）。本番のコミット 4a7e51e、デプロイ成功、本番の sw.js が maru-pace-v135
 - 入れなかったもの：AGENTS.md・PREVIEW-CHANGES.md・.github/・docs/・tests/・index.html の【Preview】の題と PREVIEW の印・manifest の name/short_name
